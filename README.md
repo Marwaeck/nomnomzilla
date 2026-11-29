@@ -42,6 +42,12 @@ Docker → Container hinzufügen, und von Hand eintragen:
 
 Jeder Push auf `main` baut über GitHub Actions automatisch ein neues Image. In Unraid erscheint dann bei NomNomZilla „Update verfügbar“, ein Klick genügt. Die Rezepte in `/data` bleiben dabei erhalten.
 
+### Version und Update in der App
+
+Ganz unten in der App stehen die installierte Version (z. B. `Version 1.0.0 (a1b2c3d)`) und die Knöpfe **Nach Update suchen** und **App neu laden**. Läuft auf dem Server eine neuere Version, zeigt die App oben von selbst „Neue Version ist da“ mit **Jetzt aktualisieren**. Das hilft vor allem, wenn NomNomZilla als App auf dem Homescreen liegt, wo es keinen Neu-laden-Knopf gibt. Die App prüft beim Öffnen, beim Zurückholen in den Vordergrund und alle 15 Minuten.
+
+Die Versionsnummer steht in der Datei [`VERSION`](VERSION). Für ein neues Release dort die Nummer erhöhen. Das Image bekommt dann zusätzlich zu `latest` auch diesen Tag (z. B. `ghcr.io/marwaeck/nomnomzilla:1.0.0`), und die Projektseite zeigt die neue Nummer.
+
 ## Installation mit Docker Desktop (Windows, Mac) oder Docker unter Linux
 
 Das Image läuft auf Intel/AMD und auf ARM, also auch auf Macs mit Apple-Chip und auf einem Raspberry Pi.
@@ -109,7 +115,7 @@ Der Schlüssel bleibt auf dem Server, der Browser bekommt ihn nie zu sehen.
 ## Wenn der Container nicht startet
 
 - **Port belegt:** Meldet Unraid beim Start „port is already allocated“, ist der Host-Port schon vergeben. Im Template einen anderen Port eintragen. Ports 6665–6669 meiden, die blockieren Browser.
-- **Log ansehen:** Docker-Tab → NomNomZilla-Symbol → **Logs**. Bei einem normalen Start steht dort „NomNomZilla läuft auf Port 8080“.
+- **Log ansehen:** Docker-Tab → NomNomZilla-Symbol → **Logs**. Bei einem normalen Start steht dort „NomNomZilla 1.0.0 (…) läuft auf Port 8080“.
 - **Rechte:** Der Container übernimmt `/mnt/user/appdata/nomnomzilla` beim Start selbst für `PUID:PGID` (99:100).
 
 ## Daten und Sicherung

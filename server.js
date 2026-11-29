@@ -18,6 +18,17 @@ const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const API_BASE = (process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/$/, '');
 const MAX_BODY = 40 * 1024 * 1024;
 
+// ---------- Version ----------
+// VERSION-Datei = sichtbare Versionsnummer. BUILD_SHA setzt der Docker-Build (Git-Commit);
+// ohne ihn dient ein Hash über VERSION und public/ als Build-Kennung.
+const VERSION = (() => { try { return fs.readFileSync(path.join(__dirname, 'VERSION'), 'utf8').trim(); } catch { return '0.0.0'; } })();
+const BUILD = (process.env.BUILD_SHA || '').slice(0, 7) || (() => {
+  const h = crypto.createHash('sha1').update(VERSION);
+  const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else h.update(e.name).update(fs.readFileSync(f)); } };
+  try { walk(PUBLIC_DIR); } catch {}
+  return h.digest('hex').slice(0, 7);
+})();
+
 // ---------- Rechte (Unraid: nobody:users = 99:100) ----------
 // Startet der Container als root, gehört der Datenordner danach PUID:PGID
 // und der Server läuft mit diesen Rechten weiter.
@@ -104,7 +115,8 @@ async function askClaude({ prompt, images }) {
 // ---------- Routen ----------
 async function api(req, res, url) {
   const p = url.pathname;
-  if (p === '/api/config') return send(res, 200, { ai: !!API_KEY, model: API_KEY ? MODEL : null });
+  if (p === '/api/config') return send(res, 200, { ai: !!API_KEY, model: API_KEY ? MODEL : null, version: VERSION, build: BUILD });
+  if (p === '/api/version') return send(res, 200, { version: VERSION, build: BUILD });
   if (p === '/api/events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write('retry: 3000\n\n'); clients.add(res); req.on('close', () => clients.delete(res)); return;
@@ -144,6 +156,12 @@ function serveStatic(req, res, url) {
   if (!file.startsWith(PUBLIC_DIR)) return send(res, 403, 'Forbidden', 'text/plain');
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return send(res, 404, 'Nicht gefunden', 'text/plain; charset=utf-8');
+    // Die Seite bekommt ihre Version eingebaut. So merkt auch eine alte, vom
+    // Homescreen wiederhergestellte Seite, dass der Server neuer ist.
+    if (rel === '/index.html') {
+      return fs.readFile(file, 'utf8', (e, html) => e ? send(res, 500, 'Fehler', 'text/plain')
+        : send(res, 200, html.replaceAll('__NNZ_VERSION__', VERSION).replaceAll('__NNZ_BUILD__', BUILD), MIME['.html']));
+    }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': rel.startsWith('/vendor/') ? 'public, max-age=604800' : 'no-cache' });
     fs.createReadStream(file).pipe(res);
   });
@@ -160,6 +178,6 @@ http.createServer(async (req, res) => {
     console.error(e.message);
     if (!res.headersSent) send(res, e.status || 500, { code: e.code || 'error', message: e.message });
   }
-}).listen(PORT, () => console.log(`NomNomZilla läuft auf Port ${PORT}${APP_PASSWORD ? ' (mit Passwort)' : ''}${API_KEY ? `, Import mit ${MODEL}` : ', Import aus (kein ANTHROPIC_API_KEY)'}`));
+}).listen(PORT, () => console.log(`NomNomZilla ${VERSION} (${BUILD}) läuft auf Port ${PORT}${APP_PASSWORD ? ' (mit Passwort)' : ''}${API_KEY ? `, Import mit ${MODEL}` : ', Import aus (kein ANTHROPIC_API_KEY)'}`));
 
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => process.exit(0));
