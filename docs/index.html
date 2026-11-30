@@ -2,70 +2,164 @@
 layout: default
 ---
 {% assign img = '/assets/img/' | relative_url %}
-<header class="hero">
-  <nav class="nav wrap">
+{% assign demo = '/demo/' | relative_url %}
+<header class="top">
+  <nav class="nav wrap" aria-label="Hauptnavigation">
     <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ img }}icon.svg" alt="" width="36" height="36">NomNomZilla</a>
     <span class="nav-links">
       <a href="#funktionen">Funktionen</a>
+      <a href="#demo">Demo</a>
       <a href="#installieren">Installieren</a>
-      <a href="#claude">Claude-Import</a>
-      <a href="{{ site.repo }}">GitHub</a>
+      <a href="#faq">FAQ</a>
+      <a class="gh" href="{{ site.repo }}" aria-label="NomNomZilla auf GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg></a>
     </span>
   </nav>
-  <div class="wrap hero-grid">
-    <div>
-      <p class="kicker">Rezeptbuch · selbst gehostet · Docker</p>
-      <h1>Nom nom! Euer Familien&shy;rezeptbuch auf dem eigenen Server.</h1>
-      <p class="lead">NomNomZilla läuft als kleiner Docker-Container auf deinem Unraid-Server oder in Docker Desktop. Im Heimnetz ist es auf jedem Handy, Tablet und Laptop erreichbar, und jedes Rezept wird auf Knopfdruck zur hübschen DIN-A4-Rezeptkarte.</p>
-      <div class="cta">
-        <a class="btn" href="#installieren">Jetzt installieren</a>
-        <a class="btn ghost" href="{{ site.repo }}">Quellcode ansehen</a>
-      </div>
-      <p class="fine">Kostenlos, ohne Cloud, ohne Konto. Funktioniert komplett offline. Aktuelle Version: <b>{{ site.version }}</b></p>
-    </div>
-    <div class="zilla" aria-hidden="true">
-      <img src="{{ img }}icon.svg" alt="" width="320" height="320">
-      <span class="crumb c1"></span><span class="crumb c2"></span><span class="crumb c3"></span>
-      <span class="bubble">Nom nom!</span>
-    </div>
-  </div>
-  <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q 60 0 120 30 T 240 30 T 360 30 T 480 30 T 600 30 T 720 30 T 840 30 T 960 30 T 1080 30 T 1200 30 T 1320 30 T 1440 30 V60 H0Z"/></svg>
 </header>
 
-<main>
-  <section class="wrap shot-hero">
-    <img src="{{ img }}app-kopf.jpg" width="1600" height="625" alt="Startseite von NomNomZilla mit Suchfeld, Zilla-Icon und den Knöpfen „Was essen wir heute?“ und „Neues Rezept“" loading="lazy">
-  </section>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="pill"><span class="dot"></span>Version {{ site.version }} · kostenlos &amp; quelloffen</p>
+      <h1>Euer Familien&shy;rezeptbuch.<br><span class="hl">Auf eurem Server.</span></h1>
+      <p class="lead">NomNomZilla sammelt alle Rezepte der Familie an einem Ort, macht aus jedem eine hübsche DIN-A4-Rezeptkarte und beantwortet die ewige Frage: <i>Was essen wir heute?</i> Läuft als kleiner Docker-Container auf Unraid, dem NAS oder dem Laptop.</p>
+      <div class="cta">
+        <a class="btn" href="{{ demo }}">Live-Demo öffnen <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="#installieren">In 3 Minuten installieren</a>
+      </div>
+      <ul class="badges" aria-label="Eigenschaften">
+        <li>Ohne Cloud</li><li>Ohne Konto</li><li>Funktioniert offline</li><li>Intel &amp; ARM</li>
+      </ul>
+    </div>
 
+    <div class="stage" aria-hidden="true">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span>nomnomzilla.local:6767</span></div>
+        <img src="{{ img }}app-liste.jpg" width="1600" height="1000" alt="">
+      </div>
+      <div class="phone"><img src="{{ img }}app-handy.jpg" width="600" height="1021" alt=""></div>
+      <div class="zilla">
+        <img src="{{ img }}icon.svg" alt="" width="150" height="150">
+        <span class="bubble">Nom nom!</span>
+        <span class="crumb c1"></span><span class="crumb c2"></span><span class="crumb c3"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-in">
+    {% capture t %}<span>Rezepte suchen</span><span>DIN-A4-Karten</span><span>Was essen wir heute?</span><span>Live auf allen Geräten</span><span>PDF-Import</span><span>Unraid-Template</span><span>Docker Compose</span><span>Keine Tracker</span>{% endcapture %}
+    {{ t }}{{ t }}
+  </div>
+</div>
+
+<main>
   <section id="funktionen" class="wrap">
-    <h2>Was NomNomZilla kann</h2>
-    <p class="sub">Alles, was ein Familien-Rezeptbuch braucht, und nichts, was nervt.</p>
-    <div class="features">
-      <article class="f" style="--c:#F2D98C"><span class="ico">🔍</span><h3>Finden statt suchen</h3><p>Suche nach Rezept, Zutat oder Stichwort. Gruppiere nach Kategorie, Küche, Ernährung, Zeit, Schwierigkeit, Saison oder Hauptzutat.</p></article>
-      <article class="f" style="--c:#F5B567"><span class="ico">🖨️</span><h3>Rezeptkarten exportieren</h3><p>Jedes Rezept als DIN-A4-Karte im PDF-, PNG- oder HTML-Format. Mehrere Karten landen auf Wunsch in einem PDF.</p></article>
-      <article class="f" style="--c:#BCCFAE"><span class="ico">🤔</span><h3>Was essen wir heute?</h3><p>Vier kurze Fragen, dann ein Vorschlag aus euren Rezepten. Bevorzugt das, was ihr länger nicht gekocht habt.</p></article>
-      <article class="f" style="--c:#B4CDE0"><span class="ico">🔄</span><h3>Live auf allen Geräten</h3><p>Was auf dem Handy gespeichert wird, steht sofort auch auf dem Tablet in der Küche.</p></article>
-      <article class="f" style="--c:#F2A68F"><span class="ico">📄</span><h3>Eigene Karten wieder einlesen</h3><p>Exportierte Rezeptkarten-PDFs lassen sich wieder hochladen, auch viele auf einmal. Ganz ohne Internet.</p></article>
-      <article class="f" style="--c:#E6AAB8"><span class="ico">✨</span><h3>Import mit Claude</h3><p>Optional: Fremde PDFs, Scans und Text liest Claude ein und macht daraus ein sauberes Rezept.</p></article>
+    <p class="eyebrow">Funktionen</p>
+    <h2>Vom Zettelchaos zum Rezeptbuch, das die ganze Familie benutzt.</h2>
+
+    <div class="show reveal">
+      <div class="show-text">
+        <span class="num" style="--c:#F3DB8C">01</span>
+        <h3>Finden statt suchen</h3>
+        <p>Tipp „Kürbis“, „Linsen“ oder „schnell“, und NomNomZilla zeigt alles, was passt. Gruppiere das Buch nach Kategorie, Küche, Ernährung, Zeit, Schwierigkeit, Saison oder Hauptzutat. Ein Klick auf <b>Vegetarisch</b> oder <b>Bis 30 Min.</b> filtert sofort.</p>
+        <ul class="ticks"><li>Suche über Titel, Zutaten und Stichworte</li><li>Acht Arten zu gruppieren</li><li>Merkt sich, was wann zuletzt gekocht wurde</li></ul>
+      </div>
+      <figure class="show-img frame"><img src="{{ img }}app-gruppiert.jpg" width="1600" height="1000" alt="Rezeptliste, nach Küche gruppiert und auf vegetarische Rezepte gefiltert" loading="lazy"></figure>
+    </div>
+
+    <div class="show flip reveal">
+      <div class="show-text">
+        <span class="num" style="--c:#F5B567">02</span>
+        <h3>Jedes Rezept wird zur Rezeptkarte</h3>
+        <p>Rezept öffnen, <b>PDF</b> drücken, fertig ist die DIN-A4-Karte zum Ausdrucken, Laminieren oder Verschenken. Auch als PNG fürs Handy oder als gestochen scharfe HTML-Datei. Mehrere Rezepte auf einmal landen in einem einzigen PDF.</p>
+        <ul class="ticks"><li>PDF, PNG und HTML</li><li>Passt sich automatisch auf eine Seite an</li><li>Die PDF trägt das Rezept in sich und lässt sich wieder einlesen</li></ul>
+      </div>
+      <div class="show-img duo">
+        <figure class="frame back"><img src="{{ img }}app-rezept.webp" width="1400" height="1171" alt="Geöffnetes Rezept „Kürbissuppe mit Ingwer“ mit Kartenvorschau und Export-Knöpfen" loading="lazy"></figure>
+        <figure class="paper"><img src="{{ img }}app-karte.jpg" width="900" height="1272" alt="Exportierte DIN-A4-Rezeptkarte der Kürbissuppe" loading="lazy"></figure>
+      </div>
+    </div>
+
+    <div class="show reveal">
+      <div class="show-text">
+        <span class="num" style="--c:#B9CDAA">03</span>
+        <h3>„Was essen wir heute?“</h3>
+        <p>Vier kurze Fragen: Wie viel Zeit? Worauf Lust? Vegetarisch, vegan, Fleisch oder Fisch? Und was muss weg? Dann schlägt Zilla ein Rezept aus eurem Buch vor und bevorzugt, was ihr länger nicht gekocht habt.</p>
+        <ul class="ticks"><li>Verwertet Reste aus dem Kühlschrank</li><li>Kein Rezept zweimal hintereinander</li><li>„Das koche ich heute“ merkt es sich</li></ul>
+      </div>
+      <figure class="show-img frame tilt"><img src="{{ img }}app-vorschlag.webp" width="900" height="577" alt="Vorschlag „Heute gibt’s Rotes Linsen-Dal“ mit den Gründen „verwertet Spinat“ und „zuletzt vor 39 Tagen“" loading="lazy"></figure>
+    </div>
+
+    <div class="show flip reveal">
+      <div class="show-text">
+        <span class="num" style="--c:#AFCBE0">04</span>
+        <h3>Auf jedem Gerät, live im Abgleich</h3>
+        <p>Das Rezept wird am Laptop getippt und steht im selben Moment auf dem Tablet in der Küche. Auf dem Handy lässt sich NomNomZilla als App auf den Homescreen legen und meldet sich, wenn es eine neue Version gibt.</p>
+        <ul class="ticks"><li>Handy, Tablet, Laptop, Smart-TV-Browser</li><li>Änderungen erscheinen sofort überall</li><li>Optional mit Passwortschutz</li></ul>
+      </div>
+      <div class="show-img phones">
+        <figure class="phone"><img src="{{ img }}app-handy.jpg" width="600" height="1021" alt="NomNomZilla auf dem Handy mit Suchfeld und Rezeptliste" loading="lazy"></figure>
+        <figure class="phone"><img src="{{ img }}app-handy-rezept.jpg" width="600" height="1021" alt="Rezept Shakshuka auf dem Handy geöffnet" loading="lazy"></figure>
+      </div>
+    </div>
+
+    <div class="show reveal">
+      <div class="show-text">
+        <span class="num" style="--c:#E3A6B8">05</span>
+        <h3>Rezepte reinholen, ohne abzutippen</h3>
+        <p>Eigene Rezeptkarten-PDFs liest NomNomZilla direkt wieder ein, auch viele auf einmal und ganz ohne Internet. Mit einem Anthropic-API-Schlüssel versteht <a href="#claude">Claude</a> zusätzlich fremde PDFs, Scans und kopierten Text aus Blogs.</p>
+        <ul class="ticks"><li>Drag-and-drop, mehrere Dateien gleichzeitig</li><li>Eigene Karten: offline, sofort</li><li>Fremde Rezepte: optional mit Claude</li></ul>
+      </div>
+      <figure class="show-img frame"><img src="{{ img }}app-import.webp" width="1000" height="506" alt="Dialog „Rezepte importieren“ mit Ablagefläche für PDFs" loading="lazy"></figure>
+    </div>
+
+    <h3 class="more-title">Und außerdem</h3>
+    <div class="more">
+      <div><b>Sicherung per Klick</b><span>Alle Rezepte als eine JSON-Datei herunterladen.</span></div>
+      <div><b>Eine Datei, kein Datenbankserver</b><span>Alles liegt in <code>recipes.json</code> im Datenordner.</span></div>
+      <div><b>Bearbeiten &amp; Duplizieren</b><span>Varianten anlegen, Farben und Illustrationen wählen.</span></div>
+      <div><b>Automatische Updates</b><span>Unraid zeigt „Update verfügbar“, die App zieht nach.</span></div>
+      <div><b>Hell &amp; dunkel</b><span>Die Website folgt dem Farbschema deines Geräts.</span></div>
+      <div><b>Keine Tracker, keine CDNs</b><span>Schriften und Bibliotheken liegen im Container.</span></div>
     </div>
   </section>
 
-  <section class="wrap gallery">
-    <h2>Ein Blick hinein</h2>
-    <div class="shots">
-      <figure class="tilt-l wide"><img src="{{ img }}rezeptkarte.jpg" width="1600" height="1075" alt="Rezeptansicht der Kürbissuppe mit Rezeptkarte und Export-Knöpfen" loading="lazy"><figcaption>Rezept öffnen, Karte exportieren</figcaption></figure>
-      <figure class="tilt-r"><img src="{{ img }}pdf-export.jpg" width="745" height="1053" alt="Exportierte DIN-A4-Rezeptkarte als PDF" loading="lazy"><figcaption>Die fertige DIN-A4-Karte</figcaption></figure>
-      <figure class="tilt-l"><img src="{{ img }}handy.jpg" width="600" height="1298" alt="NomNomZilla auf dem Handy" loading="lazy"><figcaption>Passt auch aufs Handy</figcaption></figure>
-      <figure class="tilt-r wide"><img src="{{ img }}vorschlag.jpg" width="1600" height="1075" alt="Assistent „Was essen wir heute?“ mit der Frage nach der verfügbaren Zeit" loading="lazy"><figcaption>„Was essen wir heute?“</figcaption></figure>
+  <section id="demo" class="wrap">
+    <div class="demo-card reveal">
+      <div class="demo-head">
+        <div>
+          <p class="eyebrow">Live-Demo</p>
+          <h2>Probier's direkt hier aus.</h2>
+          <p>Das ist die echte App mit zwölf Beispielrezepten. Such, filter, öffne ein Rezept, exportier eine Karte oder frag nach einem Vorschlag. Was du änderst, bleibt nur in deinem Browser.</p>
+        </div>
+        <a class="btn" href="{{ demo }}">Im eigenen Tab öffnen <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="browser big">
+        <div class="bar"><i></i><i></i><i></i><span>Live-Demo</span></div>
+        <iframe src="{{ demo }}" title="Live-Demo von NomNomZilla" loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap why">
+    <p class="eyebrow">Warum selbst hosten?</p>
+    <h2>Eure Rezepte gehören euch.</h2>
+    <div class="why-grid">
+      <article class="reveal"><span class="ico">🏠</span><h3>Bleibt zu Hause</h3><p>Die Rezepte liegen auf deinem Server im Heimnetz. Kein Anbieter kann sie sperren, verkaufen oder hinter ein Abo stellen.</p></article>
+      <article class="reveal"><span class="ico">📴</span><h3>Läuft offline</h3><p>Suche, Bearbeiten, Kartenexport und PDF-Import brauchen kein Internet. Nur der optionale Claude-Import spricht mit der Anthropic-API.</p></article>
+      <article class="reveal"><span class="ico">👨‍👩‍👧</span><h3>Für alle ohne Konto</h3><p>Adresse aufrufen, fertig. Oma braucht kein Passwort und keine App aus dem Store, wenn du es nicht willst.</p></article>
+      <article class="reveal"><span class="ico">🪶</span><h3>Klein und genügsam</h3><p>Ein Node-Container, eine JSON-Datei. Läuft neben Plex und Co. auch auf einem Raspberry Pi.</p></article>
     </div>
   </section>
 
   <section id="installieren" class="wrap">
-    <h2>Installieren</h2>
+    <p class="eyebrow">Installieren</p>
+    <h2>In drei Minuten am Start.</h2>
     <p class="sub">Such dir aus, wo Zilla wohnen soll. Das Image <code>{{ site.image }}</code> läuft auf Intel/AMD und ARM, also auch auf Apple-Silicon-Macs und dem Raspberry Pi.</p>
 
     <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" aria-controls="t-unraid" id="b-unraid">Unraid</button>
+      <button role="tab" aria-selected="true" aria-controls="t-unraid" id="b-unraid">Unraid <small>empfohlen</small></button>
       <button role="tab" aria-selected="false" aria-controls="t-desktop" id="b-desktop">Docker Desktop</button>
       <button role="tab" aria-selected="false" aria-controls="t-compose" id="b-compose">Docker Compose</button>
     </div>
@@ -80,7 +174,7 @@ layout: default
         <li>Optional Passwort und Anthropic-API-Schlüssel eintragen, dann <b>Anwenden</b>.</li>
         <li>Fertig: <code>http://&lt;unraid-ip&gt;:6767</code> im Browser öffnen.</li>
       </ol>
-      <p class="note">Updates kommen automatisch: Bei jeder neuen Version zeigt Unraid „Update verfügbar“, ein Klick genügt. Die Rezepte liegen in <code>/mnt/user/appdata/nomnomzilla</code> und bleiben erhalten. Danach zeigt die App auf allen Geräten „Neue Version ist da“, siehe <a href="#update">App auf dem Homescreen aktualisieren</a>.</p>
+      <p class="note">Ohne Terminal geht es auch: <b>Container hinzufügen</b>, Repository <code>{{ site.image }}</code>, Port Container <code>8080</code> → Host <code>6767</code>, Pfad <code>/data</code> → <code>/mnt/user/appdata/nomnomzilla</code>. Updates kommen automatisch: Unraid zeigt „Update verfügbar“, ein Klick genügt, die Rezepte bleiben erhalten. Danach meldet sich die App auf allen Geräten, siehe <a href="#update">App auf dem Homescreen aktualisieren</a>.</p>
     </div>
 
     <div class="panel" role="tabpanel" id="t-desktop" aria-labelledby="b-desktop">
@@ -105,10 +199,8 @@ layout: default
       </ol>
       <p class="note">Aktualisieren: <code>docker compose pull &amp;&amp; docker compose up -d</code>. Die Rezepte bleiben im Volume <code>nomnomzilla-data</code>.</p>
     </div>
-  </section>
 
-  <section class="wrap">
-    <h2>Einstellungen</h2>
+    <h3 class="more-title">Einstellungen</h3>
     <p class="sub">Alles optional. Ohne Einstellungen läuft NomNomZilla sofort.</p>
     <div class="table">
       <table>
@@ -124,8 +216,9 @@ layout: default
   </section>
 
   <section id="claude" class="wrap claude">
-    <div class="claude-card">
+    <div class="claude-card reveal">
       <div>
+        <p class="eyebrow">Optional</p>
         <h2>Import mit Claude scharfschalten</h2>
         <p>Rezept aus der Zeitschrift abfotografiert, PDF von der Freundin bekommen oder Text aus einem Blog kopiert? Mit einem Anthropic-API-Schlüssel liest Claude das ein und füllt alle Felder aus. Ohne Schlüssel funktioniert alles andere ganz normal.</p>
         <ol class="steps">
@@ -135,38 +228,51 @@ layout: default
         </ol>
         <p class="fine">Kosten: etwa ein Cent pro Rezept, gescannte Seiten etwas mehr. Der Schlüssel bleibt auf dem Server, der Browser sieht ihn nie.</p>
       </div>
-      <figure class="tilt-r"><img src="{{ img }}import.jpg" width="617" height="874" alt="Eine importierte Rezeptkarte für Eierlikörkuchen" loading="lazy"></figure>
+      <figure class="paper"><img src="{{ img }}import.jpg" width="617" height="874" alt="Eine mit Claude importierte Rezeptkarte für Eierlikörkuchen" loading="lazy"></figure>
     </div>
   </section>
 
-  <section class="wrap faq">
+  <section id="faq" class="wrap faq">
+    <p class="eyebrow">FAQ</p>
     <h2>Gut zu wissen</h2>
     <details><summary>Braucht NomNomZilla Internet?</summary><p>Nein. Suche, Bearbeiten, Kartenexport und PDF-Upload laufen komplett im Container und im Browser. Es werden keine CDNs oder Schriften aus dem Internet geladen. Nur der optionale Claude-Import spricht mit der Anthropic-API.</p></details>
     <details><summary>Wo liegen meine Rezepte, und wie sichere ich sie?</summary><p>In einer einzigen Datei <code>recipes.json</code> im Datenordner (Unraid: <code>/mnt/user/appdata/nomnomzilla</code>, Docker Desktop: Volume <code>nomnomzilla-data</code>). Zusätzlich lädt der Knopf <b>Sicherung herunterladen</b> in der App die aktuelle Datei herunter.</p></details>
     <details id="update"><summary>Wie aktualisiere ich die App auf dem Homescreen?</summary><p>Erst den Container aktualisieren (Unraid: „Update verfügbar“ anklicken, Compose: <code>docker compose pull &amp;&amp; docker compose up -d</code>). Die App merkt das von selbst und zeigt oben „Neue Version ist da“ mit dem Knopf <b>Jetzt aktualisieren</b>. Ganz unten in der App stehen außerdem die installierte Version sowie <b>Nach Update suchen</b> und <b>App neu laden</b>, praktisch auf dem Handy, wo die App keinen Neu-laden-Knopf hat.</p></details>
+    <details><summary>Wie lege ich NomNomZilla als App auf den Homescreen?</summary><p>Auf dem iPhone in Safari <b>Teilen</b> → <b>Zum Home-Bildschirm</b>, auf Android im Chrome-Menü <b>Zum Startbildschirm hinzufügen</b>. Dann startet Zilla wie eine normale App, ohne Adressleiste.</p></details>
     <details><summary>Kann ich von unterwegs zugreifen?</summary><p>Am einfachsten über ein VPN wie WireGuard oder Tailscale. Wenn du NomNomZilla über einen Reverse Proxy ins Internet stellst, setz unbedingt <code>APP_PASSWORD</code> und nutze HTTPS.</p></details>
     <details><summary>Der Container startet nicht.</summary><p>Meist ist der Port schon belegt („port is already allocated“). Dann einen anderen Host-Port nehmen, zum Beispiel <code>-p 6780:8080</code>. Ports 6665 bis 6669 meiden, die blockieren Browser. Im Log steht bei einem normalen Start „NomNomZilla {{ site.version }} (…) läuft auf Port 8080“.</p></details>
+  </section>
+
+  <section class="wrap final reveal">
+    <img src="{{ img }}icon.svg" alt="" width="120" height="120">
+    <h2>Zilla hat Hunger.</h2>
+    <p>Füttere ihn mit euren Lieblingsrezepten.</p>
+    <div class="cta center">
+      <a class="btn" href="#installieren">Jetzt installieren</a>
+      <a class="btn ghost" href="{{ demo }}">Erst mal ausprobieren</a>
+    </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <img src="{{ img }}icon.svg" alt="" width="56" height="56">
-    <p>NomNomZilla wird mit Hunger und Liebe gebaut.<br><a href="{{ site.repo }}">GitHub</a> · <a href="{{ site.repo }}/issues">Fehler melden</a> · <a href="{{ site.repo }}/pkgs/container/nomnomzilla">Docker-Image</a> · Version {{ site.version }}</p>
+    <p><b>NomNomZilla {{ site.version }}</b> · wird mit Hunger und Liebe gebaut.</p>
+    <p><a href="{{ site.repo }}">GitHub</a> · <a href="{{ site.repo }}/issues">Fehler melden</a> · <a href="{{ site.repo }}/pkgs/container/nomnomzilla">Docker-Image</a> · <a href="{{ demo }}">Live-Demo</a></p>
   </div>
 </footer>
 
 <script>
 (function () {
+  document.documentElement.classList.add('js');
   var tabs = document.querySelectorAll('[role=tab]');
   var panels = document.querySelectorAll('[role=tabpanel]');
-  document.documentElement.classList.add('js');
   function show(id) {
     tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('aria-controls') === id); });
     panels.forEach(function (p) { p.hidden = p.id !== id; });
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('aria-controls')); }); });
   show(/Mac|Win/.test(navigator.platform) ? 't-desktop' : 't-unraid');
+
   document.querySelectorAll('pre').forEach(function (pre) {
     var b = document.createElement('button');
     b.className = 'copy'; b.type = 'button'; b.textContent = 'Kopieren';
@@ -178,5 +284,16 @@ layout: default
     var box = document.createElement('div'); box.className = 'codebox';
     pre.parentNode.insertBefore(box, pre); box.appendChild(pre); box.appendChild(b);
   });
+
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (el) { el.classList.add('pre'); io.observe(el); });
+  }
+
+  var top = document.querySelector('.top');
+  addEventListener('scroll', function () { top.classList.toggle('scrolled', scrollY > 8); }, { passive: true });
 })();
 </script>

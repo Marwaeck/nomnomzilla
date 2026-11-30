@@ -2,7 +2,7 @@
 
 ![NomNomZilla](docs/social-preview.png)
 
-**Website:** [marwaeck.github.io/nomnomzilla](https://marwaeck.github.io/nomnomzilla/)
+**Website:** [marwaeck.github.io/nomnomzilla](https://marwaeck.github.io/nomnomzilla/) · **Live-Demo:** [ausprobieren ohne Installation](https://marwaeck.github.io/nomnomzilla/demo/)
 
 Das Familien-Rezeptbuch für den eigenen Server. Läuft als Docker-Container, zum Beispiel auf Unraid oder mit Docker Desktop unter Windows und macOS, und ist im Heimnetz von jedem Gerät per Browser erreichbar.
 
@@ -147,3 +147,5 @@ Damit NomNomZilla unter **Apps** (Community Applications) für alle auftaucht:
 ## Projekt-Website
 
 Die Website unter [marwaeck.github.io/nomnomzilla](https://marwaeck.github.io/nomnomzilla/) liegt im Ordner `docs/` und wird mit Jekyll gebaut. Jeder Push auf `main`, der `docs/` ändert, veröffentlicht sie über GitHub Actions neu. Lokal ansehen: `jekyll serve -s docs`.
+
+Unter `/demo/` liegt eine Live-Demo: die echte App aus `public/`, die ohne Server im Browser läuft. Der Workflow baut sie bei jeder Veröffentlichung mit `scripts/demo-bauen.sh docs/demo` frisch zusammen. `demo/demo.js` beantwortet dabei die Anfragen an `api/…` im Browser und speichert im `localStorage`, `demo/rezepte.json` enthält die Beispielrezepte. Ändert sich die App in `public/`, wird die Demo automatisch mit aktualisiert. Lokal: erst `scripts/demo-bauen.sh docs/demo`, dann `jekyll serve -s docs`.
