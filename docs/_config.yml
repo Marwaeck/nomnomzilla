@@ -5,5 +5,7 @@ url: https://marwaeck.github.io
 baseurl: /nomnomzilla
 repo: https://github.com/Marwaeck/nomnomzilla
 image: ghcr.io/marwaeck/nomnomzilla:latest
+# Wird beim Veröffentlichen aus der Datei VERSION im Repo gesetzt
+version: "dev"
 exclude:
   - README.md

@@ -18,8 +18,11 @@ LABEL org.opencontainers.image.title="NomNomZilla" \
       org.opencontainers.image.description="Familien-Rezeptbuch mit Rezeptkarten-Export, Suche und Essens-Vorschlag" \
       org.opencontainers.image.source="https://github.com/Marwaeck/nomnomzilla"
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
+# Git-Commit des Builds, wird in der App neben der Versionsnummer angezeigt
+ARG BUILD_SHA=
+ENV BUILD_SHA=$BUILD_SHA
 WORKDIR /app
-COPY server.js ./
+COPY server.js VERSION ./
 COPY seed ./seed
 COPY public ./public
 COPY --from=vendor /v/out ./public/vendor

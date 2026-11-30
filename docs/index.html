@@ -21,7 +21,7 @@ layout: default
         <a class="btn" href="#installieren">Jetzt installieren</a>
         <a class="btn ghost" href="{{ site.repo }}">Quellcode ansehen</a>
       </div>
-      <p class="fine">Kostenlos, ohne Cloud, ohne Konto. Funktioniert komplett offline.</p>
+      <p class="fine">Kostenlos, ohne Cloud, ohne Konto. Funktioniert komplett offline. Aktuelle Version: <b>{{ site.version }}</b></p>
     </div>
     <div class="zilla" aria-hidden="true">
       <img src="{{ img }}icon.svg" alt="" width="320" height="320">
@@ -80,7 +80,7 @@ layout: default
         <li>Optional Passwort und Anthropic-API-Schlüssel eintragen, dann <b>Anwenden</b>.</li>
         <li>Fertig: <code>http://&lt;unraid-ip&gt;:6767</code> im Browser öffnen.</li>
       </ol>
-      <p class="note">Updates kommen automatisch: Bei jeder neuen Version zeigt Unraid „Update verfügbar“, ein Klick genügt. Die Rezepte liegen in <code>/mnt/user/appdata/nomnomzilla</code> und bleiben erhalten.</p>
+      <p class="note">Updates kommen automatisch: Bei jeder neuen Version zeigt Unraid „Update verfügbar“, ein Klick genügt. Die Rezepte liegen in <code>/mnt/user/appdata/nomnomzilla</code> und bleiben erhalten. Danach zeigt die App auf allen Geräten „Neue Version ist da“, siehe <a href="#update">App auf dem Homescreen aktualisieren</a>.</p>
     </div>
 
     <div class="panel" role="tabpanel" id="t-desktop" aria-labelledby="b-desktop">
@@ -143,15 +143,16 @@ layout: default
     <h2>Gut zu wissen</h2>
     <details><summary>Braucht NomNomZilla Internet?</summary><p>Nein. Suche, Bearbeiten, Kartenexport und PDF-Upload laufen komplett im Container und im Browser. Es werden keine CDNs oder Schriften aus dem Internet geladen. Nur der optionale Claude-Import spricht mit der Anthropic-API.</p></details>
     <details><summary>Wo liegen meine Rezepte, und wie sichere ich sie?</summary><p>In einer einzigen Datei <code>recipes.json</code> im Datenordner (Unraid: <code>/mnt/user/appdata/nomnomzilla</code>, Docker Desktop: Volume <code>nomnomzilla-data</code>). Zusätzlich lädt der Knopf <b>Sicherung herunterladen</b> in der App die aktuelle Datei herunter.</p></details>
+    <details id="update"><summary>Wie aktualisiere ich die App auf dem Homescreen?</summary><p>Erst den Container aktualisieren (Unraid: „Update verfügbar“ anklicken, Compose: <code>docker compose pull &amp;&amp; docker compose up -d</code>). Die App merkt das von selbst und zeigt oben „Neue Version ist da“ mit dem Knopf <b>Jetzt aktualisieren</b>. Ganz unten in der App stehen außerdem die installierte Version sowie <b>Nach Update suchen</b> und <b>App neu laden</b>, praktisch auf dem Handy, wo die App keinen Neu-laden-Knopf hat.</p></details>
     <details><summary>Kann ich von unterwegs zugreifen?</summary><p>Am einfachsten über ein VPN wie WireGuard oder Tailscale. Wenn du NomNomZilla über einen Reverse Proxy ins Internet stellst, setz unbedingt <code>APP_PASSWORD</code> und nutze HTTPS.</p></details>
-    <details><summary>Der Container startet nicht.</summary><p>Meist ist der Port schon belegt („port is already allocated“). Dann einen anderen Host-Port nehmen, zum Beispiel <code>-p 6780:8080</code>. Ports 6665 bis 6669 meiden, die blockieren Browser. Im Log steht bei einem normalen Start „NomNomZilla läuft auf Port 8080“.</p></details>
+    <details><summary>Der Container startet nicht.</summary><p>Meist ist der Port schon belegt („port is already allocated“). Dann einen anderen Host-Port nehmen, zum Beispiel <code>-p 6780:8080</code>. Ports 6665 bis 6669 meiden, die blockieren Browser. Im Log steht bei einem normalen Start „NomNomZilla {{ site.version }} (…) läuft auf Port 8080“.</p></details>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-in">
     <img src="{{ img }}icon.svg" alt="" width="56" height="56">
-    <p>NomNomZilla wird mit Hunger und Liebe gebaut.<br><a href="{{ site.repo }}">GitHub</a> · <a href="{{ site.repo }}/issues">Fehler melden</a> · <a href="{{ site.repo }}/pkgs/container/nomnomzilla">Docker-Image</a></p>
+    <p>NomNomZilla wird mit Hunger und Liebe gebaut.<br><a href="{{ site.repo }}">GitHub</a> · <a href="{{ site.repo }}/issues">Fehler melden</a> · <a href="{{ site.repo }}/pkgs/container/nomnomzilla">Docker-Image</a> · Version {{ site.version }}</p>
   </div>
 </footer>
 
