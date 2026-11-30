@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-    paths-ignore: ['docs/**', '.github/workflows/pages.yml']
+    paths-ignore: ['docs/**', 'demo/**', 'scripts/demo-bauen.sh', '.github/workflows/pages.yml']
   pull_request:
-    paths-ignore: ['docs/**', '.github/workflows/pages.yml']
+    paths-ignore: ['docs/**', 'demo/**', 'scripts/demo-bauen.sh', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

@@ -3,7 +3,7 @@ name: Website veröffentlichen
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'VERSION', '.github/workflows/pages.yml']
+    paths: ['docs/**', 'VERSION', 'public/**', 'demo/**', 'scripts/demo-bauen.sh', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,8 @@ jobs:
           v="$(tr -d '[:space:]' < VERSION)"
           sed -i "s/^version:.*/version: \"$v\"/" docs/_config.yml
           grep '^version:' docs/_config.yml
+      - name: Live-Demo zusammenstellen
+        run: scripts/demo-bauen.sh docs/demo
       - name: Mit Jekyll bauen
         uses: actions/jekyll-build-pages@v1
         with:

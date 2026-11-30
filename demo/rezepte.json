@@ -1,0 +1,892 @@
+[
+ {
+  "id": "kuerbissuppe-ingwer",
+  "title": "Kürbissuppe mit Ingwer",
+  "subtitle": "Samtig, wärmend und mit einem frischen Kick von Ingwer und Orange.",
+  "category": "Suppe",
+  "cuisine": "Deutsch",
+  "diet": "vegan",
+  "difficulty": "einfach",
+  "icon": "topf",
+  "color": "kuerbis",
+  "mainIngredient": "Kürbis",
+  "minutes": 35,
+  "season": [
+   "Herbst",
+   "Winter"
+  ],
+  "servings": "4 Portionen",
+  "cookware": "1 großer Topf, Pürierstab",
+  "ingredients": [
+   {
+    "a": "1",
+    "n": "Hokkaido-Kürbis (ca. 1 kg)"
+   },
+   {
+    "a": "1",
+    "n": "Zwiebel"
+   },
+   {
+    "a": "1 Stück",
+    "n": "Ingwer (daumengroß)"
+   },
+   {
+    "a": "2 EL",
+    "n": "Olivenöl"
+   },
+   {
+    "a": "800 ml",
+    "n": "Gemüsebrühe"
+   },
+   {
+    "a": "200 ml",
+    "n": "Kokosmilch"
+   },
+   {
+    "a": "1",
+    "n": "Orange, Saft"
+   },
+   {
+    "a": "",
+    "n": "Salz, Pfeffer, Kürbiskerne"
+   }
+  ],
+  "steps": [
+   {
+    "t": "Schnippeln",
+    "x": "Kürbis waschen, entkernen und **mit Schale** würfeln. Zwiebel und Ingwer fein hacken."
+   },
+   {
+    "t": "Anschwitzen",
+    "x": "Öl im Topf erhitzen, Zwiebel und Ingwer glasig dünsten, Kürbis kurz mitrösten."
+   },
+   {
+    "t": "Köcheln",
+    "x": "Mit Brühe ablöschen und 20 Minuten weich köcheln."
+   },
+   {
+    "t": "Pürieren",
+    "x": "Kokosmilch und Orangensaft dazugeben, fein pürieren und abschmecken."
+   }
+  ],
+  "tip": "Geröstete Kürbiskerne und ein Klecks Kokosmilch obendrauf sehen toll aus.",
+  "tags": [
+   "Lieblingsrezept"
+  ],
+  "cookCount": 6,
+  "updatedAt": 1795675200000,
+  "cookedAt": 1793860800000
+ },
+ {
+  "category": "Pasta",
+  "color": "lachs",
+  "cookCount": 9,
+  "cookware": "1 großer Topf",
+  "cuisine": "Italienisch",
+  "diet": "mit Fleisch",
+  "difficulty": "einfach",
+  "icon": "topf",
+  "ingredients": [
+   {
+    "a": "220 g",
+    "n": "Rigatoni"
+   },
+   {
+    "a": "150 g",
+    "n": "Bacon, in Scheiben"
+   },
+   {
+    "a": "240 ml",
+    "n": "Hühnerbrühe"
+   },
+   {
+    "a": "240 ml",
+    "n": "Sahne"
+   },
+   {
+    "a": "60 g",
+    "n": "getrocknete Tomaten"
+   },
+   {
+    "a": "2 EL",
+    "n": "Tomatenmark"
+   },
+   {
+    "a": "30 g",
+    "n": "Parmesan"
+   },
+   {
+    "a": "30 ml",
+    "n": "trockener Weißwein (optional)"
+   },
+   {
+    "a": "½",
+    "n": "Zwiebel, gewürfelt"
+   },
+   {
+    "a": "2 Zehen",
+    "n": "Knoblauch, gehackt"
+   },
+   {
+    "a": "1 TL",
+    "n": "Chiliflocken"
+   },
+   {
+    "a": "nach Bedarf",
+    "n": "Salz und Pfeffer"
+   },
+   {
+    "a": "1 Handvoll",
+    "n": "frische Basilikumblätter"
+   }
+  ],
+  "mainIngredient": "Pasta",
+  "minutes": 20,
+  "season": [],
+  "servings": "ca. 2 Portionen",
+  "steps": [
+   {
+    "t": "Bacon auslassen",
+    "x": "Bacon in einem großen Topf bei mittlerer Hitze langsam knusprig braten, damit das Fett austritt. Zwiebel, Knoblauch, getrocknete Tomaten und optional Chiliflocken zugeben. **4–5 Minuten** braten, bis die Zwiebel weich ist."
+   },
+   {
+    "t": "Tomatenmark rösten",
+    "x": "Tomatenmark einrühren und **2 Minuten** anrösten. Optional mit Weißwein ablöschen und kurz einkochen lassen."
+   },
+   {
+    "t": "Pasta garen",
+    "x": "Brühe und Sahne zugießen. Pasta hinzufügen und sanft aufkochen. Bei niedriger bis mittlerer Hitze mit Deckel köcheln lassen und gelegentlich umrühren. Falls die Flüssigkeit vor der Pasta verkocht, etwas heißes Wasser nachgießen."
+   },
+   {
+    "t": "Fertigstellen",
+    "x": "Sobald die Pasta bissfest und die Sauce cremig ist, den Topf vom Herd nehmen. Parmesan und Basilikum einrühren. Abschmecken – Brühe und Bacon sind bereits salzig."
+   }
+  ],
+  "subtitle": "Knuspriger Bacon, Tomate und Basilikum in einer samtigen Sauce.",
+  "tags": [
+   "One Pot",
+   "schnell"
+  ],
+  "tip": "Am besten direkt aus dem Topf servieren.",
+  "title": "Cremige Bacon-One-Pot-Pasta",
+  "updatedAt": 1795675200000,
+  "id": "bacon-one-pot-pasta",
+  "cookedAt": 1795156800000
+ },
+ {
+  "id": "shakshuka",
+  "title": "Shakshuka",
+  "subtitle": "Pochierte Eier in würziger Paprika-Tomaten-Sauce, dazu frisches Brot.",
+  "category": "Frühstück",
+  "cuisine": "Orientalisch",
+  "diet": "vegetarisch",
+  "difficulty": "einfach",
+  "icon": "pfanne",
+  "color": "lachs",
+  "mainIngredient": "Eier",
+  "minutes": 30,
+  "season": [
+   "Sommer"
+  ],
+  "servings": "2 Portionen",
+  "cookware": "1 große Pfanne mit Deckel",
+  "ingredients": [
+   {
+    "a": "4",
+    "n": "Eier"
+   },
+   {
+    "a": "1 Dose",
+    "n": "stückige Tomaten (400 g)"
+   },
+   {
+    "a": "1",
+    "n": "rote Paprika"
+   },
+   {
+    "a": "1",
+    "n": "Zwiebel"
+   },
+   {
+    "a": "2",
+    "n": "Knoblauchzehen"
+   },
+   {
+    "a": "1 TL",
+    "n": "Kreuzkümmel"
+   },
+   {
+    "a": "1 TL",
+    "n": "Paprikapulver, geräuchert"
+   },
+   {
+    "a": "",
+    "n": "Feta, Petersilie, Fladenbrot"
+   }
+  ],
+  "steps": [
+   {
+    "t": "Gemüse",
+    "x": "Zwiebel, Paprika und Knoblauch in Öl 8 Minuten weich braten, Gewürze kurz mitrösten."
+   },
+   {
+    "t": "Sauce",
+    "x": "Tomaten dazugeben und 10 Minuten einköcheln lassen."
+   },
+   {
+    "t": "Eier",
+    "x": "Vier Mulden formen, Eier hineinschlagen, Deckel drauf, 6 bis 8 Minuten stocken lassen."
+   },
+   {
+    "t": "Servieren",
+    "x": "Mit Feta und Petersilie bestreuen und direkt aus der Pfanne essen."
+   }
+  ],
+  "tip": "Das Eigelb soll noch flüssig sein, also lieber eine Minute früher vom Herd.",
+  "tags": [
+   "Wochenende"
+  ],
+  "cookCount": 3,
+  "updatedAt": 1795675200000,
+  "cookedAt": 1794897600000
+ },
+ {
+  "id": "omas-gurkensalat",
+  "title": "Omas Gurkensalat",
+  "subtitle": "Hauchdünn gehobelt, mit Dill und einem cremigen Schmand-Dressing.",
+  "category": "Salat",
+  "cuisine": "Deutsch",
+  "diet": "vegetarisch",
+  "difficulty": "einfach",
+  "icon": "schuessel",
+  "color": "salbei",
+  "mainIngredient": "Gemüse",
+  "minutes": 15,
+  "season": [
+   "Sommer"
+  ],
+  "servings": "4 Portionen als Beilage",
+  "cookware": "1 Schüssel, Gemüsehobel",
+  "ingredients": [
+   {
+    "a": "2",
+    "n": "Salatgurken"
+   },
+   {
+    "a": "150 g",
+    "n": "Schmand"
+   },
+   {
+    "a": "1 EL",
+    "n": "Weißweinessig"
+   },
+   {
+    "a": "1 TL",
+    "n": "Zucker"
+   },
+   {
+    "a": "½ Bund",
+    "n": "Dill"
+   },
+   {
+    "a": "",
+    "n": "Salz, Pfeffer"
+   }
+  ],
+  "steps": [
+   {
+    "t": "Hobeln",
+    "x": "Gurken hauchdünn hobeln, leicht salzen und 10 Minuten ziehen lassen."
+   },
+   {
+    "t": "Dressing",
+    "x": "Schmand mit Essig, Zucker und gehacktem Dill verrühren."
+   },
+   {
+    "t": "Mischen",
+    "x": "Gurken gut ausdrücken und mit dem Dressing vermengen."
+   }
+  ],
+  "tip": "Passt perfekt zu Frikadellen und neuen Kartoffeln.",
+  "tags": [
+   "Beilage",
+   "schnell"
+  ],
+  "cookCount": 11,
+  "updatedAt": 1795675200000,
+  "cookedAt": 1795416000000
+ },
+ {
+  "id": "eierlikoerkuchen",
+  "title": "Eierlikörkuchen",
+  "subtitle": "Saftiger Rührkuchen aus der Gugelhupfform, wie bei Tante Gisela.",
+  "category": "Gebäck",
+  "cuisine": "Deutsch",
+  "diet": "vegetarisch",
+  "difficulty": "einfach",
+  "icon": "kuchen",
+  "color": "butter",
+  "mainIngredient": "Eier",
+  "minutes": 75,
+  "season": [],
+  "servings": "1 Gugelhupf (ca. 16 Stücke)",
+  "cookware": "Gugelhupfform, Handrührgerät",
+  "ingredients": [
+   {
+    "a": "5",
+    "n": "Eier"
+   },
+   {
+    "a": "250 g",
+    "n": "Puderzucker"
+   },
+   {
+    "a": "2 Pck.",
+    "n": "Vanillezucker"
+   },
+   {
+    "a": "250 ml",
+    "n": "Sonnenblumenöl"
+   },
+   {
+    "a": "250 ml",
+    "n": "Eierlikör"
+   },
+   {
+    "a": "125 g",
+    "n": "Mehl"
+   },
+   {
+    "a": "125 g",
+    "n": "Speisestärke"
+   },
+   {
+    "a": "1 Pck.",
+    "n": "Backpulver"
+   }
+  ],
+  "steps": [
+   {
+    "t": "Vorbereiten",
+    "x": "Ofen auf 175 °C Ober-/Unterhitze vorheizen, Form fetten und mit Mehl ausstäuben."
+   },
+   {
+    "t": "Teig",
+    "x": "Eier mit Puderzucker und Vanillezucker schaumig schlagen, Öl und Eierlikör unterrühren."
+   },
+   {
+    "t": "Mehl",
+    "x": "Mehl, Stärke und Backpulver mischen und kurz unterheben."
+   },
+   {
+    "t": "Backen",
+    "x": "Etwa 60 Minuten backen, Stäbchenprobe machen."
+   }
+  ],
+  "tip": "Am nächsten Tag schmeckt er noch besser.",
+  "tags": [
+   "Kaffeetafel"
+  ],
+  "cookCount": 4,
+  "updatedAt": 1795675200000,
+  "cookedAt": 1790491200000
+ },
+ {
+  "id": "ofengemuese-feta",
+  "title": "Ofengemüse mit Feta",
+  "subtitle": "Buntes Blechgemüse mit Rosmarin, Honig und zerbröseltem Feta.",
+  "category": "Hauptgericht",
+  "cuisine": "Mediterran",
+  "diet": "vegetarisch",
+  "difficulty": "einfach",
+  "icon": "ofen",
+  "color": "salbei",
+  "mainIngredient": "Gemüse",
+  "minutes": 45,
+  "season": [
+   "Sommer",
+   "Herbst"
+  ],
+  "servings": "3 Portionen",
+  "cookware": "1 Backblech",
+  "ingredients": [
+   {
+    "a": "600 g",
+    "n": "kleine Kartoffeln"
+   },
+   {
+    "a": "1",
+    "n": "Zucchini"
+   },
+   {
+    "a": "2",
+    "n": "Paprika"
+   },
+   {
+    "a": "1",
+    "n": "rote Zwiebel"
+   },
+   {
+    "a": "200 g",
+    "n": "Feta"
+   },
+   {
+    "a": "4 EL",
+    "n": "Olivenöl"
+   },
+   {
+    "a": "1 EL",
+    "n": "Honig"
+   },
+   {
+    "a": "2 Zweige",
+    "n": "Rosmarin"
+   }
+  ],
+  "steps": [
+   {
+    "t": "Schneiden",
+    "x": "Kartoffeln halbieren, restliches Gemüse in mundgerechte Stücke schneiden."
+   },
+   {
+    "t": "Würzen",
+    "x": "Alles mit Öl, Honig, Rosmarin, Salz und Pfeffer auf dem Blech mischen."
+   },
+   {
+    "t": "Backen",
+    "x": "Bei 200 °C Umluft 35 Minuten rösten, nach der Hälfte wenden."
+   },
+   {
+    "t": "Feta",
+    "x": "Feta darüberbröseln und 5 Minuten mitbacken."
+   }
+  ],
+  "tip": "Ein Klecks Joghurt mit Knoblauch dazu macht es perfekt.",
+  "tags": [
+   "Ein Blech"
+  ],
+  "cookCount": 0,
+  "updatedAt": 1795675200000
+ },
+ {
+  "id": "haehnchen-curry",
+  "title": "Hähnchen-Curry mit Kokos",
+  "subtitle": "Mildes, cremiges Curry, das auch Kinder lieben.",
+  "category": "Hauptgericht",
+  "cuisine": "Indisch",
+  "diet": "mit Fleisch",
+  "difficulty": "mittel",
+  "icon": "pfanne",
+  "color": "kuerbis",
+  "mainIngredient": "Hähnchen",
+  "minutes": 35,
+  "season": [],
+  "servings": "4 Portionen",
+  "cookware": "1 große Pfanne, 1 Topf für Reis",
+  "ingredients": [
+   {
+    "a": "500 g",
+    "n": "Hähnchenbrust"
+   },
+   {
+    "a": "400 ml",
+    "n": "Kokosmilch"
+   },
+   {
+    "a": "2 EL",
+    "n": "Currypaste, mild"
+   },
+   {
+    "a": "1",
+    "n": "Zwiebel"
+   },
+   {
+    "a": "1",
+    "n": "rote Paprika"
+   },
+   {
+    "a": "150 g",
+    "n": "Erbsen, TK"
+   },
+   {
+    "a": "250 g",
+    "n": "Basmatireis"
+   },
+   {
+    "a": "",
+    "n": "Koriander, Limette"
+   }
+  ],
+  "steps": [
+   {
+    "t": "Reis",
+    "x": "Reis nach Packungsanweisung garen."
+   },
+   {
+    "t": "Anbraten",
+    "x": "Hähnchen würfeln und scharf anbraten, herausnehmen. Zwiebel und Paprika in der Pfanne andünsten."
+   },
+   {
+    "t": "Curry",
+    "x": "Currypaste kurz mitrösten, mit Kokosmilch ablöschen, Hähnchen und Erbsen zurück in die Pfanne."
+   },
+   {
+    "t": "Abschmecken",
+    "x": "5 Minuten köcheln, mit Limettensaft abschmecken und mit Koriander servieren."
+   }
+  ],
+  "tip": "Wer es schärfer mag, gibt frische Chili dazu.",
+  "tags": [
+   "Familienliebling"
+  ],
+  "cookCount": 8,
+  "updatedAt": 1795675200000,
+  "cookedAt": 1794465600000
+ },
+ {
+  "id": "linsen-dal",
+  "title": "Rotes Linsen-Dal",
+  "subtitle": "Einfach, günstig und unglaublich gemütlich.",
+  "category": "Hauptgericht",
+  "cuisine": "Indisch",
+  "diet": "vegan",
+  "difficulty": "einfach",
+  "icon": "topf",
+  "color": "lachs",
+  "mainIngredient": "Hülsenfrüchte",
+  "minutes": 30,
+  "season": [
+   "Herbst",
+   "Winter"
+  ],
+  "servings": "4 Portionen",
+  "cookware": "1 Topf",
+  "ingredients": [
+   {
+    "a": "250 g",
+    "n": "rote Linsen"
+   },
+   {
+    "a": "1 Dose",
+    "n": "Tomaten (400 g)"
+   },
+   {
+    "a": "400 ml",
+    "n": "Kokosmilch"
+   },
+   {
+    "a": "1",
+    "n": "Zwiebel"
+   },
+   {
+    "a": "2",
+    "n": "Knoblauchzehen"
+   },
+   {
+    "a": "1 TL",
+    "n": "Kurkuma"
+   },
+   {
+    "a": "1 TL",
+    "n": "Garam Masala"
+   },
+   {
+    "a": "1 Handvoll",
+    "n": "Spinat"
+   }
+  ],
+  "steps": [
+   {
+    "t": "Würzen",
+    "x": "Zwiebel und Knoblauch andünsten, Gewürze 1 Minute mitrösten."
+   },
+   {
+    "t": "Kochen",
+    "x": "Linsen, Tomaten, Kokosmilch und 300 ml Wasser dazu, 20 Minuten sanft köcheln."
+   },
+   {
+    "t": "Fertig",
+    "x": "Spinat unterrühren, mit Salz und Zitrone abschmecken."
+   }
+  ],
+  "tip": "Mit Naan oder Reis servieren.",
+  "tags": [
+   "Meal Prep",
+   "günstig"
+  ],
+  "cookCount": 5,
+  "updatedAt": 1795675200000,
+  "cookedAt": 1792651200000
+ },
+ {
+  "id": "kaiserschmarrn",
+  "title": "Kaiserschmarrn",
+  "subtitle": "Fluffig, karamellisiert, mit Puderzucker und Apfelmus.",
+  "category": "Dessert",
+  "cuisine": "Deutsch",
+  "diet": "vegetarisch",
+  "difficulty": "mittel",
+  "icon": "pfanne",
+  "color": "beere",
+  "mainIngredient": "Eier",
+  "minutes": 25,
+  "season": [],
+  "servings": "2 Portionen",
+  "cookware": "1 beschichtete Pfanne",
+  "ingredients": [
+   {
+    "a": "4",
+    "n": "Eier"
+   },
+   {
+    "a": "125 g",
+    "n": "Mehl"
+   },
+   {
+    "a": "250 ml",
+    "n": "Milch"
+   },
+   {
+    "a": "1 EL",
+    "n": "Zucker"
+   },
+   {
+    "a": "1 Prise",
+    "n": "Salz"
+   },
+   {
+    "a": "2 EL",
+    "n": "Butter"
+   },
+   {
+    "a": "",
+    "n": "Puderzucker, Apfelmus"
+   }
+  ],
+  "steps": [
+   {
+    "t": "Teig",
+    "x": "Eier trennen. Eigelb mit Mehl, Milch und Salz glatt rühren, Eiweiß mit Zucker steif schlagen und unterheben."
+   },
+   {
+    "t": "Backen",
+    "x": "Butter in der Pfanne schmelzen, Teig hineingeben und bei mittlerer Hitze stocken lassen."
+   },
+   {
+    "t": "Zerreißen",
+    "x": "Wenden, mit zwei Gabeln in Stücke reißen und mit etwas Zucker karamellisieren."
+   }
+  ],
+  "tip": "Rosinen in Rum eingelegt für die Erwachsenen.",
+  "tags": [
+   "Süß"
+  ],
+  "cookCount": 2,
+  "updatedAt": 1795675200000,
+  "cookedAt": 1787899200000
+ },
+ {
+  "id": "ofenlachs",
+  "title": "Ofenlachs mit Zitronenkartoffeln",
+  "subtitle": "Alles auf einem Blech, fertig in 35 Minuten.",
+  "category": "Hauptgericht",
+  "cuisine": "Mediterran",
+  "diet": "mit Fisch",
+  "difficulty": "einfach",
+  "icon": "ofen",
+  "color": "himmel",
+  "mainIngredient": "Fisch",
+  "minutes": 35,
+  "season": [
+   "Frühling"
+  ],
+  "servings": "2 Portionen",
+  "cookware": "1 Backblech",
+  "ingredients": [
+   {
+    "a": "2",
+    "n": "Lachsfilets"
+   },
+   {
+    "a": "500 g",
+    "n": "Drillinge"
+   },
+   {
+    "a": "1",
+    "n": "Bio-Zitrone"
+   },
+   {
+    "a": "200 g",
+    "n": "grüner Spargel oder Bohnen"
+   },
+   {
+    "a": "3 EL",
+    "n": "Olivenöl"
+   },
+   {
+    "a": "",
+    "n": "Dill, Salz, Pfeffer"
+   }
+  ],
+  "steps": [
+   {
+    "t": "Kartoffeln",
+    "x": "Kartoffeln halbieren, mit Öl und Zitronenschale würzen und 20 Minuten bei 210 °C rösten."
+   },
+   {
+    "t": "Lachs",
+    "x": "Lachs und Spargel aufs Blech legen, mit Zitronenscheiben belegen."
+   },
+   {
+    "t": "Fertig",
+    "x": "Weitere 12 Minuten garen, mit Dill bestreuen."
+   }
+  ],
+  "tip": "Lachs ist perfekt, wenn er innen noch leicht glasig ist.",
+  "tags": [
+   "Ein Blech"
+  ],
+  "cookCount": 1,
+  "updatedAt": 1795675200000,
+  "cookedAt": 1791528000000
+ },
+ {
+  "id": "overnight-oats",
+  "title": "Overnight Oats mit Beeren",
+  "subtitle": "Abends vorbereiten, morgens einfach löffeln.",
+  "category": "Frühstück",
+  "cuisine": "Amerikanisch",
+  "diet": "vegan",
+  "difficulty": "einfach",
+  "icon": "schuessel",
+  "color": "beere",
+  "mainIngredient": "Getreide",
+  "minutes": 5,
+  "season": [
+   "Sommer"
+  ],
+  "servings": "1 Glas",
+  "cookware": "1 Schraubglas",
+  "ingredients": [
+   {
+    "a": "50 g",
+    "n": "Haferflocken"
+   },
+   {
+    "a": "150 ml",
+    "n": "Haferdrink"
+   },
+   {
+    "a": "2 EL",
+    "n": "Sojajoghurt"
+   },
+   {
+    "a": "1 TL",
+    "n": "Ahornsirup"
+   },
+   {
+    "a": "1 Handvoll",
+    "n": "Beeren"
+   },
+   {
+    "a": "1 EL",
+    "n": "Chiasamen"
+   }
+  ],
+  "steps": [
+   {
+    "t": "Mischen",
+    "x": "Haferflocken, Haferdrink, Joghurt, Chia und Sirup im Glas verrühren."
+   },
+   {
+    "t": "Ziehen",
+    "x": "Über Nacht in den Kühlschrank stellen."
+   },
+   {
+    "t": "Toppen",
+    "x": "Morgens mit Beeren belegen."
+   }
+  ],
+  "tip": "Hält sich 2 bis 3 Tage im Kühlschrank.",
+  "tags": [
+   "schnell",
+   "Meal Prep"
+  ],
+  "cookCount": 0,
+  "updatedAt": 1795675200000
+ },
+ {
+  "id": "chili-sin-carne",
+  "title": "Chili sin Carne",
+  "subtitle": "Bohnen, Mais und Schokolade für die Tiefe.",
+  "category": "Hauptgericht",
+  "cuisine": "Mexikanisch",
+  "diet": "vegan",
+  "difficulty": "einfach",
+  "icon": "topf",
+  "color": "lachs",
+  "mainIngredient": "Hülsenfrüchte",
+  "minutes": 45,
+  "season": [
+   "Winter"
+  ],
+  "servings": "6 Portionen",
+  "cookware": "1 großer Topf",
+  "ingredients": [
+   {
+    "a": "2 Dosen",
+    "n": "Kidneybohnen"
+   },
+   {
+    "a": "1 Dose",
+    "n": "Mais"
+   },
+   {
+    "a": "2 Dosen",
+    "n": "Tomaten"
+   },
+   {
+    "a": "1",
+    "n": "Paprika"
+   },
+   {
+    "a": "2",
+    "n": "Zwiebeln"
+   },
+   {
+    "a": "2 TL",
+    "n": "Chiliflocken"
+   },
+   {
+    "a": "1 TL",
+    "n": "Kreuzkümmel"
+   },
+   {
+    "a": "10 g",
+    "n": "Zartbitterschokolade"
+   }
+  ],
+  "steps": [
+   {
+    "t": "Anbraten",
+    "x": "Zwiebeln und Paprika anbraten, Gewürze kurz mitrösten."
+   },
+   {
+    "t": "Köcheln",
+    "x": "Tomaten, Bohnen und Mais dazu, 30 Minuten köcheln."
+   },
+   {
+    "t": "Abrunden",
+    "x": "Schokolade einrühren und abschmecken."
+   }
+  ],
+  "tip": "Am zweiten Tag aufgewärmt noch besser.",
+  "tags": [
+   "Party",
+   "Meal Prep"
+  ],
+  "cookCount": 3,
+  "updatedAt": 1795675200000,
+  "cookedAt": 1785307200000
+ }
+]
