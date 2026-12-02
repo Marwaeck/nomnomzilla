@@ -181,6 +181,7 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
       <option value="cuisine">Küche</option>
       <option value="diet">Ernährung</option>
       <option value="time">Zubereitungszeit</option>
+      <option value="dough">Teigzeit (Pizza)</option>
       <option value="difficulty">Schwierigkeit</option>
       <option value="season">Saison</option>
       <option value="mainIngredient">Hauptzutat</option>
@@ -229,17 +230,20 @@ const ICONS={
  pfanne:a=>`<ellipse cx="72" cy="104" rx="56" ry="6" fill="${K}" opacity=".12"/><path d="M16 64h104l-6 22a14 14 0 0 1-13 10H35a14 14 0 0 1-13-10z" fill="${a}" stroke="${K}" stroke-width="3.5"/><path d="M120 70l32-10" stroke="${K}" stroke-width="7" stroke-linecap="round"/><ellipse cx="56" cy="62" rx="14" ry="5" fill="#FFF3D6" stroke="${K}" stroke-width="3"/><circle cx="56" cy="61" r="4" fill="#F2B233"/><ellipse cx="88" cy="62" rx="12" ry="4" fill="#FFF3D6" stroke="${K}" stroke-width="3"/><circle cx="88" cy="61" r="3.5" fill="#F2B233"/><path d="M58 22c-4 5 4 9 0 14M74 18c-4 5 4 9 0 14M90 22c-4 5 4 9 0 14" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
  schuessel:a=>`<ellipse cx="80" cy="108" rx="48" ry="6" fill="${K}" opacity=".12"/><path d="M26 56h108a54 46 0 0 1-108 0z" fill="${a}" stroke="${K}" stroke-width="3.5"/><path d="M30 56c8-10 20-12 30-6 8-8 22-8 30 0 10-6 24-4 30 6" fill="#B9CDAA" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="62" cy="48" r="5" fill="#E2553C" stroke="${K}" stroke-width="2.5"/><circle cx="98" cy="46" r="4" fill="#E2553C" stroke="${K}" stroke-width="2.5"/><path d="M104 18l14 34M116 16l8 36" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/>`,
  ofen:a=>`<ellipse cx="80" cy="106" rx="60" ry="6" fill="${K}" opacity=".12"/><rect x="22" y="56" width="116" height="42" rx="10" fill="${a}" stroke="${K}" stroke-width="3.5"/><path d="M12 64h10M138 64h10" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M30 58c6-8 14-8 20-2 6-7 16-7 22 0 6-6 16-6 22 0 6-6 16-6 22 2 4-2 8-2 12 0" fill="#F5C66B" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="58" cy="52" r="3" fill="#C9573A"/><circle cx="98" cy="51" r="3" fill="#C9573A"/><path d="M66 16c-4 5 4 9 0 14M80 14c-4 5 4 9 0 14M94 16c-4 5 4 9 0 14" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
+ pizza:a=>`<ellipse cx="80" cy="106" rx="58" ry="6" fill="${K}" opacity=".12"/><ellipse cx="80" cy="74" rx="62" ry="27" fill="#F5C66B" stroke="${K}" stroke-width="3.5"/><ellipse cx="80" cy="72" rx="50" ry="20" fill="${a}" stroke="${K}" stroke-width="3"/><path d="M50 66c6-5 14-3 16 2 5-4 13-2 13 4-3 5-12 6-16 2-5 4-14 2-13-8zM88 62c6-4 15-2 15 4 4 0 7 5 3 8-6 3-14 1-15-3-5 0-7-6-3-9zM64 80c5-3 12-1 12 3s-8 6-13 3c-3-1-2-5 1-6z" fill="#FFF3D6" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="72" cy="62" r="5" fill="#C9363F" stroke="${K}" stroke-width="2.5"/><circle cx="108" cy="78" r="5" fill="#C9363F" stroke="${K}" stroke-width="2.5"/><circle cx="48" cy="78" r="4.5" fill="#C9363F" stroke="${K}" stroke-width="2.5"/><path d="M92 82c4-6 10-6 12-4-2 5-8 7-12 4zM56 62c2-6 8-8 11-6-1 5-7 8-11 6z" fill="#5E8A4E" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M66 18c-4 5 4 9 0 14M80 14c-4 5 4 9 0 14M94 18c-4 5 4 9 0 14" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
  kuchen:a=>`<ellipse cx="80" cy="108" rx="54" ry="6" fill="${K}" opacity=".12"/><path d="M30 98h100V70L30 50z" fill="#F7E3B5" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M30 64l100 20" stroke="${a}" stroke-width="9"/><path d="M30 50l100 20" stroke="${K}" stroke-width="3.5"/><path d="M30 50c10-6 30-6 46 2s42 14 54 18" fill="${a}" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="112" cy="54" r="7" fill="#C9363F" stroke="${K}" stroke-width="3"/><path d="M112 47c2-6 6-9 10-10" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`
 };
 const ill=(key,a)=>(ICONS[key]||ICONS.topf)(a);
 const svg=(r,cls='')=>`<svg class="${cls}" viewBox="0 0 160 120" aria-hidden="true">${ill(r?.icon,col(r)[1])}</svg>`;
 
-const CATS=['Frühstück','Vorspeise','Suppe','Salat','Hauptgericht','Pasta','Beilage','Dessert','Gebäck','Snack','Getränk','Saucen & Extras'];
+const CATS=['Frühstück','Vorspeise','Suppe','Salat','Hauptgericht','Pasta','Pizza','Beilage','Dessert','Gebäck','Snack','Getränk','Saucen & Extras'];
 const CUIS=['Deutsch','Italienisch','Französisch','Asiatisch','Indisch','Mexikanisch','Orientalisch','Amerikanisch','Mediterran'];
 const MAINS=['Pasta','Reis','Kartoffeln','Gemüse','Kürbis','Hülsenfrüchte','Hähnchen','Rind','Schwein','Fisch','Eier','Käse'];
 const DIETS=['mit Fleisch','mit Fisch','vegetarisch','vegan'];
 const DIFFS=['einfach','mittel','anspruchsvoll'];
 const SEASONS=['Frühling','Sommer','Herbst','Winter'];
+// Dauer lesbar: 45 → „45 Min.“, 90 → „1 Std. 30 Min.“, 1440 → „24 Std.“, 2880 → „48 Std.“
+const dur=m=>{m=Math.round(+m);if(!(m>0))return'';const h=Math.floor(m/60),r=m%60;return h?`${h} Std.${r?` ${r} Min.`:''}`:`${m} Min.`};
 
 let db=null,uid=null,canWrite=true,dl=null,sample=null;
 let recipes=[],loaded=false;
@@ -257,7 +261,7 @@ function cardHTML(r){
   const ing=(r.ingredients||[]).map(i=>`<tr><td>${esc(i.a)}</td><td>${esc(i.n)}</td></tr>`).join('');
   const steps=(r.steps||[]).map((s,k)=>`<li><i>${k+1}</i><div>${s.t?`<span class="rc-st">${esc(s.t)}</span> · `:''}${rich(s.x)}</div></li>`).join('');
   return `<div class="rc" style="--rc-c:${c}"><div class="rc-head"><div><p class="rc-label">${label}</p><h1 class="rc-title">${esc(r.title||'Ohne Titel')}</h1>${r.subtitle?`<p class="rc-sub">${esc(r.subtitle)}</p>`:''}</div><svg class="rc-ill" viewBox="0 0 160 120">${ill(r.icon,col(r)[1])}</svg></div>
-  <div class="rc-meta"><div><small>Menge</small><b>${esc(r.servings||'–')}</b></div><div><small>Zeit</small><b>${r.minutes?'ca. '+esc(r.minutes)+' Min.':'–'}</b></div><div><small>Kochgeschirr</small><b>${esc(r.cookware||'–')}</b></div></div>
+  <div class="rc-meta"${r.doughMinutes?' style="grid-template-columns:repeat(4,1fr)"':''}><div><small>Menge</small><b>${esc(r.servings||'–')}</b></div>${r.doughMinutes?`<div><small>Teigzeit</small><b>${esc(dur(r.doughMinutes))}</b></div>`:''}<div><small>Zeit</small><b>${r.minutes?'ca. '+esc(dur(r.minutes)):'–'}</b></div><div><small>Kochgeschirr</small><b>${esc(r.cookware||'–')}</b></div></div>
   <div class="rc-body"><div><h3>Zutaten</h3><table class="rc-ing">${ing}</table>${r.tip?`<div class="rc-tip"><b>Tipp</b>${rich(r.tip)}</div>`:''}</div><div><h3>Zubereitung</h3><ol class="rc-steps">${steps}</ol></div></div></div>`;
 }
 function fit(card){let s=1;card.style.setProperty('--s',s);while(card.scrollHeight>1123&&s>.74){s-=.03;card.style.setProperty('--s',s.toFixed(2))}}
@@ -312,7 +316,7 @@ function filtered(){
   const words=norm(st.q).split(/\s+/).filter(Boolean);
   return recipes.filter(r=>{
     if(st.veg&&!['vegetarisch','vegan'].includes(r.diet))return false;
-    if(st.quick&&!(r.minutes>0&&r.minutes<=30))return false;
+    if(st.quick&&!(r.minutes>0&&r.minutes<=30&&!r.doughMinutes))return false;
     if(!words.length)return true;
     const hay=norm([r.title,r.subtitle,r.category,r.cuisine,r.mainIngredient,r.diet,r.difficulty,(r.season||[]).join(' '),(r.tags||[]).join(' '),(r.ingredients||[]).map(i=>i.n).join(' '),r.tip].join(' '));
     return words.every(w=>hay.includes(w));
@@ -320,14 +324,15 @@ function filtered(){
 }
 function keysFor(r,g){
   if(g==='time'){const m=+r.minutes;return[!m?'Ohne Zeitangabe':m<=20?'Bis 20 Minuten':m<=45?'21 bis 45 Minuten':'Über 45 Minuten']}
+  if(g==='dough'){const d=+r.doughMinutes;return[!d?'Ohne Teigzeit':d<=240?'Am selben Tag (bis 4 Std.)':d<=1080?'Über Nacht (bis 18 Std.)':d<=1800?'Rund 24 Stunden':d<=3600?'Rund 48 Stunden':'Länger als 2 Tage']}
   if(g==='season')return r.season?.length?r.season:['Ganzjährig'];
   if(g==='tags')return r.tags?.length?r.tags:['Ohne Stichwort'];
   return[r[g]||'Ohne Angabe'];
 }
-const ORDER={time:['Bis 20 Minuten','21 bis 45 Minuten','Über 45 Minuten','Ohne Zeitangabe'],season:[...SEASONS,'Ganzjährig'],difficulty:DIFFS,category:CATS,diet:DIETS};
+const ORDER={dough:['Am selben Tag (bis 4 Std.)','Über Nacht (bis 18 Std.)','Rund 24 Stunden','Rund 48 Stunden','Länger als 2 Tage'],time:['Bis 20 Minuten','21 bis 45 Minuten','Über 45 Minuten','Ohne Zeitangabe'],season:[...SEASONS,'Ganzjährig'],difficulty:DIFFS,category:CATS,diet:DIETS};
 function tile(r){
   const [c]=col(r);const sel=st.sel.has(r.id);
-  return `<button class="tile${sel?' sel':''}" type="button" data-id="${esc(r.id)}" style="--c:${c}"><span class="ck">${sel?'✓':''}</span><div class="tt"><span>${esc(r.category||'Rezept')}</span>${svg(r)}</div><div class="tb"><h3>${esc(r.title||'Ohne Titel')}</h3>${r.subtitle?`<p>${esc(r.subtitle)}</p>`:''}<div class="m">${r.minutes?`<span>${esc(r.minutes)} Min.</span>`:''}${r.diet?`<span>${esc(r.diet)}</span>`:''}${r.difficulty?`<span>${esc(r.difficulty)}</span>`:''}</div></div></button>`;
+  return `<button class="tile${sel?' sel':''}" type="button" data-id="${esc(r.id)}" style="--c:${c}"><span class="ck">${sel?'✓':''}</span><div class="tt"><span>${esc(r.category||'Rezept')}</span>${svg(r)}</div><div class="tb"><h3>${esc(r.title||'Ohne Titel')}</h3>${r.subtitle?`<p>${esc(r.subtitle)}</p>`:''}<div class="m">${r.doughMinutes?`<span>Teig ${esc(dur(r.doughMinutes))}</span>`:''}${r.minutes?`<span>${esc(dur(r.minutes))}</span>`:''}${r.diet?`<span>${esc(r.diet)}</span>`:''}${r.difficulty?`<span>${esc(r.difficulty)}</span>`:''}</div></div></button>`;
 }
 function render(){
   const list=$('#list');document.body.classList.toggle('selecting',st.selecting);
@@ -353,7 +358,7 @@ function openDetail(id){
   const r=byId(id);if(!r)return;st.open=id;
   $('#detail').innerHTML=`<div class="detail"><div class="pv" id="pv">${cardHTML(r)}</div><div class="side">
    <h2 id="dTitle">${esc(r.title)}</h2>${r.subtitle?`<p style="margin:0">${esc(r.subtitle)}</p>`:''}
-   <dl><dt>Kategorie</dt><dd>${esc(r.category||'–')}</dd><dt>Küche</dt><dd>${esc(r.cuisine||'–')}</dd><dt>Ernährung</dt><dd>${esc(r.diet||'–')}</dd><dt>Hauptzutat</dt><dd>${esc(r.mainIngredient||'–')}</dd><dt>Schwierigkeit</dt><dd>${esc(r.difficulty||'–')}</dd><dt>Saison</dt><dd>${esc(r.season?.length?r.season.join(', '):'ganzjährig')}</dd><dt>Stichworte</dt><dd>${esc((r.tags||[]).join(', ')||'–')}</dd><dt>Zuletzt gekocht</dt><dd>${esc(since(r.cookedAt))}${r.cookCount?` · ${esc(r.cookCount)}×`:''}</dd></dl>
+   <dl><dt>Kategorie</dt><dd>${esc(r.category||'–')}</dd>${r.doughMinutes?`<dt>Teigzeit</dt><dd>${esc(dur(r.doughMinutes))}</dd>`:''}<dt>Küche</dt><dd>${esc(r.cuisine||'–')}</dd><dt>Ernährung</dt><dd>${esc(r.diet||'–')}</dd><dt>Hauptzutat</dt><dd>${esc(r.mainIngredient||'–')}</dd><dt>Schwierigkeit</dt><dd>${esc(r.difficulty||'–')}</dd><dt>Saison</dt><dd>${esc(r.season?.length?r.season.join(', '):'ganzjährig')}</dd><dt>Stichworte</dt><dd>${esc((r.tags||[]).join(', ')||'–')}</dd><dt>Zuletzt gekocht</dt><dd>${esc(since(r.cookedAt))}${r.cookCount?` · ${esc(r.cookCount)}×`:''}</dd></dl>
    <div class="acts">
     <span style="font-weight:600">Rezeptkarte exportieren</span>
     <div class="row"><button class="b" type="button" data-a="pdf">PDF</button><button class="b o" type="button" data-a="png">PNG</button><button class="b o" type="button" data-a="html">HTML</button></div>
@@ -401,6 +406,7 @@ function openEditor(r,isNew=false){
   <div class="f"><label for="e_diet">Ernährung</label><select id="e_diet"><option value="">–</option>${DIETS.map(d=>`<option${v.diet===d?' selected':''}>${d}</option>`).join('')}</select></div>
   <div class="f"><label for="e_main">Hauptzutat</label><input id="e_main" list="l_main" value="${esc(v.mainIngredient)}">${dl_('l_main',MAINS)}</div>
   <div class="f"><label for="e_min">Zeit in Minuten</label><input id="e_min" type="number" min="0" inputmode="numeric" value="${esc(v.minutes)}"></div>
+  <div class="f"><label for="e_dough">Teigzeit in Stunden</label><input id="e_dough" type="number" min="0" step="0.5" inputmode="decimal" value="${v.doughMinutes?esc(+(v.doughMinutes/60).toFixed(2)):''}" placeholder="z. B. 24 bei Pizza"></div>
   <div class="f"><label for="e_diff">Schwierigkeit</label><select id="e_diff"><option value="">–</option>${DIFFS.map(d=>`<option${v.difficulty===d?' selected':''}>${d}</option>`).join('')}</select></div>
   <div class="f"><label for="e_serv">Menge</label><input id="e_serv" value="${esc(v.servings)}" placeholder="ca. 4 Portionen"></div>
   <div class="f"><label for="e_cw">Kochgeschirr</label><input id="e_cw" value="${esc(v.cookware)}" placeholder="1 großer Topf"></div>
@@ -419,7 +425,7 @@ $('#ed').addEventListener('click',e=>{const b=e.target.closest('.sw,.ic');if(!b)
 $('#ed').addEventListener('submit',async e=>{
   e.preventDefault();if(!db){$('#e_note').textContent='Speichern ist gerade nicht möglich.';return}
   const val=id=>$(id).value.trim();
-  const r={...editing.base,title:val('#e_title'),subtitle:val('#e_sub'),category:val('#e_cat'),cuisine:val('#e_cui'),diet:val('#e_diet'),mainIngredient:val('#e_main'),minutes:+val('#e_min')||null,difficulty:val('#e_diff'),servings:val('#e_serv'),cookware:val('#e_cw'),
+  const r={...editing.base,title:val('#e_title'),subtitle:val('#e_sub'),category:val('#e_cat'),cuisine:val('#e_cui'),diet:val('#e_diet'),mainIngredient:val('#e_main'),minutes:+val('#e_min')||null,doughMinutes:Math.round(+val('#e_dough').replace(',','.')*60)||null,difficulty:val('#e_diff'),servings:val('#e_serv'),cookware:val('#e_cw'),
     season:[...document.querySelectorAll('[name=season]:checked')].map(x=>x.value),tags:val('#e_tags').split(',').map(s=>s.trim()).filter(Boolean),
     ingredients:parseIng($('#e_ing').value),steps:parseSteps($('#e_steps').value),tip:val('#e_tip'),
     color:$('#e_col [aria-pressed=true]')?.dataset.v||'lachs',icon:$('#e_ic [aria-pressed=true]')?.dataset.v||'topf',updatedAt:Date.now(),updatedBy:uid};
@@ -457,7 +463,7 @@ function wizRender(){
 function wizPick(){
   const haves=norm(wz.have).split(/[,;]+|\s+und\s+/).map(s=>s.trim()).filter(s=>s.length>1);
   const dietOk=r=>wz.diet==='any'||(wz.diet==='vegetarisch'?['vegetarisch','vegan'].includes(r.diet):r.diet===wz.diet);
-  const timeOk=r=>wz.time==='any'||(r.minutes>0&&r.minutes<=+wz.time);
+  const timeOk=r=>wz.time==='any'||(r.minutes>0&&r.minutes<=+wz.time&&!r.doughMinutes);
   const catOk=r=>wz.cat==='any'||r.category===wz.cat;
   let pool=recipes.filter(r=>dietOk(r)&&timeOk(r)&&catOk(r)),relaxed=false;
   if(!pool.length){pool=recipes.filter(r=>dietOk(r)&&catOk(r));relaxed=true}
@@ -469,7 +475,7 @@ function wizPick(){
     const hit=haves.filter(h=>hay.includes(h));if(hit.length){s+=2*hit.length;why.push('verwertet '+hit.join(', '))}
     const days=r.cookedAt?(Date.now()-r.cookedAt)/864e5:null;s+=days===null?1.2:Math.min(days,42)/42*1.5;
     why.push(days===null?'noch nie gekocht':days<1?'gab’s erst heute':`zuletzt ${since(r.cookedAt)}`);
-    if(r.minutes)why.push(`ca. ${r.minutes} Min.`);if(r.diet)why.push(r.diet);
+    if(r.doughMinutes)why.push(`Teig ${dur(r.doughMinutes)} vorher ansetzen`);if(r.minutes)why.push(`ca. ${dur(r.minutes)}`);if(r.diet)why.push(r.diet);
     return{r,s,why}});
   scored.sort((a,b)=>b.s-a.s);const best=scored[0];wz.seen.add(best.r.id);return{...best,relaxed};
 }
@@ -487,10 +493,10 @@ $('#wiz').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='wHav
 
 /* ---------- Import mit Claude (Text & PDF) ---------- */
 const PROMPT_HEAD=`Erkenne alle Rezepte im folgenden Material und antworte nur mit JSON der Form {"recipes":[...]} (leeres Array, wenn kein Rezept enthalten ist). Deutsch, metrische Einheiten beibehalten, nichts erfinden, was nicht dasteht (Felder dann leer lassen; subtitle, Merkmale und Stichworte darfst du sinnvoll ergänzen). Jedes Rezept:
-{"title":string,"subtitle":string (ein appetitlicher Satz),"category":eins von ${JSON.stringify(CATS)},"cuisine":string,"diet":eins von ${JSON.stringify(DIETS)},"mainIngredient":string,"minutes":number,"difficulty":eins von ${JSON.stringify(DIFFS)},"season":Array aus ${JSON.stringify(SEASONS)} (leer wenn ganzjährig),"servings":string wie "ca. 4 Portionen","cookware":string wie "1 großer Topf","tags":Array kurzer Stichworte,"ingredients":[{"a":Menge mit Einheit oder "nach Bedarf","n":Zutat}],"steps":[{"t":Kurztitel 2-3 Wörter,"x":Beschreibung, Zeitangaben mit **fett**}],"tip":string oder "","color":eins von ${JSON.stringify(Object.keys(COLORS))} (bei einer farbigen Kopfzeile die nächstliegende: lachs=#F2A68F, kuerbis=#F5B567, salbei=#B9CDAA, butter=#F3DB8C, himmel=#AFCBE0, beere=#E3A6B8; sonst passend zum Gericht),"icon":eins von ${JSON.stringify(Object.keys(ICONS))}}
+{"title":string,"subtitle":string (ein appetitlicher Satz),"category":eins von ${JSON.stringify(CATS)},"cuisine":string,"diet":eins von ${JSON.stringify(DIETS)},"mainIngredient":string,"minutes":number (Arbeits- und Garzeit ohne lange Teigruhe),"doughMinutes":number oder null (nur bei Hefeteig mit langer Geh-/Reifezeit wie Pizza oder Brot: diese Teigzeit in Minuten, z. B. 24 Stunden = 1440; nicht in minutes einrechnen),"difficulty":eins von ${JSON.stringify(DIFFS)},"season":Array aus ${JSON.stringify(SEASONS)} (leer wenn ganzjährig),"servings":string wie "ca. 4 Portionen","cookware":string wie "1 großer Topf","tags":Array kurzer Stichworte,"ingredients":[{"a":Menge mit Einheit oder "nach Bedarf","n":Zutat}],"steps":[{"t":Kurztitel 2-3 Wörter,"x":Beschreibung, Zeitangaben mit **fett**}],"tip":string oder "","color":eins von ${JSON.stringify(Object.keys(COLORS))} (bei einer farbigen Kopfzeile die nächstliegende: lachs=#F2A68F, kuerbis=#F5B567, salbei=#B9CDAA, butter=#F3DB8C, himmel=#AFCBE0, beere=#E3A6B8; sonst passend zum Gericht),"icon":eins von ${JSON.stringify(Object.keys(ICONS))}}
 `;
 const S=(v,n=300)=>String(v??'').slice(0,n);
-function normRecipe(o){return{title:S(o.title,120)||'Ohne Titel',subtitle:S(o.subtitle),category:S(o.category,40),cuisine:S(o.cuisine,40),diet:DIETS.includes(o.diet)?o.diet:'',mainIngredient:S(o.mainIngredient,40),minutes:+o.minutes>0?Math.round(+o.minutes):null,difficulty:DIFFS.includes(o.difficulty)?o.difficulty:'',season:Array.isArray(o.season)?o.season.filter(s=>SEASONS.includes(s)):[],servings:S(o.servings,60),cookware:S(o.cookware,60),tags:Array.isArray(o.tags)?o.tags.map(t=>S(t,30)).filter(Boolean).slice(0,6):[],
+function normRecipe(o){return{title:S(o.title,120)||'Ohne Titel',subtitle:S(o.subtitle),category:S(o.category,40),cuisine:S(o.cuisine,40),diet:DIETS.includes(o.diet)?o.diet:'',mainIngredient:S(o.mainIngredient,40),minutes:+o.minutes>0?Math.round(+o.minutes):null,doughMinutes:+o.doughMinutes>0?Math.round(+o.doughMinutes):null,difficulty:DIFFS.includes(o.difficulty)?o.difficulty:'',season:Array.isArray(o.season)?o.season.filter(s=>SEASONS.includes(s)):[],servings:S(o.servings,60),cookware:S(o.cookware,60),tags:Array.isArray(o.tags)?o.tags.map(t=>S(t,30)).filter(Boolean).slice(0,6):[],
   ingredients:Array.isArray(o.ingredients)?o.ingredients.slice(0,60).map(i=>({a:S(i?.a,40),n:S(i?.n,120)})).filter(i=>i.n):[],steps:Array.isArray(o.steps)?o.steps.slice(0,30).map(s=>({t:S(s?.t,50),x:S(s?.x,1500)})).filter(s=>s.x):[],tip:S(o.tip,1500),color:COLORS[o.color]?o.color:'lachs',icon:ICONS[o.icon]?o.icon:'topf'}}
 async function askRecipes(material,images){
   const opts={modelTier:'default'};if(images?.length)opts.images=images;
@@ -555,7 +561,7 @@ async function readPdf(file,log){
   for(let i=1;i<=n;i++){
     const p=await doc.getPage(i);const pi=await window.NNZCard.pageItems(p);
     const r=window.NNZCard.parseCard(pi,{cats:CATS,diets:DIETS,diffs:DIFFS,tags:[...new Set(recipes.flatMap(x=>x.tags||[]))]});
-    if(r){const g=window.NNZCard.guess(r);for(const k in g)if(r[k])delete g[k];found.push(normRecipe({...r,...g,color:await headColor(p)||'lachs'}));continue}
+    if(r){const g=window.NNZCard.guess(r);for(const k in g)if(r[k]&&k!=='minutes')delete g[k];found.push(normRecipe({...r,...g,color:await headColor(p)||'lachs'}));continue}
     rest.push({p,n:i,text:pi.items.length?(await p.getTextContent()).items.map(it=>it.str+(it.hasEOL?'\n':'')).join('').trim():''});
   }
   if(found.length)log(`${file.name}: ${found.length} Rezeptkarte${found.length>1?'n':''} erkannt`);
@@ -629,18 +635,20 @@ const tog=(id,k)=>$(id).addEventListener('click',e=>{st[k]=!st[k];e.currentTarge
 tog('#fVeg','veg');tog('#fQuick','quick');tog('#selBtn','selecting');
 $('#list').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const id=t.dataset.id;
   if(st.selecting){st.sel.has(id)?st.sel.delete(id):st.sel.add(id);updSel();render()}else openDetail(id)});
-// Kategorie (nur wenn leer), Ernährung und Hauptzutat mit der aktuellen Schätzung neu setzen
+// Kategorie (nur wenn leer, Pizza immer), Ernährung, Hauptzutat und Teigzeit mit der aktuellen Schätzung neu setzen
 $('#selFix').addEventListener('click',async()=>{
   const list=filtered().filter(r=>st.sel.has(r.id));if(!list.length){toast('Erst Rezepte antippen.');return}
   const todo=[];
   for(const r of list){const g=window.NNZCard.guess(r),ch={};
-    if(!r.category&&g.category)ch.category=g.category;
+    if((!r.category||g.category==='Pizza')&&g.category&&g.category!==r.category)ch.category=g.category;
+    if(ch.category==='Pizza'&&r.icon!=='pizza')ch.icon='pizza';
+    if(g.doughMinutes&&!r.doughMinutes){ch.doughMinutes=g.doughMinutes;if('minutes' in g)ch.minutes=g.minutes}
     if(g.diet&&g.diet!==r.diet)ch.diet=g.diet;
     const sweet=/Gebäck|Dessert|Getränk/.test(ch.category||r.category||''),main=sweet?'':g.mainIngredient;
     if((sweet||main)&&main!==(r.mainIngredient||''))ch.mainIngredient=main;
     if(Object.keys(ch).length)todo.push([r,ch])}
   if(!todo.length){toast('Alles passt schon, nichts zu ändern.');return}
-  if(!confirm(`${todo.length} von ${list.length} Rezepten werden neu eingeordnet:\n\n`+todo.slice(0,15).map(([r,ch])=>'• '+r.title+': '+Object.entries(ch).map(([k,v])=>({category:'Kategorie',diet:'Ernährung',mainIngredient:'Hauptzutat'})[k]+' → '+(v||'keine')).join(', ')).join('\n')+(todo.length>15?`\n… und ${todo.length-15} weitere`:'')))return;
+  if(!confirm(`${todo.length} von ${list.length} Rezepten werden neu eingeordnet:\n\n`+todo.slice(0,15).map(([r,ch])=>'• '+r.title+': '+Object.entries(ch).map(([k,v])=>({category:'Kategorie',diet:'Ernährung',mainIngredient:'Hauptzutat',icon:'Bild',doughMinutes:'Teigzeit',minutes:'Zeit'})[k]+' → '+((k==='minutes'||k==='doughMinutes'?dur(v):v)||'keine')).join(', ')).join('\n')+(todo.length>15?`\n… und ${todo.length-15} weitere`:'')))return;
   let ok=0;for(const [r,ch] of todo){try{await db.doc('recipes/'+r.id).update({...ch,updatedAt:Date.now()});ok++}catch(e){}}
   toast(`${ok} Rezept${ok===1?'':'e'} neu eingeordnet.`);st.sel.clear();updSel();render()});
 $('#selAll').addEventListener('click',()=>{filtered().forEach(r=>st.sel.add(r.id));updSel();render()});

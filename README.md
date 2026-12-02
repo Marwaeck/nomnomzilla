@@ -7,6 +7,7 @@
 Das Familien-Rezeptbuch für den eigenen Server. Läuft als Docker-Container, zum Beispiel auf Unraid oder mit Docker Desktop unter Windows und macOS, und ist im Heimnetz von jedem Gerät per Browser erreichbar.
 
 - **Rezepte suchen und gruppieren** nach Kategorie, Küche, Ernährung, Zeit, Schwierigkeit, Saison, Hauptzutat oder Stichwort
+- **Pizza mit Teigzeit:** eigene Kategorie Pizza. Die Teig- bzw. Gehzeit (z. B. 24 Std.) ist ein eigenes Merkmal: Sie steht auf der Karte und der Kachel, lässt sich im Editor in Stunden eintragen und das Buch nach **Teigzeit** gruppieren. Rezepte mit langer Teigzeit zählen nicht als „Bis 30 Min.“, der Vorschlag erinnert ans rechtzeitige Ansetzen.
 - **Rezeptkarten exportieren** als DIN-A4-PDF, PNG oder HTML, auch mehrere Karten in einem PDF
 - **„Was essen wir heute?“**: vier kurze Fragen, dann ein Vorschlag aus euren Rezepten, bevorzugt was länger nicht gekocht wurde
 - **Live-Abgleich**: Was auf einem Gerät gespeichert wird, erscheint sofort auf allen anderen
@@ -46,7 +47,7 @@ Jeder Push auf `main` baut über GitHub Actions automatisch ein neues Image. In 
 
 Ganz unten in der App stehen die installierte Version (z. B. `Version 1.0.0 (a1b2c3d)`) und die Knöpfe **Nach Update suchen** und **App neu laden**. Läuft auf dem Server eine neuere Version, zeigt die App oben von selbst „Neue Version ist da“ mit **Jetzt aktualisieren**. Das hilft vor allem, wenn NomNomZilla als App auf dem Homescreen liegt, wo es keinen Neu-laden-Knopf gibt. Die App prüft beim Öffnen, beim Zurückholen in den Vordergrund und alle 15 Minuten.
 
-Die Versionsnummer steht in der Datei [`VERSION`](VERSION). Für ein neues Release dort die Nummer erhöhen. Das Image bekommt dann zusätzlich zu `latest` auch diesen Tag (z. B. `ghcr.io/marwaeck/nomnomzilla:1.2.0`), und die Projektseite zeigt die neue Nummer.
+Die Versionsnummer steht in der Datei [`VERSION`](VERSION). Für ein neues Release dort die Nummer erhöhen. Das Image bekommt dann zusätzlich zu `latest` auch diesen Tag (z. B. `ghcr.io/marwaeck/nomnomzilla:1.3.0`), und die Projektseite zeigt die neue Nummer.
 
 ## Installation mit Docker Desktop (Windows, Mac) oder Docker unter Linux
 
@@ -102,7 +103,7 @@ Mit Variante A und B im Docker-Volume `nomnomzilla-data`. Es bleibt bei Updates 
 - **PDFs aus dem Export** der App enthalten die Rezeptdaten unsichtbar in den Metadaten und kommen exakt so zurück, wie sie gespeichert waren.
 - **PDFs nach demselben Muster**, zum Beispiel eine als PDF gedruckte HTML-Karte, werden anhand des Layouts gelesen: Titel, Untertitel, Kategorie und Stichwort aus der Kopfzeile, Menge, Zeit, Kochgeschirr, Zutaten, Tipp, Schritte (mit **fett**) und die Farbe der Kopfzeile. Auch freiere Varianten werden verstanden: eigene Merkmale statt Menge/Zeit/Kochgeschirr (z. B. Gesamtzeit, Ergibt, Backen), Zwischenüberschriften bei den Zutaten, Kästen wie „Hinweis“ oder „Backform“ und Karten mit nummerierten Varianten statt Zutatenliste. Was keinen eigenen Platz auf der Karte hat, landet im Tipp. Ernährung, Hauptzutat und Illustration werden geschätzt, ebenso die Kategorie, wenn die Kopfzeile keine bekannte nennt (z. B. „Rührkuchen“ → Gebäck, „Würzöl“ → Saucen & Extras). Küche, Schwierigkeit und Saison stehen meist nicht auf der Karte und bleiben dann leer.
 - **Ein einzelnes Rezept** öffnet sich zum Prüfen im Editor. Mehrere werden direkt gespeichert; Rezepte mit einem Titel, den es schon gibt, werden übersprungen.
-- **Einordnung nachbessern:** Unter **Mehrere auswählen** Rezepte antippen (oder **Alle sichtbaren**) und **Einordnung neu raten** drücken. Leere Kategorien werden ergänzt, Ernährung und Hauptzutat neu geschätzt. Vorher zeigt die App, was sich ändert.
+- **Einordnung nachbessern:** Unter **Mehrere auswählen** Rezepte antippen (oder **Alle sichtbaren**) und **Einordnung neu raten** drücken. Leere Kategorien werden ergänzt, Pizzen in die Kategorie Pizza verschoben, Ernährung und Hauptzutat neu geschätzt. Bei Pizza wird die Teigzeit aus den Schritten gelesen („24 Stunden gehen lassen“); steckte sie bisher in der Zeit, bleibt dort nur der Rest. Vorher zeigt die App, was sich ändert.
 - PDFs aus Versionen vor diesem Update enthalten die Karte nur als Bild. Die lassen sich nur mit dem Claude-Import lesen.
 
 ### Import mit Claude scharfschalten
@@ -116,7 +117,7 @@ Der Schlüssel bleibt auf dem Server, der Browser bekommt ihn nie zu sehen.
 ## Wenn der Container nicht startet
 
 - **Port belegt:** Meldet Unraid beim Start „port is already allocated“, ist der Host-Port schon vergeben. Im Template einen anderen Port eintragen. Ports 6665–6669 meiden, die blockieren Browser.
-- **Log ansehen:** Docker-Tab → NomNomZilla-Symbol → **Logs**. Bei einem normalen Start steht dort „NomNomZilla 1.2.0 (…) läuft auf Port 8080“.
+- **Log ansehen:** Docker-Tab → NomNomZilla-Symbol → **Logs**. Bei einem normalen Start steht dort „NomNomZilla 1.3.0 (…) läuft auf Port 8080“.
 - **Rechte:** Der Container übernimmt `/mnt/user/appdata/nomnomzilla` beim Start selbst für `PUID:PGID` (99:100).
 
 ## Daten und Sicherung
