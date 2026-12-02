@@ -6,7 +6,7 @@
 (function (g) {
   'use strict';
   const TAG = 'nnz1:';
-  const FIELDS = ['title', 'subtitle', 'category', 'cuisine', 'diet', 'mainIngredient', 'minutes', 'difficulty', 'season', 'servings', 'cookware', 'tags', 'ingredients', 'steps', 'tip', 'color', 'icon'];
+  const FIELDS = ['title', 'subtitle', 'category', 'cuisine', 'diet', 'mainIngredient', 'minutes', 'doughMinutes', 'difficulty', 'season', 'servings', 'cookware', 'tags', 'ingredients', 'steps', 'tip', 'color', 'icon'];
 
   // ---------- Metadaten ----------
   const b64enc = s => { const b = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(t); };
@@ -120,12 +120,13 @@
 
   // ---------- Kartenlayout lesen ----------
   const UPPER = t => /\p{Lu}/u.test(t) && !/\p{Ll}/u.test(t);
-  const CAT_ALIAS = { SUPPEN: 'Suppe', EINTOPF: 'Suppe', KUCHEN: 'Gebäck', TORTE: 'Gebäck', TORTEN: 'Gebäck', BROT: 'Gebäck', BACKEN: 'Gebäck', PIZZA: 'Hauptgericht', FLEISCH: 'Hauptgericht', FISCH: 'Hauptgericht', NUDELN: 'Pasta', SALATE: 'Salat', DESSERTS: 'Dessert', NACHTISCH: 'Dessert', GETRÄNKE: 'Getränk', DRINKS: 'Getränk', BEILAGEN: 'Beilage', SNACKS: 'Snack', VORSPEISEN: 'Vorspeise' };
+  const CAT_ALIAS = { SUPPEN: 'Suppe', EINTOPF: 'Suppe', KUCHEN: 'Gebäck', TORTE: 'Gebäck', TORTEN: 'Gebäck', BROT: 'Gebäck', BACKEN: 'Gebäck', PIZZEN: 'Pizza', PINSA: 'Pizza', FLEISCH: 'Hauptgericht', FISCH: 'Hauptgericht', NUDELN: 'Pasta', SALATE: 'Salat', DESSERTS: 'Dessert', NACHTISCH: 'Dessert', GETRÄNKE: 'Getränk', DRINKS: 'Getränk', BEILAGEN: 'Beilage', SNACKS: 'Snack', VORSPEISEN: 'Vorspeise' };
   // Minuten aus „1 Std. 10 Min.“, „30 Minuten“, „10–15 Min.“ (untere Grenze), „bis 22 Std.“
   function toMinutes(v) {
     v = String(v || '').replace(/(\d)\s*[–-]\s*\d+/g, '$1');
-    const h = v.match(/(\d+(?:[.,]\d+)?)\s*(?:Std|Stunde|h\b)/i), m = v.match(/(\d+)\s*(?:Min|m\b)/i);
-    return h || m ? Math.round((h ? parseFloat(h[1].replace(',', '.')) * 60 : 0) + (m ? +m[1] : 0)) : null;
+    const d = v.match(/(\d+(?:[.,]\d+)?)\s*Tag/i), h = v.match(/(\d+(?:[.,]\d+)?)\s*(?:Std|Stunde|h\b)/i), m = v.match(/(\d+)\s*(?:Min|m\b)/i);
+    const num = x => parseFloat(x[1].replace(',', '.'));
+    return d || h || m ? Math.round((d ? num(d) * 1440 : 0) + (h ? num(h) * 60 : 0) + (m ? +m[1] : 0)) : null;
   }
   function labelText(line) {
     if (line.items.length >= 4) {
@@ -243,6 +244,9 @@
     const pick = re => meta.find(m => !m.used && re.test(m.k) && (m.used = true));
     const servings = pick(/^(MENGE|ERGIBT|PORTIONEN?|STÜCK|FÜR)$/)?.v || '';
     let cookware = pick(/^(KOCHGESCHIRR|GESCHIRR|FORM|BACKFORM)$/)?.v || '';
+    // Teig-/Gehzeit (Pizza, Brot) zählt nicht zur Zeit, sie steht als eigenes Merkmal auf der Karte
+    const dough = pick(/^(TEIGZEIT|GEHZEIT|TEIGRUHE|TEIGFÜHRUNG|GARE|STOCKGARE|STÜCKGARE|REIFEZEIT)$/);
+    const doughMinutes = dough ? toMinutes(dough.v) : null;
     let minutes = null;
     const total = pick(/^(GESAMTZEIT|GESAMT|ZEIT|DAUER)$/);
     if (total) minutes = toMinutes(total.v);
@@ -356,7 +360,7 @@
       }
     }
     if (!ings.length && !outSteps.length) return null;
-    return { title, subtitle, category, tags, servings, minutes, cookware, ingredients: ings, steps: outSteps, tip, ...extra };
+    return { title, subtitle, category, tags, servings, minutes, ...(doughMinutes ? { doughMinutes } : {}), cookware, ingredients: ings, steps: outSteps, tip, ...extra };
   }
 
   // ---------- Merkmale schätzen, die nicht auf der Karte stehen ----------
@@ -375,7 +379,10 @@
   // Zutaten, die nie Hauptzutat sind (Stärke, Brühe, Würze …)
   const MINOR = /stärke|mehl|brühe|bouillon|\bfond\b|essig|sauce|soße|paste|kerne|öl\b|likör|wein|sirup|gewürz|würze/i;
   // Kategorie aus Titel und Stichworten, wenn die Karte keine bekannte nennt (z. B. „Rührkuchen“, „Würzöl“)
+  // Pizza zuerst: „Pizzateig“ ist sonst Gebäck. Pizzabrötchen, -suppe & Co. sind keine Pizza.
+  const PIZZA = /pizza(?!brötchen|schnecke|suppe|auflauf|toast|gewürz|sauce|soße|baguette|zopf|muffin|waffel)|pinsa|calzone/i;
   const CAT_RULES = [
+    ['Pizza', PIZZA],
     ['Gebäck', /kuchen|torte|muffin|biskuit|schnitte|gugelhupf|plätzchen|keks|cookie|brownie|brot\b|brötchen|stollen|waffel|gebäck|donauwelle|bienenstich|käsesahne|rehrücken|teig\b/i],
     ['Getränk', /getränk|drink|cocktail|smoothie|limonade|punsch|glühwein/i],
     ['Saucen & Extras', /sauce|soße|dip\b|dressing|pesto|würzöl|chili.?öl|hot honey|eingelegt|chutney|marinade|extras|gewürzmischung|aufstrich/i],
@@ -385,12 +392,31 @@
     ['Salat', /salat/i],
     ['Beilage', /beilage/i],
     ['Pasta', /pasta|nudel|spaghetti|penne|udon|lasagne|gnocchi|tagliatelle|ramen/i],
-    ['Hauptgericht', /hauptgericht|veggie|gemüse|reis|risotto|curry|pfanne|pizza|fleisch|fisch|auflauf|gulasch|burger|bowl/i]];
+    ['Hauptgericht', /hauptgericht|veggie|gemüse|reis|risotto|curry|pfanne|fleisch|fisch|auflauf|gulasch|burger|bowl/i]];
   const SWEET = /Gebäck|Dessert|Getränk/;
   const isHeader = n => n === n.toUpperCase() && /[A-ZÄÖÜ]{3}/.test(n); // „ZUM SERVIEREN“, „AUS DEM VORRAT“
+  // Teig-/Gehzeit aus Schritten und Tipp: längste Zeitangabe in einem Satz, der vom Teig handelt
+  // („Teig **24 Stunden** im Kühlschrank gehen lassen“, „Gehzeit: 48 Std.“, „über Nacht gehen lassen“)
+  const DOUGH = /teig|gehen|gehzeit|gare\b|gär|fermentier|poolish|biga|vorteig|sauerteig|reifen/i;
+  function doughTime(r) {
+    const text = [...(r.steps || []).map(s => (s.t ? s.t + ': ' : '') + s.x), r.tip].filter(Boolean).join('. ').replace(/\*\*/g, '');
+    let best = 0;
+    for (const sent of text.split(/(?<=[.!?·])\s+|\n/)) {
+      if (!DOUGH.test(sent)) continue;
+      for (const m of sent.matchAll(/(?:mind(?:estens|\.)\s*|ca\.\s*|bis (?:zu )?)?(\d+(?:[.,]\d+)?)\s*(?:[–-]\s*\d+(?:[.,]\d+)?\s*)?(Tagen?|Tage|Std\.?|Stunden?|h\b)/gi)) {
+        const n = parseFloat(m[1].replace(',', '.')) * (/^tag/i.test(m[2]) ? 1440 : 60);
+        if (n > best) best = n;
+      }
+      if (!best && /über nacht/i.test(sent)) best = 720;
+    }
+    // Kurze Gehzeiten (unter 2 Std.) sind kein eigenes Merkmal, die stecken in der normalen Zeit
+    return best >= 120 ? Math.round(best) : null;
+  }
   function guess(r) {
     const title = String(r.title || '');
-    const category = r.category || (CAT_RULES.find(([, re]) => re.test(title + ' · ' + (r.tags || []).join(' · '))) || [''])[0];
+    const tagText = title + ' · ' + (r.tags || []).join(' · ');
+    const isPizza = PIZZA.test(tagText + ' · ' + (r.subtitle || ''));
+    const category = isPizza ? 'Pizza' : r.category || (CAT_RULES.find(([, re]) => re.test(tagText)) || [''])[0];
     const sweet = SWEET.test(category);
     const all = (r.ingredients || []).map(i => String(i.n || '')).filter(n => n && !isHeader(n));
     const ing = all.map(n => n.replace(SUBST, ' ')).join(' · ');
@@ -404,9 +430,18 @@
     let mainIngredient = sweet ? '' : (MAIN.find(([, re]) => re.test(title)) || MAIN.find(([, re]) => re.test(mi)) || (VEG.test(title) ? ['Gemüse'] : ['']))[0];
     if (!mainIngredient && category === 'Pasta') mainIngredient = 'Pasta';
     const cw = (r.cookware || '') + ' ' + title;
-    const icon = sweet || /kuchen|torte|muffin|brownie|keks|plätzchen/i.test(cw) ? 'kuchen'
+    const icon = category === 'Pizza' ? 'pizza' : sweet || /kuchen|torte|muffin|brownie|keks|plätzchen/i.test(cw) ? 'kuchen'
       : /pfanne|wok/i.test(cw) ? 'pfanne' : /blech|auflauf|ofen|form\b|gratin/i.test(cw) ? 'ofen' : /salat|schüssel|bowl/i.test(cw) || category === 'Salat' ? 'schuessel' : 'topf';
-    return { category, diet, mainIngredient, icon };
+    const out = { category, diet, mainIngredient, icon };
+    if (category === 'Pizza' || /brot|brötchen|focaccia|baguette|ciabatta/i.test(title)) {
+      const d = doughTime(r);
+      if (d) out.doughMinutes = d;
+      // Pizza ohne Angabe im Text, aber mit „Zeit“ ab 10 Std.: das war die Teigzeit
+      else if (category === 'Pizza' && !r.doughMinutes && r.minutes >= 600) out.doughMinutes = r.minutes;
+      // Steckte die Teigzeit bisher in der Zeit, bleibt dort nur der Rest (Kneten, Belegen, Backen)
+      if (out.doughMinutes && !r.doughMinutes && r.minutes >= out.doughMinutes) out.minutes = r.minutes - out.doughMinutes || null;
+    }
+    return out;
   }
   // Farbe der Kopfzeile → nächste Kartenfarbe
   function nearestColor(rgb, colors) {
