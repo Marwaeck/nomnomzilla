@@ -418,13 +418,18 @@
   // Mehl ohne Menge („zum Bestäuben“) bleibt außen vor.
   const FLOUR = /mehl|tipo\s*0|semola|manitoba|hartweizengrieß/i;
   function hydrationOf(r) {
+    // Steht die Hydration ausdrücklich im Rezept („Hydration 70 %“, „70 % Hydration“), gilt die
+    const said = [r.subtitle, r.tip, ...(r.tags || []), ...(r.steps || []).map(s => s.x)].join(' · ').replace(/\*\*/g, '')
+      .match(/hydr\w*\D{0,12}?(\d{2,3}(?:[.,]\d)?)\s*%|(\d{2,3}(?:[.,]\d)?)\s*%\s*(?:ige\w*\s*)?hydr/i);
+    if (said) { const v = Math.round(parseFloat((said[1] || said[2]).replace(',', '.'))); if (v >= 40 && v <= 120) return v; }
     let flour = 0, water = 0;
     for (const i of r.ingredients || []) {
-      const n = String(i.n || ''), m = String(i.a || '').match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|cl|dl)\b/i);
+      // Menge steht meist in a, manchmal mit im Namen („500 g Mehl“)
+      const n = String(i.n || ''), m = (String(i.a || '') + ' ' + n).match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|cl|dl)(?![a-zäöüß])/i);
       if (!m || /bestäub|arbeitsfläche|zum ausrollen|schieber/i.test(n)) continue;
       const v = parseFloat(m[1].replace(',', '.')) * ({ kg: 1000, l: 1000, dl: 100, cl: 10 }[m[2].toLowerCase()] || 1);
       if (FLOUR.test(n) && !/stärke/i.test(n)) flour += v;
-      else if (/^(lauwarmes |kaltes |warmes |eiskaltes )?wasser\b/i.test(n.trim())) water += v;
+      else if (/wasser/i.test(n) && !/rosen|orangenblüten|koch|nudel|mineral.*kohlens|tonic|soda/i.test(n)) water += v;
     }
     const h = flour >= 100 && water ? Math.round(water / flour * 100) : null;
     return h >= 40 && h <= 120 ? h : null;
