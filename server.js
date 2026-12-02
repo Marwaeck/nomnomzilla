@@ -17,6 +17,8 @@ const API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const API_BASE = (process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/$/, '');
 const MAX_BODY = 40 * 1024 * 1024;
+const BACKUP_DIR = path.join(DATA_DIR, 'backups');
+const BACKUP_KEEP = Math.max(0, Math.floor(+(process.env.BACKUP_KEEP ?? 30) || 0));
 
 // ---------- Version ----------
 // VERSION-Datei = sichtbare Versionsnummer. BUILD_SHA setzt der Docker-Build (Git-Commit);
@@ -50,11 +52,40 @@ function load() {
   recipes = new Map(list.map(r => [r.id, r]));
 }
 function persist() {
+  autoBackup();
   const tmp = DB_FILE + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify([...recipes.values()], null, 1));
   fs.renameSync(tmp, DB_FILE);
 }
+
+// ---------- Automatische Sicherung ----------
+// Vor der ersten Änderung eines Tages wird der bisherige Stand nach
+// /data/backups/recipes-JJJJ-MM-TT.json kopiert. So gibt es pro Tag mit
+// Änderungen genau eine Sicherung vom Stand davor. Die neuesten BACKUP_KEEP
+// Dateien bleiben liegen, ältere werden gelöscht. BACKUP_KEEP=0 schaltet aus.
+const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function listBackups() {
+  try { return fs.readdirSync(BACKUP_DIR).filter(f => /^recipes-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort(); } catch { return []; }
+}
+function autoBackup() {
+  if (!BACKUP_KEEP || !fs.existsSync(DB_FILE)) return;
+  try {
+    const target = path.join(BACKUP_DIR, `recipes-${day()}.json`);
+    if (fs.existsSync(target)) return;
+    fs.mkdirSync(BACKUP_DIR, { recursive: true });
+    fs.copyFileSync(DB_FILE, target);
+    const all = listBackups();
+    for (const f of all.slice(0, Math.max(0, all.length - BACKUP_KEEP))) fs.unlinkSync(path.join(BACKUP_DIR, f));
+    console.log(`Automatische Sicherung: ${path.basename(target)}`);
+  } catch (e) { console.warn('Sicherung fehlgeschlagen:', e.message); }
+}
+function backupInfo() {
+  const all = listBackups();
+  return { keep: BACKUP_KEEP, count: all.length, last: all.length ? all.at(-1).slice(8, 18) : null };
+}
+
 load();
+autoBackup();
 console.log(`NomNomZilla: ${recipes.size} Rezepte aus ${DB_FILE}`);
 
 // ---------- Live-Aktualisierung (Server-Sent Events) ----------
@@ -115,7 +146,7 @@ async function askClaude({ prompt, images }) {
 // ---------- Routen ----------
 async function api(req, res, url) {
   const p = url.pathname;
-  if (p === '/api/config') return send(res, 200, { ai: !!API_KEY, model: API_KEY ? MODEL : null, version: VERSION, build: BUILD });
+  if (p === '/api/config') return send(res, 200, { ai: !!API_KEY, model: API_KEY ? MODEL : null, version: VERSION, build: BUILD, backups: backupInfo() });
   if (p === '/api/version') return send(res, 200, { version: VERSION, build: BUILD });
   if (p === '/api/events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });

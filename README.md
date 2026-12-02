@@ -8,6 +8,8 @@ Das Familien-Rezeptbuch für den eigenen Server. Läuft als Docker-Container, zu
 
 - **Rezepte suchen und gruppieren** nach Kategorie, Küche, Ernährung, Zeit, Schwierigkeit, Saison, Hauptzutat oder Stichwort
 - **Pizza mit Teigzeit:** eigene Kategorie Pizza. Die Teig- bzw. Gehzeit (z. B. 24 Std.) ist ein eigenes Merkmal: Sie steht auf der Karte und der Kachel, lässt sich im Editor in Stunden eintragen und das Buch nach **Teigzeit** gruppieren. Rezepte mit langer Teigzeit zählen nicht als „Bis 30 Min.“, der Vorschlag erinnert ans rechtzeitige Ansetzen. Dazu kommt die **Hydration** (Wasser ÷ Mehl in %): Sie wird aus den Zutaten berechnet (Mehl und Wasser in g/ml, Vorteig zählt mit), kann im Editor überschrieben werden und ist ebenfalls gruppierbar.
+- **Kochmodus:** ein Schritt pro Bildschirm in großer Schrift, Zutaten zum Abhaken, das Display bleibt an. Zeitangaben wie „10 Minuten köcheln“ lassen sich antippen und starten einen **Timer**
+- **Automatische Sicherung** jeden Tag mit Änderungen, die letzten 30 bleiben liegen
 - **Rezeptkarten exportieren** als DIN-A4-PDF, PNG oder HTML, auch mehrere Karten in einem PDF
 - **„Was essen wir heute?“**: vier kurze Fragen, dann ein Vorschlag aus euren Rezepten, bevorzugt was länger nicht gekocht wurde
 - **Live-Abgleich**: Was auf einem Gerät gespeichert wird, erscheint sofort auf allen anderen
@@ -47,7 +49,7 @@ Jeder Push auf `main` baut über GitHub Actions automatisch ein neues Image. In 
 
 Ganz unten in der App stehen die installierte Version (z. B. `Version 1.0.0 (a1b2c3d)`) und die Knöpfe **Nach Update suchen** und **App neu laden**. Läuft auf dem Server eine neuere Version, zeigt die App oben von selbst „Neue Version ist da“ mit **Jetzt aktualisieren**. Das hilft vor allem, wenn NomNomZilla als App auf dem Homescreen liegt, wo es keinen Neu-laden-Knopf gibt. Die App prüft beim Öffnen, beim Zurückholen in den Vordergrund und alle 15 Minuten.
 
-Die Versionsnummer steht in der Datei [`VERSION`](VERSION). Für ein neues Release dort die Nummer erhöhen. Das Image bekommt dann zusätzlich zu `latest` auch diesen Tag (z. B. `ghcr.io/marwaeck/nomnomzilla:1.4.0`), und die Projektseite zeigt die neue Nummer.
+Die Versionsnummer steht in der Datei [`VERSION`](VERSION). Für ein neues Release dort die Nummer erhöhen. Das Image bekommt dann zusätzlich zu `latest` auch diesen Tag (z. B. `ghcr.io/marwaeck/nomnomzilla:1.5.0`), und die Projektseite zeigt die neue Nummer.
 
 ## Installation mit Docker Desktop (Windows, Mac) oder Docker unter Linux
 
@@ -93,6 +95,7 @@ Mit Variante A und B im Docker-Volume `nomnomzilla-data`. Es bleibt bei Updates 
 | `APP_PASSWORD` | nein | Wenn gesetzt, fragt der Browser einmal nach Benutzername (beliebig) und Passwort. |
 | `ANTHROPIC_API_KEY` | nein | Schaltet den Claude-Import für fremde PDFs und Text frei. Eigene Rezeptkarten lassen sich auch ohne Schlüssel hochladen. |
 | `ANTHROPIC_MODEL` | nein | Modell für den Import, Standard `claude-sonnet-5-5`. |
+| `BACKUP_KEEP` | nein | Anzahl automatischer Sicherungen in `/data/backups`, Standard `30`. `0` schaltet sie aus. |
 | `PUID` / `PGID` | nein | Besitzer der Dateien in `/data`, Standard `99`/`100` (Unraid nobody:users). |
 | `PORT` | nein | Interner Port, Standard `8080`. |
 
@@ -117,12 +120,22 @@ Der Schlüssel bleibt auf dem Server, der Browser bekommt ihn nie zu sehen.
 ## Wenn der Container nicht startet
 
 - **Port belegt:** Meldet Unraid beim Start „port is already allocated“, ist der Host-Port schon vergeben. Im Template einen anderen Port eintragen. Ports 6665–6669 meiden, die blockieren Browser.
-- **Log ansehen:** Docker-Tab → NomNomZilla-Symbol → **Logs**. Bei einem normalen Start steht dort „NomNomZilla 1.4.0 (…) läuft auf Port 8080“.
+- **Log ansehen:** Docker-Tab → NomNomZilla-Symbol → **Logs**. Bei einem normalen Start steht dort „NomNomZilla 1.5.0 (…) läuft auf Port 8080“.
 - **Rechte:** Der Container übernimmt `/mnt/user/appdata/nomnomzilla` beim Start selbst für `PUID:PGID` (99:100).
+
+## Kochmodus und Timer
+
+Im geöffneten Rezept startet **Kochmodus starten** die Ansicht für die Küche: erst die Zutaten zum Abhaken, dann ein Schritt pro Bildschirm. Blättern mit **Weiter**/**Zurück**, durch Wischen oder mit den Pfeiltasten, **Aa** macht die Schrift größer. Auf dem Tablet quer stehen die Zutaten daneben. Wer zwischendurch die App schließt, landet beim nächsten Öffnen wieder beim selben Schritt.
+
+Zeitangaben in den Schritten („8 Minuten“, „1 ½ Stunden“, „eine halbe Stunde“) sind markiert. Antippen startet einen Timer, unten rechts läuft der Countdown, auch außerhalb des Kochmodus und nach einem Neuladen. Mit **+1** gibt es eine Minute mehr. Ist die Zeit um, piept und vibriert das Gerät. Bei Spannen wie „8–10 Minuten“ startet der Timer mit der kleineren Zahl. Timer gehören zum jeweiligen Gerät und werden nicht abgeglichen.
+
+Das Display bleibt im Kochmodus an. Zuverlässig klappt das über HTTPS (Browser-Funktion „Wake Lock“). Im Heimnetz über `http://` nutzt die App ersatzweise ein winziges stummes Video, das die meisten Handys wach hält. Oben rechts steht „Display bleibt an“, wenn es geklappt hat.
 
 ## Daten und Sicherung
 
 Alle Rezepte liegen in `/mnt/user/appdata/nomnomzilla/recipes.json`. Nimm den Ordner in dein Appdata-Backup auf. Zusätzlich lädt der Button **Sicherung herunterladen** in der App die aktuelle Datei herunter. Zum Wiederherstellen legst du sie einfach wieder als `recipes.json` in den Ordner und startest den Container neu.
+
+**Automatische Sicherung:** Vor der ersten Änderung eines Tages kopiert NomNomZilla den bisherigen Stand nach `backups/recipes-JJJJ-MM-TT.json` im Datenordner. Es gibt also pro Tag mit Änderungen eine Sicherung vom Stand davor, die neuesten 30 bleiben liegen (einstellbar mit `BACKUP_KEEP`). Ganz unten in der App steht, wann zuletzt gesichert wurde. Zum Wiederherstellen die gewünschte Datei als `recipes.json` in den Datenordner kopieren und den Container neu starten.
 
 Beim allerersten Start ohne Daten wird die Bacon-One-Pot-Pasta als Beispielrezept angelegt.
 

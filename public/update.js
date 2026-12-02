@@ -46,6 +46,14 @@
       setTimeout(() => { $('#verNote').textContent = ''; }, 5000);
     });
     $('#verReload').addEventListener('click', reload);
+    // Automatische Sicherung auf dem Server (nicht in der Demo)
+    fetch('api/config', { cache: 'no-store' }).then(r => r.json()).then(c => {
+      const b = c?.backups; if (!b) return;
+      const el = $('#bakTxt'); el.hidden = false;
+      el.textContent = !b.keep ? 'Automatische Sicherung aus'
+        : b.last ? `Automatische Sicherung: zuletzt ${b.last.split('-').reverse().join('.')} (${b.count} von max. ${b.keep})`
+        : 'Automatische Sicherung: an';
+    }).catch(() => {});
     setTimeout(check, 2000);
     setInterval(() => { if (!document.hidden) check(); }, 15 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });

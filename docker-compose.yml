@@ -21,6 +21,7 @@ services:
       APP_PASSWORD: ${APP_PASSWORD:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      BACKUP_KEEP: ${BACKUP_KEEP:-30}
 
 volumes:
   nomnomzilla-data:
