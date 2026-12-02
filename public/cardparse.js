@@ -6,7 +6,7 @@
 (function (g) {
   'use strict';
   const TAG = 'nnz1:';
-  const FIELDS = ['title', 'subtitle', 'category', 'cuisine', 'diet', 'mainIngredient', 'minutes', 'doughMinutes', 'difficulty', 'season', 'servings', 'cookware', 'tags', 'ingredients', 'steps', 'tip', 'color', 'icon'];
+  const FIELDS = ['title', 'subtitle', 'category', 'cuisine', 'diet', 'mainIngredient', 'minutes', 'doughMinutes', 'hydration', 'difficulty', 'season', 'servings', 'cookware', 'tags', 'ingredients', 'steps', 'tip', 'color', 'icon'];
 
   // ---------- Metadaten ----------
   const b64enc = s => { const b = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(t); };
@@ -247,6 +247,8 @@
     // Teig-/Gehzeit (Pizza, Brot) zählt nicht zur Zeit, sie steht als eigenes Merkmal auf der Karte
     const dough = pick(/^(TEIGZEIT|GEHZEIT|TEIGRUHE|TEIGFÜHRUNG|GARE|STOCKGARE|STÜCKGARE|REIFEZEIT)$/);
     const doughMinutes = dough ? toMinutes(dough.v) : null;
+    const hyd = pick(/^(HYDRATION|HYDRATATION|WASSERANTEIL|TEIGAUSBEUTE)$/);
+    const hydration = hyd && /(\d+(?:[.,]\d+)?)/.test(hyd.v) ? Math.round(parseFloat(hyd.v.match(/(\d+(?:[.,]\d+)?)/)[1].replace(',', '.')) - (hyd.k === 'TEIGAUSBEUTE' ? 100 : 0)) : null;
     let minutes = null;
     const total = pick(/^(GESAMTZEIT|GESAMT|ZEIT|DAUER)$/);
     if (total) minutes = toMinutes(total.v);
@@ -360,7 +362,7 @@
       }
     }
     if (!ings.length && !outSteps.length) return null;
-    return { title, subtitle, category, tags, servings, minutes, ...(doughMinutes ? { doughMinutes } : {}), cookware, ingredients: ings, steps: outSteps, tip, ...extra };
+    return { title, subtitle, category, tags, servings, minutes, ...(doughMinutes ? { doughMinutes } : {}), ...(hydration > 0 ? { hydration } : {}), cookware, ingredients: ings, steps: outSteps, tip, ...extra };
   }
 
   // ---------- Merkmale schätzen, die nicht auf der Karte stehen ----------
@@ -412,6 +414,21 @@
     // Kurze Gehzeiten (unter 2 Std.) sind kein eigenes Merkmal, die stecken in der normalen Zeit
     return best >= 120 ? Math.round(best) : null;
   }
+  // Hydration = Wasser ÷ Mehl in Prozent, aus den Zutaten mit Gramm-/Milliliter-Angabe (Vorteig zählt mit).
+  // Mehl ohne Menge („zum Bestäuben“) bleibt außen vor.
+  const FLOUR = /mehl|tipo\s*0|semola|manitoba|hartweizengrieß/i;
+  function hydrationOf(r) {
+    let flour = 0, water = 0;
+    for (const i of r.ingredients || []) {
+      const n = String(i.n || ''), m = String(i.a || '').match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|cl|dl)\b/i);
+      if (!m || /bestäub|arbeitsfläche|zum ausrollen|schieber/i.test(n)) continue;
+      const v = parseFloat(m[1].replace(',', '.')) * ({ kg: 1000, l: 1000, dl: 100, cl: 10 }[m[2].toLowerCase()] || 1);
+      if (FLOUR.test(n) && !/stärke/i.test(n)) flour += v;
+      else if (/^(lauwarmes |kaltes |warmes |eiskaltes )?wasser\b/i.test(n.trim())) water += v;
+    }
+    const h = flour >= 100 && water ? Math.round(water / flour * 100) : null;
+    return h >= 40 && h <= 120 ? h : null;
+  }
   function guess(r) {
     const title = String(r.title || '');
     const tagText = title + ' · ' + (r.tags || []).join(' · ');
@@ -440,6 +457,8 @@
       else if (category === 'Pizza' && !r.doughMinutes && r.minutes >= 600) out.doughMinutes = r.minutes;
       // Steckte die Teigzeit bisher in der Zeit, bleibt dort nur der Rest (Kneten, Belegen, Backen)
       if (out.doughMinutes && !r.doughMinutes && r.minutes >= out.doughMinutes) out.minutes = r.minutes - out.doughMinutes || null;
+      const h = hydrationOf(r);
+      if (h) out.hydration = h;
     }
     return out;
   }
