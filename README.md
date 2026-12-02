@@ -9,6 +9,8 @@ Das Familien-Rezeptbuch für den eigenen Server. Läuft als Docker-Container, zu
 - **Rezepte suchen und gruppieren** nach Kategorie, Küche, Ernährung, Zeit, Schwierigkeit, Saison, Hauptzutat oder Stichwort
 - **Pizza mit Teigzeit:** eigene Kategorie Pizza. Die Teig- bzw. Gehzeit (z. B. 24 Std.) ist ein eigenes Merkmal: Sie steht auf der Karte und der Kachel, lässt sich im Editor in Stunden eintragen und das Buch nach **Teigzeit** gruppieren. Rezepte mit langer Teigzeit zählen nicht als „Bis 30 Min.“, der Vorschlag erinnert ans rechtzeitige Ansetzen. Dazu kommt die **Hydration** (Wasser ÷ Mehl in %): Sie wird aus den Zutaten berechnet (Mehl und Wasser in g/ml, Vorteig zählt mit), kann im Editor überschrieben werden und ist ebenfalls gruppierbar.
 - **Kochmodus:** ein Schritt pro Bildschirm in großer Schrift, Zutaten zum Abhaken, das Display bleibt an. Zeitangaben wie „10 Minuten köcheln“ lassen sich antippen und starten einen **Timer**
+- **Portionen umrechnen:** im Rezept mit − und + die Menge ändern, Zutaten, Karte, Export und Kochmodus rechnen mit
+- **Lieblinge und Sterne pro Person:** jedes Familienmitglied vergibt sein Herz und 1–5 Sterne, Filter „♥ Lieblinge“, Gruppieren nach Bewertung, der Vorschlag bevorzugt Beliebtes
 - **Automatische Sicherung** jeden Tag mit Änderungen, die letzten 30 bleiben liegen
 - **Rezeptkarten exportieren** als DIN-A4-PDF, PNG oder HTML, auch mehrere Karten in einem PDF
 - **„Was essen wir heute?“**: vier kurze Fragen, dann ein Vorschlag aus euren Rezepten, bevorzugt was länger nicht gekocht wurde
@@ -49,7 +51,7 @@ Jeder Push auf `main` baut über GitHub Actions automatisch ein neues Image. In 
 
 Ganz unten in der App stehen die installierte Version (z. B. `Version 1.0.0 (a1b2c3d)`) und die Knöpfe **Nach Update suchen** und **App neu laden**. Läuft auf dem Server eine neuere Version, zeigt die App oben von selbst „Neue Version ist da“ mit **Jetzt aktualisieren**. Das hilft vor allem, wenn NomNomZilla als App auf dem Homescreen liegt, wo es keinen Neu-laden-Knopf gibt. Die App prüft beim Öffnen, beim Zurückholen in den Vordergrund und alle 15 Minuten.
 
-Die Versionsnummer steht in der Datei [`VERSION`](VERSION). Für ein neues Release dort die Nummer erhöhen. Das Image bekommt dann zusätzlich zu `latest` auch diesen Tag (z. B. `ghcr.io/marwaeck/nomnomzilla:1.5.0`), und die Projektseite zeigt die neue Nummer.
+Die Versionsnummer steht in der Datei [`VERSION`](VERSION). Für ein neues Release dort die Nummer erhöhen. Das Image bekommt dann zusätzlich zu `latest` auch diesen Tag (z. B. `ghcr.io/marwaeck/nomnomzilla:1.6.0`), und die Projektseite zeigt die neue Nummer.
 
 ## Installation mit Docker Desktop (Windows, Mac) oder Docker unter Linux
 
@@ -120,7 +122,7 @@ Der Schlüssel bleibt auf dem Server, der Browser bekommt ihn nie zu sehen.
 ## Wenn der Container nicht startet
 
 - **Port belegt:** Meldet Unraid beim Start „port is already allocated“, ist der Host-Port schon vergeben. Im Template einen anderen Port eintragen. Ports 6665–6669 meiden, die blockieren Browser.
-- **Log ansehen:** Docker-Tab → NomNomZilla-Symbol → **Logs**. Bei einem normalen Start steht dort „NomNomZilla 1.5.0 (…) läuft auf Port 8080“.
+- **Log ansehen:** Docker-Tab → NomNomZilla-Symbol → **Logs**. Bei einem normalen Start steht dort „NomNomZilla 1.6.0 (…) läuft auf Port 8080“.
 - **Rechte:** Der Container übernimmt `/mnt/user/appdata/nomnomzilla` beim Start selbst für `PUID:PGID` (99:100).
 
 ## Kochmodus und Timer
@@ -130,6 +132,14 @@ Im geöffneten Rezept startet **Kochmodus starten** die Ansicht für die Küche:
 Zeitangaben in den Schritten („8 Minuten“, „1 ½ Stunden“, „eine halbe Stunde“) sind markiert. Antippen startet einen Timer, unten rechts läuft der Countdown, auch außerhalb des Kochmodus und nach einem Neuladen. Mit **+1** gibt es eine Minute mehr. Ist die Zeit um, piept und vibriert das Gerät. Bei Spannen wie „8–10 Minuten“ startet der Timer mit der kleineren Zahl. Timer gehören zum jeweiligen Gerät und werden nicht abgeglichen.
 
 Das Display bleibt im Kochmodus an. Zuverlässig klappt das über HTTPS (Browser-Funktion „Wake Lock“). Im Heimnetz über `http://` nutzt die App ersatzweise ein winziges stummes Video, das die meisten Handys wach hält. Oben rechts steht „Display bleibt an“, wenn es geklappt hat.
+
+## Portionen umrechnen
+
+Im geöffneten Rezept stehen unter den Angaben **Portionen** mit − und +. Die Grundmenge kommt aus dem Feld „Menge“ („ca. 4 Portionen“, „2 Pizzen“, „1 Blech“). Umgerechnet werden die Zahlen in der Mengenspalte der Zutaten, auch Brüche wie „1 ½“ oder „1/2“ und Spannen wie „2–3“. Gramm und Milliliter werden sinnvoll gerundet (ab 250 auf 10, ab 50 auf 5), Löffel, Stück und Co. auf Viertel und Drittel. Karte, Export und Kochmodus nutzen die umgerechnete Fassung, gespeichert wird nichts. Mengen im Text der Schritte („300 ml Wasser dazu“) bleiben, wie sie sind. Steht in „Menge“ keine Zahl, gibt es stattdessen einen Faktor (× ½ bis × 6).
+
+## Lieblinge und Sterne
+
+Jedes Gerät merkt sich, wer es benutzt (Knopf **Wer bist du?** in der Leiste, nur ein Name, kein Konto). Im Rezept vergibt man dann sein Herz und 1–5 Sterne, nochmal auf denselben Stern tippen nimmt die Bewertung zurück. Darunter stehen die Bewertungen der anderen und der Schnitt. Die Kachel zeigt ♥ für eigene Lieblinge und den Sterne-Schnitt. **♥ Lieblinge** filtert auf die eigenen Herzen, gruppieren lässt sich nach **Bewertung** und **Lieblinge von …**. „Was essen wir heute?“ zieht gut bewertete Rezepte und Lieblinge leicht vor. Gespeichert wird das im Rezept als `ratings` (Name → Sterne, Herz).
 
 ## Daten und Sicherung
 
