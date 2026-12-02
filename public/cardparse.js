@@ -201,11 +201,15 @@
     const notes = all.find(l => /^(MEINE)?NOTIZEN$/.test(squash(l.text)));
     if (notes) { items = items.filter(it => it.y < notes.y - 2); all = lines(items, false); }
     const runs = all.flatMap(l => l.runs);
-    const find = word => runs.find(r => squash(r.text) === word) || null;
 
     const labelLine = all.slice(0, 3).find(l => /REZEPTKARTE/.test(squash(l.text)));
-    let hZ = find('ZUTATEN'), hS = find('ZUBEREITUNG');
-    if (!hZ || !hS || hS.x <= hZ.x || Math.abs(hZ.y - hS.y) > hZ.h) hZ = hS = null;
+    // Überschriften-Paar auf einer Zeile suchen: „ZUBEREITUNG“ kann auch eine Merkmalsangabe
+    // weiter oben sein (Zubereitungszeit), das ist nicht die Spaltenüberschrift
+    let hZ = null, hS = null;
+    for (const z of runs.filter(r => squash(r.text) === 'ZUTATEN')) {
+      hS = runs.find(r => squash(r.text) === 'ZUBEREITUNG' && r.x > z.x && Math.abs(z.y - r.y) <= z.h) || null;
+      if (hS) { hZ = z; break; }
+    }
     if (!hZ && !labelLine) return null;
 
     // Kopfzeilen bis zur Merkmalszeile (MENGE, ZEIT, …: nur Großbuchstaben, darunter die Werte)
@@ -240,7 +244,7 @@
     const servings = pick(/^(MENGE|ERGIBT|PORTIONEN?|STÜCK|FÜR)$/)?.v || '';
     let cookware = pick(/^(KOCHGESCHIRR|GESCHIRR|FORM|BACKFORM)$/)?.v || '';
     let minutes = null;
-    const total = pick(/^(GESAMTZEIT|ZEIT|DAUER)$/);
+    const total = pick(/^(GESAMTZEIT|GESAMT|ZEIT|DAUER)$/);
     if (total) minutes = toMinutes(total.v);
     else {
       const parts = meta.filter(m => !m.used && /ZEIT|DAUER|GARE|RUHE|KOCHEN|MARINIER|VORBEREITUNG|ZUBEREITUNG/.test(m.k));

@@ -584,7 +584,7 @@ async function handleFiles(files){
 // Schon importiertes Rezept ohne Zutaten (ältere Parser-Version): mit der neuen Lesung ergänzen statt überspringen
 const emptyMatch=r=>(r.ingredients||[]).length?recipes.find(x=>norm(x.title)===norm(r.title)&&!(x.ingredients||[]).length):null;
 async function repair(old,r){
-  const ch={ingredients:r.ingredients,steps:r.steps,tip:r.tip};
+  const ch={ingredients:r.ingredients,steps:r.steps,tip:r.tip};if(r.minutes)ch.minutes=r.minutes;
   for(const k of ['diet','mainIngredient','category','cookware'])if(!old[k]&&r[k])ch[k]=r[k];
   await db.doc('recipes/'+old.id).update({...ch,updatedAt:Date.now(),updatedBy:uid});
 }
