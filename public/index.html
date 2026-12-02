@@ -16,6 +16,7 @@
 <script src="local.js"></script>
 <script src="cardparse.js"></script>
 <script defer src="update.js"></script>
+<script defer src="cook.js"></script>
 <style id="cardcss">
 /* Rezeptkarte – DIN A4 (794×1123 px), Stil der Bacon-One-Pot-Pasta-Karte */
 .rc{--s:1;width:794px;min-height:1123px;background:#FFFDF8;color:#2A2320;font-family:Inter,system-ui,sans-serif;position:relative;box-sizing:border-box;overflow:hidden}
@@ -196,7 +197,7 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
     <span class="count" id="count"></span>
   </div>
   <div class="band" id="list" style="padding-top:0"><p class="empty">Rezepte werden geladen …</p></div>
-  <footer class="band ver"><span>NomNomZilla · <span id="verTxt">Version __NNZ_VERSION__</span></span><button type="button" id="verChk">Nach Update suchen</button><button type="button" id="verReload">App neu laden</button><span id="verNote" aria-live="polite"></span></footer>
+  <footer class="band ver"><span>NomNomZilla · <span id="verTxt">Version __NNZ_VERSION__</span></span><button type="button" id="verChk">Nach Update suchen</button><button type="button" id="verReload">App neu laden</button><span id="verNote" aria-live="polite"></span><span id="bakTxt" hidden></span></footer>
 </main>
 <div class="selbar" id="selbar" hidden><span id="selInfo">0 ausgewählt</span><button class="b s" type="button" id="selAll">Alle sichtbaren</button><button class="b s" type="button" id="selPdf">Als ein PDF exportieren</button><button class="b s" type="button" id="selFix">Einordnung neu raten</button></div>
 
@@ -364,6 +365,7 @@ function openDetail(id){
    <h2 id="dTitle">${esc(r.title)}</h2>${r.subtitle?`<p style="margin:0">${esc(r.subtitle)}</p>`:''}
    <dl><dt>Kategorie</dt><dd>${esc(r.category||'–')}</dd>${r.doughMinutes?`<dt>Teigzeit</dt><dd>${esc(dur(r.doughMinutes))}</dd>`:''}${hyd(r)?`<dt>Hydration</dt><dd>${esc(hyd(r))} %</dd>`:''}<dt>Küche</dt><dd>${esc(r.cuisine||'–')}</dd><dt>Ernährung</dt><dd>${esc(r.diet||'–')}</dd><dt>Hauptzutat</dt><dd>${esc(r.mainIngredient||'–')}</dd><dt>Schwierigkeit</dt><dd>${esc(r.difficulty||'–')}</dd><dt>Saison</dt><dd>${esc(r.season?.length?r.season.join(', '):'ganzjährig')}</dd><dt>Stichworte</dt><dd>${esc((r.tags||[]).join(', ')||'–')}</dd><dt>Zuletzt gekocht</dt><dd>${esc(since(r.cookedAt))}${r.cookCount?` · ${esc(r.cookCount)}×`:''}</dd></dl>
    <div class="acts">
+    <div class="row"><button class="b" type="button" data-a="cookmode" style="height:56px;font-size:18px">Kochmodus starten</button></div>
     <span style="font-weight:600">Rezeptkarte exportieren</span>
     <div class="row"><button class="b" type="button" data-a="pdf">PDF</button><button class="b o" type="button" data-a="png">PNG</button><button class="b o" type="button" data-a="html">HTML</button></div>
     <div class="row" ${canWrite?'':'hidden'}><button class="b o" type="button" data-a="cooked">Heute gekocht</button><button class="b o" type="button" data-a="edit">Bearbeiten</button></div>
@@ -378,6 +380,7 @@ function openDetail(id){
 }
 $('#detail').addEventListener('click',async e=>{
   const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const r=byId(st.open);if(!r)return;
+  if(a==='cookmode'){window.NNZCook?.open(r,{onCooked:canWrite?async x=>{await markCooked(x);if(st.open===x.id)openDetail(x.id)}:null});return}
   if(a==='pdf')exportPdf([r],slug(r.title)+'.pdf');
   if(a==='png')exportPng(r);
   if(a==='html')exportHtml(r);
