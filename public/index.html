@@ -244,6 +244,8 @@ const DIETS=['mit Fleisch','mit Fisch','vegetarisch','vegan'];
 const DIFFS=['einfach','mittel','anspruchsvoll'];
 const SEASONS=['Frühling','Sommer','Herbst','Winter'];
 // Dauer lesbar: 45 → „45 Min.“, 90 → „1 Std. 30 Min.“, 1440 → „24 Std.“, 2880 → „48 Std.“
+// Hydration: gespeicherter Wert, sonst live aus Mehl und Wasser berechnet (Pizza, Brot)
+const hyd=r=>+r?.hydration||(window.NNZCard?.guess(r).hydration)||0;
 const dur=m=>{m=Math.round(+m);if(!(m>0))return'';const h=Math.floor(m/60),r=m%60;return h?`${h} Std.${r?` ${r} Min.`:''}`:`${m} Min.`};
 
 let db=null,uid=null,canWrite=true,dl=null,sample=null;
@@ -262,7 +264,7 @@ function cardHTML(r){
   const ing=(r.ingredients||[]).map(i=>`<tr><td>${esc(i.a)}</td><td>${esc(i.n)}</td></tr>`).join('');
   const steps=(r.steps||[]).map((s,k)=>`<li><i>${k+1}</i><div>${s.t?`<span class="rc-st">${esc(s.t)}</span> · `:''}${rich(s.x)}</div></li>`).join('');
   return `<div class="rc" style="--rc-c:${c}"><div class="rc-head"><div><p class="rc-label">${label}</p><h1 class="rc-title">${esc(r.title||'Ohne Titel')}</h1>${r.subtitle?`<p class="rc-sub">${esc(r.subtitle)}</p>`:''}</div><svg class="rc-ill" viewBox="0 0 160 120">${ill(r.icon,col(r)[1])}</svg></div>
-  <div class="rc-meta" style="grid-template-columns:repeat(${3+!!r.doughMinutes+!!r.hydration},1fr)"><div><small>Menge</small><b>${esc(r.servings||'–')}</b></div>${r.doughMinutes?`<div><small>Teigzeit</small><b>${esc(dur(r.doughMinutes))}</b></div>`:''}${r.hydration?`<div><small>Hydration</small><b>${esc(r.hydration)} %</b></div>`:''}<div><small>Zeit</small><b>${r.minutes?'ca. '+esc(dur(r.minutes)):'–'}</b></div><div><small>Kochgeschirr</small><b>${esc(r.cookware||'–')}</b></div></div>
+  <div class="rc-meta" style="grid-template-columns:repeat(${3+!!r.doughMinutes+!!hyd(r)},1fr)"><div><small>Menge</small><b>${esc(r.servings||'–')}</b></div>${r.doughMinutes?`<div><small>Teigzeit</small><b>${esc(dur(r.doughMinutes))}</b></div>`:''}${hyd(r)?`<div><small>Hydration</small><b>${esc(hyd(r))} %</b></div>`:''}<div><small>Zeit</small><b>${r.minutes?'ca. '+esc(dur(r.minutes)):'–'}</b></div><div><small>Kochgeschirr</small><b>${esc(r.cookware||'–')}</b></div></div>
   <div class="rc-body"><div><h3>Zutaten</h3><table class="rc-ing">${ing}</table>${r.tip?`<div class="rc-tip"><b>Tipp</b>${rich(r.tip)}</div>`:''}</div><div><h3>Zubereitung</h3><ol class="rc-steps">${steps}</ol></div></div></div>`;
 }
 function fit(card){let s=1;card.style.setProperty('--s',s);while(card.scrollHeight>1123&&s>.74){s-=.03;card.style.setProperty('--s',s.toFixed(2))}}
@@ -326,7 +328,7 @@ function filtered(){
 function keysFor(r,g){
   if(g==='time'){const m=+r.minutes;return[!m?'Ohne Zeitangabe':m<=20?'Bis 20 Minuten':m<=45?'21 bis 45 Minuten':'Über 45 Minuten']}
   if(g==='dough'){const d=+r.doughMinutes;return[!d?'Ohne Teigzeit':d<=240?'Am selben Tag (bis 4 Std.)':d<=1080?'Über Nacht (bis 18 Std.)':d<=1800?'Rund 24 Stunden':d<=3600?'Rund 48 Stunden':'Länger als 2 Tage']}
-  if(g==='hydration'){const h=+r.hydration;return[!h?'Ohne Hydration':h<60?'Unter 60 %':h<65?'60 bis 64 %':h<70?'65 bis 69 %':h<75?'70 bis 74 %':'75 % und mehr']}
+  if(g==='hydration'){const h=hyd(r);return[!h?'Ohne Hydration':h<60?'Unter 60 %':h<65?'60 bis 64 %':h<70?'65 bis 69 %':h<75?'70 bis 74 %':'75 % und mehr']}
   if(g==='season')return r.season?.length?r.season:['Ganzjährig'];
   if(g==='tags')return r.tags?.length?r.tags:['Ohne Stichwort'];
   return[r[g]||'Ohne Angabe'];
@@ -334,7 +336,7 @@ function keysFor(r,g){
 const ORDER={hydration:['Unter 60 %','60 bis 64 %','65 bis 69 %','70 bis 74 %','75 % und mehr'],dough:['Am selben Tag (bis 4 Std.)','Über Nacht (bis 18 Std.)','Rund 24 Stunden','Rund 48 Stunden','Länger als 2 Tage'],time:['Bis 20 Minuten','21 bis 45 Minuten','Über 45 Minuten','Ohne Zeitangabe'],season:[...SEASONS,'Ganzjährig'],difficulty:DIFFS,category:CATS,diet:DIETS};
 function tile(r){
   const [c]=col(r);const sel=st.sel.has(r.id);
-  return `<button class="tile${sel?' sel':''}" type="button" data-id="${esc(r.id)}" style="--c:${c}"><span class="ck">${sel?'✓':''}</span><div class="tt"><span>${esc(r.category||'Rezept')}</span>${svg(r)}</div><div class="tb"><h3>${esc(r.title||'Ohne Titel')}</h3>${r.subtitle?`<p>${esc(r.subtitle)}</p>`:''}<div class="m">${r.doughMinutes?`<span>Teig ${esc(dur(r.doughMinutes))}</span>`:''}${r.hydration?`<span>${esc(r.hydration)} % Hydration</span>`:''}${r.minutes?`<span>${esc(dur(r.minutes))}</span>`:''}${r.diet?`<span>${esc(r.diet)}</span>`:''}${r.difficulty?`<span>${esc(r.difficulty)}</span>`:''}</div></div></button>`;
+  return `<button class="tile${sel?' sel':''}" type="button" data-id="${esc(r.id)}" style="--c:${c}"><span class="ck">${sel?'✓':''}</span><div class="tt"><span>${esc(r.category||'Rezept')}</span>${svg(r)}</div><div class="tb"><h3>${esc(r.title||'Ohne Titel')}</h3>${r.subtitle?`<p>${esc(r.subtitle)}</p>`:''}<div class="m">${r.doughMinutes?`<span>Teig ${esc(dur(r.doughMinutes))}</span>`:''}${hyd(r)?`<span>${esc(hyd(r))} % Hydration</span>`:''}${r.minutes?`<span>${esc(dur(r.minutes))}</span>`:''}${r.diet?`<span>${esc(r.diet)}</span>`:''}${r.difficulty?`<span>${esc(r.difficulty)}</span>`:''}</div></div></button>`;
 }
 function render(){
   const list=$('#list');document.body.classList.toggle('selecting',st.selecting);
@@ -360,7 +362,7 @@ function openDetail(id){
   const r=byId(id);if(!r)return;st.open=id;
   $('#detail').innerHTML=`<div class="detail"><div class="pv" id="pv">${cardHTML(r)}</div><div class="side">
    <h2 id="dTitle">${esc(r.title)}</h2>${r.subtitle?`<p style="margin:0">${esc(r.subtitle)}</p>`:''}
-   <dl><dt>Kategorie</dt><dd>${esc(r.category||'–')}</dd>${r.doughMinutes?`<dt>Teigzeit</dt><dd>${esc(dur(r.doughMinutes))}</dd>`:''}${r.hydration?`<dt>Hydration</dt><dd>${esc(r.hydration)} %</dd>`:''}<dt>Küche</dt><dd>${esc(r.cuisine||'–')}</dd><dt>Ernährung</dt><dd>${esc(r.diet||'–')}</dd><dt>Hauptzutat</dt><dd>${esc(r.mainIngredient||'–')}</dd><dt>Schwierigkeit</dt><dd>${esc(r.difficulty||'–')}</dd><dt>Saison</dt><dd>${esc(r.season?.length?r.season.join(', '):'ganzjährig')}</dd><dt>Stichworte</dt><dd>${esc((r.tags||[]).join(', ')||'–')}</dd><dt>Zuletzt gekocht</dt><dd>${esc(since(r.cookedAt))}${r.cookCount?` · ${esc(r.cookCount)}×`:''}</dd></dl>
+   <dl><dt>Kategorie</dt><dd>${esc(r.category||'–')}</dd>${r.doughMinutes?`<dt>Teigzeit</dt><dd>${esc(dur(r.doughMinutes))}</dd>`:''}${hyd(r)?`<dt>Hydration</dt><dd>${esc(hyd(r))} %</dd>`:''}<dt>Küche</dt><dd>${esc(r.cuisine||'–')}</dd><dt>Ernährung</dt><dd>${esc(r.diet||'–')}</dd><dt>Hauptzutat</dt><dd>${esc(r.mainIngredient||'–')}</dd><dt>Schwierigkeit</dt><dd>${esc(r.difficulty||'–')}</dd><dt>Saison</dt><dd>${esc(r.season?.length?r.season.join(', '):'ganzjährig')}</dd><dt>Stichworte</dt><dd>${esc((r.tags||[]).join(', ')||'–')}</dd><dt>Zuletzt gekocht</dt><dd>${esc(since(r.cookedAt))}${r.cookCount?` · ${esc(r.cookCount)}×`:''}</dd></dl>
    <div class="acts">
     <span style="font-weight:600">Rezeptkarte exportieren</span>
     <div class="row"><button class="b" type="button" data-a="pdf">PDF</button><button class="b o" type="button" data-a="png">PNG</button><button class="b o" type="button" data-a="html">HTML</button></div>
@@ -506,7 +508,7 @@ async function askRecipes(material,images){
   const opts={modelTier:'default'};if(images?.length)opts.images=images;
   const o=await sample.json(PROMPT_HEAD+(images?.length?'\nDie Rezepte stehen auf den beigefügten Seitenbildern.':'')+(material?'\nMaterial:\n'+material.slice(0,15000):''),opts);
   const arr=Array.isArray(o)?o:Array.isArray(o?.recipes)?o.recipes:(o?.title?[o]:[]);
-  return arr.filter(x=>x&&typeof x==='object'&&x.title).map(normRecipe);
+  return arr.filter(x=>x&&typeof x==='object'&&x.title).map(normRecipe).map(r=>r.hydration?r:{...r,hydration:window.NNZCard.guess(r).hydration||null});
 }
 const fatal=c=>['not_granted','sampling_disabled','capability_disabled','capability_removed','not_declared'].includes(c);
 function impFail(e){
