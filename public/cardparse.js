@@ -182,6 +182,18 @@
     return { t: '', x: marked(segs) };
   }
 
+  // „Zutaten: …“ am Anfang eines Schritts, danach optional „So geht’s: …“ oder „Zubereitung: …“
+  const VARIANT = /^(?:\*\*)?Zutaten:(?:\*\*)?\s*(.+?)\s*(?:(?:\*\*)?(?:So geht\S?s|Zubereitung):(?:\*\*)?\s*(.*))?$/is;
+  // Menge vorne abtrennen („1 EL Sojasauce“, „ca. 30 g (1 oz) rote Zwiebel“), wie parseIng in index.html
+  const UNIT = /^((?:ca\.\s*)?[\d½¼¾⅓⅔.,/–\-\s]+\s*(?:g|kg|mg|ml|l|cl|dl|EL|TL|Msp\.?|Prise[n]?|Zehen?|Stück|Stk\.?|Handvoll|Dosen?|Bund|Becher|Pck\.?|Päckchen|Scheiben?|Tassen?|Blätter|Zweige?|Spritzer)?\.?)\s+(.+)$/i;
+  function splitAmount(t) {
+    t = t.replace(/\s+/g, ' ').trim();
+    const m = t.match(UNIT);
+    if (!m) return { a: '', n: t };
+    const alt = m[2].match(/^(\([^)]*\d[^)]*\))\s+(.+)$/); // „(1 oz)“ gehört zur Menge
+    return { a: (m[1].trim() + (alt ? ' ' + alt[1] : '')).replace(/(\d)([a-zA-ZäöüÄÖÜ])/g, '$1 $2'), n: (alt ? alt[2] : m[2]).trim() };
+  }
+
   function parseCard({ items }, opt = {}) {
     const CATS = opt.cats || [];
     let all = lines(items, false);
@@ -329,6 +341,16 @@
     const outSteps = steps.map(st => stepFrom(joinSegs(st))).filter(s => s.x);
     const tip = [...boxes, ...metaNotes].filter(Boolean).join(' · ');
     const ings = ingredients.filter(i => i.n);
+    // Karten mit Varianten (z. B. „Gurkensalat nach fünf Ideen“): jede Variante hat
+    // „Zutaten: … · … So geht’s: …“ im Text. Zutaten je Variante als Gruppe übernehmen.
+    if (!ings.length) {
+      const withIng = outSteps.map(s => ({ s, m: s.x.match(VARIANT) })).filter(v => v.m);
+      for (const { s, m } of withIng) {
+        if (withIng.length > 1 && s.t) ings.push({ a: '', n: s.t.toUpperCase() });
+        for (const p of m[1].replace(/\*\*/g, '').split(/\s+·\s+/)) { const i = splitAmount(p); if (i.n) ings.push(i); }
+        if (m[2]) s.x = m[2].trim();
+      }
+    }
     if (!ings.length && !outSteps.length) return null;
     return { title, subtitle, category, tags, servings, minutes, cookware, ingredients: ings, steps: outSteps, tip, ...extra };
   }
