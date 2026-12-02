@@ -581,13 +581,23 @@ async function handleFiles(files){
   busy=false;$('#impFile').value='';
   if(all.length)await finish(all,'PDF');else note.textContent='Keine Rezepte importiert.';
 }
+// Schon importiertes Rezept ohne Zutaten (ältere Parser-Version): mit der neuen Lesung ergänzen statt überspringen
+const emptyMatch=r=>(r.ingredients||[]).length?recipes.find(x=>norm(x.title)===norm(r.title)&&!(x.ingredients||[]).length):null;
+async function repair(old,r){
+  const ch={ingredients:r.ingredients,steps:r.steps,tip:r.tip};if(r.minutes)ch.minutes=r.minutes;
+  for(const k of ['diet','mainIngredient','category','cookware'])if(!old[k]&&r[k])ch[k]=r[k];
+  await db.doc('recipes/'+old.id).update({...ch,updatedAt:Date.now(),updatedBy:uid});
+}
 async function finish(list,src){
   const note=$('#impNote'),ul=$('#impLog');
+  if(list.length===1&&src==='PDF'&&emptyMatch(list[0])){const old=emptyMatch(list[0]);try{await repair(old,list[0]);close('#ovImp');ul.innerHTML='';note.textContent='';toast(`„${old.title}“: Zutaten ergänzt.`);openDetail(old.id)}catch(e){note.textContent='Ergänzen fehlgeschlagen.'}return}
   if(list.length===1){close('#ovImp');ul.innerHTML='';note.textContent='';openEditor(list[0],true);toast(recipes.some(x=>norm(x.title)===norm(list[0].title))?'Ein Rezept mit diesem Titel gibt es schon. Bitte prüfen.':'Bitte kurz prüfen und speichern.');return}
   // Gleicher Titel schon im Buch (oder doppelt in der Auswahl): überspringen statt doppelt anlegen
-  const seen=new Set(recipes.map(x=>norm(x.title)));let ok=0,skip=0;
+  const seen=new Set(recipes.map(x=>norm(x.title))),fixed=new Set();let ok=0,skip=0,rep=0;
   for(const r of list){
     const li=document.createElement('li');
+    const em=src==='PDF'&&emptyMatch(r);
+    if(em&&!fixed.has(em.id)){fixed.add(em.id);try{await repair(em,r);rep++;li.textContent=`✓ ${r.title}: Zutaten ergänzt`}catch(e){li.textContent=`✗ ${r.title}: nicht ergänzt`}ul.append(li);continue}
     if(seen.has(norm(r.title))){skip++;li.textContent=`– ${r.title}: gibt es schon, übersprungen`;ul.append(li);continue}
     seen.add(norm(r.title));
     try{const ref=await db.collection('recipes').add({...r,createdBy:uid,updatedBy:uid,updatedAt:Date.now(),cookCount:0,source:src});ok++;
@@ -595,7 +605,7 @@ async function finish(list,src){
     catch(e){li.textContent=`✗ ${r.title}: ${e?.code==='quota_exceeded'?'Rezeptbuch voll':'nicht gespeichert'}`}
     ul.append(li);
   }
-  note.textContent=`${ok} von ${list.length} Rezepten importiert${skip?`, ${skip} schon vorhanden`:''}.`;toast(`${ok} Rezepte importiert.`);
+  note.textContent=`${ok} von ${list.length} Rezepten importiert${rep?`, bei ${rep} Zutaten ergänzt`:''}${skip?`, ${skip} schon vorhanden`:''}.`;toast(rep?`${ok} Rezepte importiert, ${rep} ergänzt.`:`${ok} Rezepte importiert.`);
 }
 $('#impFile').addEventListener('change',e=>handleFiles(e.target.files));
 const drop=$('#drop');

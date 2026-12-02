@@ -182,6 +182,18 @@
     return { t: '', x: marked(segs) };
   }
 
+  // „Zutaten: …“ am Anfang eines Schritts, danach optional „So geht’s: …“ oder „Zubereitung: …“
+  const VARIANT = /^(?:\*\*)?Zutaten:(?:\*\*)?\s*(.+?)\s*(?:(?:\*\*)?(?:So geht\S?s|Zubereitung):(?:\*\*)?\s*(.*))?$/is;
+  // Menge vorne abtrennen („1 EL Sojasauce“, „ca. 30 g (1 oz) rote Zwiebel“), wie parseIng in index.html
+  const UNIT = /^((?:ca\.\s*)?[\d½¼¾⅓⅔.,/–\-\s]+\s*(?:g|kg|mg|ml|l|cl|dl|EL|TL|Msp\.?|Prise[n]?|Zehen?|Stück|Stk\.?|Handvoll|Dosen?|Bund|Becher|Pck\.?|Päckchen|Scheiben?|Tassen?|Blätter|Zweige?|Spritzer)?\.?)\s+(.+)$/i;
+  function splitAmount(t) {
+    t = t.replace(/\s+/g, ' ').trim();
+    const m = t.match(UNIT);
+    if (!m) return { a: '', n: t };
+    const alt = m[2].match(/^(\([^)]*\d[^)]*\))\s+(.+)$/); // „(1 oz)“ gehört zur Menge
+    return { a: (m[1].trim() + (alt ? ' ' + alt[1] : '')).replace(/(\d)([a-zA-ZäöüÄÖÜ])/g, '$1 $2'), n: (alt ? alt[2] : m[2]).trim() };
+  }
+
   function parseCard({ items }, opt = {}) {
     const CATS = opt.cats || [];
     let all = lines(items, false);
@@ -189,11 +201,15 @@
     const notes = all.find(l => /^(MEINE)?NOTIZEN$/.test(squash(l.text)));
     if (notes) { items = items.filter(it => it.y < notes.y - 2); all = lines(items, false); }
     const runs = all.flatMap(l => l.runs);
-    const find = word => runs.find(r => squash(r.text) === word) || null;
 
     const labelLine = all.slice(0, 3).find(l => /REZEPTKARTE/.test(squash(l.text)));
-    let hZ = find('ZUTATEN'), hS = find('ZUBEREITUNG');
-    if (!hZ || !hS || hS.x <= hZ.x || Math.abs(hZ.y - hS.y) > hZ.h) hZ = hS = null;
+    // Überschriften-Paar auf einer Zeile suchen: „ZUBEREITUNG“ kann auch eine Merkmalsangabe
+    // weiter oben sein (Zubereitungszeit), das ist nicht die Spaltenüberschrift
+    let hZ = null, hS = null;
+    for (const z of runs.filter(r => squash(r.text) === 'ZUTATEN')) {
+      hS = runs.find(r => squash(r.text) === 'ZUBEREITUNG' && r.x > z.x && Math.abs(z.y - r.y) <= z.h) || null;
+      if (hS) { hZ = z; break; }
+    }
     if (!hZ && !labelLine) return null;
 
     // Kopfzeilen bis zur Merkmalszeile (MENGE, ZEIT, …: nur Großbuchstaben, darunter die Werte)
@@ -228,7 +244,7 @@
     const servings = pick(/^(MENGE|ERGIBT|PORTIONEN?|STÜCK|FÜR)$/)?.v || '';
     let cookware = pick(/^(KOCHGESCHIRR|GESCHIRR|FORM|BACKFORM)$/)?.v || '';
     let minutes = null;
-    const total = pick(/^(GESAMTZEIT|ZEIT|DAUER)$/);
+    const total = pick(/^(GESAMTZEIT|GESAMT|ZEIT|DAUER)$/);
     if (total) minutes = toMinutes(total.v);
     else {
       const parts = meta.filter(m => !m.used && /ZEIT|DAUER|GARE|RUHE|KOCHEN|MARINIER|VORBEREITUNG|ZUBEREITUNG/.test(m.k));
@@ -329,6 +345,16 @@
     const outSteps = steps.map(st => stepFrom(joinSegs(st))).filter(s => s.x);
     const tip = [...boxes, ...metaNotes].filter(Boolean).join(' · ');
     const ings = ingredients.filter(i => i.n);
+    // Karten mit Varianten (z. B. „Gurkensalat nach fünf Ideen“): jede Variante hat
+    // „Zutaten: … · … So geht’s: …“ im Text. Zutaten je Variante als Gruppe übernehmen.
+    if (!ings.length) {
+      const withIng = outSteps.map(s => ({ s, m: s.x.match(VARIANT) })).filter(v => v.m);
+      for (const { s, m } of withIng) {
+        if (withIng.length > 1 && s.t) ings.push({ a: '', n: s.t.toUpperCase() });
+        for (const p of m[1].replace(/\*\*/g, '').split(/\s+·\s+/)) { const i = splitAmount(p); if (i.n) ings.push(i); }
+        if (m[2]) s.x = m[2].trim();
+      }
+    }
     if (!ings.length && !outSteps.length) return null;
     return { title, subtitle, category, tags, servings, minutes, cookware, ingredients: ings, steps: outSteps, tip, ...extra };
   }
