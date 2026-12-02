@@ -189,14 +189,14 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
     </select>
     <button class="chip" type="button" id="fVeg" aria-pressed="false">Vegetarisch</button>
     <button class="chip" type="button" id="fQuick" aria-pressed="false">Bis 30 Min.</button>
-    <button class="chip" type="button" id="selBtn" aria-pressed="false">Mehrere exportieren</button>
+    <button class="chip" type="button" id="selBtn" aria-pressed="false">Mehrere auswählen</button>
     <a class="chip" href="api/backup" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Sicherung herunterladen</a>
     <span class="count" id="count"></span>
   </div>
   <div class="band" id="list" style="padding-top:0"><p class="empty">Rezepte werden geladen …</p></div>
   <footer class="band ver"><span>NomNomZilla · <span id="verTxt">Version __NNZ_VERSION__</span></span><button type="button" id="verChk">Nach Update suchen</button><button type="button" id="verReload">App neu laden</button><span id="verNote" aria-live="polite"></span></footer>
 </main>
-<div class="selbar" id="selbar" hidden><span id="selInfo">0 ausgewählt</span><button class="b s" type="button" id="selAll">Alle sichtbaren</button><button class="b s" type="button" id="selPdf">Als ein PDF exportieren</button></div>
+<div class="selbar" id="selbar" hidden><span id="selInfo">0 ausgewählt</span><button class="b s" type="button" id="selAll">Alle sichtbaren</button><button class="b s" type="button" id="selPdf">Als ein PDF exportieren</button><button class="b s" type="button" id="selFix">Einordnung neu raten</button></div>
 
 <div class="ov" id="ovDetail" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle"><button class="x" type="button" data-close aria-label="Schließen">×</button><div id="detail"></div></div></div>
 <div class="ov" id="ovEdit" hidden><div class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="eTitle"><button class="x" type="button" data-close aria-label="Schließen">×</button><h2 id="eTitle" style="font-size:30px;margin:0 0 18px">Rezept bearbeiten</h2><form class="ed" id="ed"></form></div></div>
@@ -234,7 +234,7 @@ const ICONS={
 const ill=(key,a)=>(ICONS[key]||ICONS.topf)(a);
 const svg=(r,cls='')=>`<svg class="${cls}" viewBox="0 0 160 120" aria-hidden="true">${ill(r?.icon,col(r)[1])}</svg>`;
 
-const CATS=['Frühstück','Vorspeise','Suppe','Salat','Hauptgericht','Pasta','Beilage','Dessert','Gebäck','Snack','Getränk'];
+const CATS=['Frühstück','Vorspeise','Suppe','Salat','Hauptgericht','Pasta','Beilage','Dessert','Gebäck','Snack','Getränk','Saucen & Extras'];
 const CUIS=['Deutsch','Italienisch','Französisch','Asiatisch','Indisch','Mexikanisch','Orientalisch','Amerikanisch','Mediterran'];
 const MAINS=['Pasta','Reis','Kartoffeln','Gemüse','Kürbis','Hülsenfrüchte','Hähnchen','Rind','Schwein','Fisch','Eier','Käse'];
 const DIETS=['mit Fleisch','mit Fisch','vegetarisch','vegan'];
@@ -555,7 +555,7 @@ async function readPdf(file,log){
   for(let i=1;i<=n;i++){
     const p=await doc.getPage(i);const pi=await window.NNZCard.pageItems(p);
     const r=window.NNZCard.parseCard(pi,{cats:CATS,diets:DIETS,diffs:DIFFS,tags:[...new Set(recipes.flatMap(x=>x.tags||[]))]});
-    if(r){const g=window.NNZCard.guess(r);if(r.diet)delete g.diet;found.push(normRecipe({...g,...r,color:await headColor(p)||'lachs'}));continue}
+    if(r){const g=window.NNZCard.guess(r);for(const k in g)if(r[k])delete g[k];found.push(normRecipe({...r,...g,color:await headColor(p)||'lachs'}));continue}
     rest.push({p,n:i,text:pi.items.length?(await p.getTextContent()).items.map(it=>it.str+(it.hasEOL?'\n':'')).join('').trim():''});
   }
   if(found.length)log(`${file.name}: ${found.length} Rezeptkarte${found.length>1?'n':''} erkannt`);
@@ -619,6 +619,20 @@ const tog=(id,k)=>$(id).addEventListener('click',e=>{st[k]=!st[k];e.currentTarge
 tog('#fVeg','veg');tog('#fQuick','quick');tog('#selBtn','selecting');
 $('#list').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const id=t.dataset.id;
   if(st.selecting){st.sel.has(id)?st.sel.delete(id):st.sel.add(id);updSel();render()}else openDetail(id)});
+// Kategorie (nur wenn leer), Ernährung und Hauptzutat mit der aktuellen Schätzung neu setzen
+$('#selFix').addEventListener('click',async()=>{
+  const list=filtered().filter(r=>st.sel.has(r.id));if(!list.length){toast('Erst Rezepte antippen.');return}
+  const todo=[];
+  for(const r of list){const g=window.NNZCard.guess(r),ch={};
+    if(!r.category&&g.category)ch.category=g.category;
+    if(g.diet&&g.diet!==r.diet)ch.diet=g.diet;
+    const sweet=/Gebäck|Dessert|Getränk/.test(ch.category||r.category||''),main=sweet?'':g.mainIngredient;
+    if((sweet||main)&&main!==(r.mainIngredient||''))ch.mainIngredient=main;
+    if(Object.keys(ch).length)todo.push([r,ch])}
+  if(!todo.length){toast('Alles passt schon, nichts zu ändern.');return}
+  if(!confirm(`${todo.length} von ${list.length} Rezepten werden neu eingeordnet:\n\n`+todo.slice(0,15).map(([r,ch])=>'• '+r.title+': '+Object.entries(ch).map(([k,v])=>({category:'Kategorie',diet:'Ernährung',mainIngredient:'Hauptzutat'})[k]+' → '+(v||'keine')).join(', ')).join('\n')+(todo.length>15?`\n… und ${todo.length-15} weitere`:'')))return;
+  let ok=0;for(const [r,ch] of todo){try{await db.doc('recipes/'+r.id).update({...ch,updatedAt:Date.now()});ok++}catch(e){}}
+  toast(`${ok} Rezept${ok===1?'':'e'} neu eingeordnet.`);st.sel.clear();updSel();render()});
 $('#selAll').addEventListener('click',()=>{filtered().forEach(r=>st.sel.add(r.id));updSel();render()});
 $('#selPdf').addEventListener('click',()=>{const list=filtered().filter(r=>st.sel.has(r.id));if(!list.length){toast('Erst Rezepte antippen.');return}exportPdf(list,list.length===1?slug(list[0].title)+'.pdf':`Rezeptkarten-${list.length}.pdf`)});
 $('#newBtn').addEventListener('click',()=>openEditor(null,true));

@@ -334,21 +334,53 @@
   }
 
   // ---------- Merkmale schätzen, die nicht auf der Karte stehen ----------
-  const MEAT = /hähnchen|huhn|hühnchen|pute|rind|schwein|bacon|speck|schinken|salami|chorizo|hackfleisch|hack\b|wurst|würstchen|lamm|kalb|ente|gans|wild|reh|hirsch|steak|gulasch|frikadelle|leberkäse|prosciutto|pancetta|hühnerbrühe|rinderbrühe|fleischbrühe/i;
-  const FISH = /lachs|thunfisch|forelle|kabeljau|dorsch|seelachs|zander|garnele|shrimp|scampi|krabbe|muschel|tintenfisch|sardelle|sardine|hering|makrele|fisch/i;
-  const ANIMAL = /(?<!kokos|hafer|soja|mandel|reis|dinkel|cashew)milch|sahne|butter|käse|parmesan|mozzarella|quark|joghurt|ei\b|eier|eigelb|eiweiß|honig|schmand|crème|creme|mascarpone|ricotta|feta|gelatine|pecorino|latte\b|burrata|ghee|cheese/i;
-  const MAIN = [['Pasta', /pasta|nudel|spaghetti|penne|rigatoni|tagliatelle|fusilli|farfalle|lasagne|gnocchi|maultasche|spätzle/i], ['Reis', /reis|risotto/i], ['Kartoffeln', /kartoffel/i], ['Kürbis', /kürbis/i], ['Hülsenfrüchte', /linse|kichererbse|bohne/i], ['Hähnchen', /hähnchen|huhn|hühnchen|pute/i], ['Rind', /rind|hackfleisch|steak/i], ['Schwein', /schwein|bacon|speck|schinken|wurst/i], ['Fisch', FISH], ['Eier', /\beier?\b/i], ['Käse', /käse/i]];
+  const L = 'a-zäöüß';
+  const MEAT = new RegExp(`hähnchen|huhn|hühnchen|hühner(?!ei)|pute|rind(?!e\\b|en\\b)|schwein|bacon|speck|schinken|salami|chorizo|hackfleisch|(?<![${L}])hack(?![${L}])|wurst|würstchen|(?<![${L}])lamm|kalb|(?<![${L}])ente|(?<![${L}])gans|gänse|wildschwein|wildfleisch|(?<![${L}])wild(?![${L}])|(?<![${L}])reh(?![${L}])|rehrücken|hirsch|steak|gulasch|frikadelle|leberkäse|prosciutto|pancetta|fleischbrühe|beef|chicken|pork|bulgogi|roulade`, 'i');
+  const FISH = /lachs|thunfisch|forelle|kabeljau|dorsch|seelachs|zander|garnele|shrimp|scampi|krabbe|muschel(?!nudel)|tintenfisch|sardelle|sardine|hering|makrele|fisch|anchovi|surimi/i;
+  const ANIMAL = new RegExp(`milch|sahne|butter|käse|parmesan|mozzarella|quark|joghurt|(?<![${L}])ei(?![${L}])|eier|eigelb|eiweiß|honig|schmand|crème|creme|mascarpone|ricotta|feta|gelatine|pecorino|burrata|ghee|cheese|mayo|kefir`, 'i');
+  // Pflanzliche Ersatzprodukte und Namensvettern, die sonst falsch anschlagen (Kokosmilch, Erdnussbutter, Butternut …)
+  const SUBST = /(kokos|hafer|soja|mandel|reis|dinkel|cashew|erbsen|haselnuss|erdnuss|nuss|kakao|pflanzen|vegane?r?s?)[-\s]*(milch|sahne|butter|joghurt|quark|käse|creme|crème|drink|cuisine|hack)|butternut|vegan\w*|pflanzlich\w*|veggie|tofu|seitan/gi;
+  const MAIN = [['Pasta', /pasta|\bmac\b|makkaroni|macaroni|nudel|spaghetti|penne|rigatoni|tagliatelle|fusilli|farfalle|lasagne|gnocchi|maultasche|spätzle|udon|ramen/i],
+    ['Reis', new RegExp(`(?<![${L}])reis(?!essig|wein|mehl|papier|sirup|drink|milch|nudel)|(basmati|jasmin|milch|wild|vollkorn|langkorn|rundkorn|sushi|natur)reis|risotto`, 'i')],
+    ['Kartoffeln', /kartoffel/i], ['Kürbis', /kürbis(?!kern)/i], ['Hülsenfrüchte', /linse|kichererbse|(?<!vanille|kaffee|tonka|kakao)bohne/i],
+    ['Hähnchen', /hähnchen|huhn|hühnchen|pute/i], ['Rind', /rind(?!e\b|en\b)|hackfleisch|steak|beef|bulgogi|roulade/i], ['Schwein', /schwein|bacon|speck|schinken|wurst/i],
+    ['Fisch', FISH], ['Eier', /\beier?\b/i], ['Käse', /käse/i]];
+  const VEG = /blumenkohl|brokkoli|rosenkohl|zucchini|aubergine|paprika|spinat|möhre|karotte|gemüse|kohl|spargel|pilz|champignon/i;
+  // Zutaten, die nie Hauptzutat sind (Stärke, Brühe, Würze …)
+  const MINOR = /stärke|mehl|brühe|bouillon|\bfond\b|essig|sauce|soße|paste|kerne|öl\b|likör|wein|sirup|gewürz|würze/i;
+  // Kategorie aus Titel und Stichworten, wenn die Karte keine bekannte nennt (z. B. „Rührkuchen“, „Würzöl“)
+  const CAT_RULES = [
+    ['Gebäck', /kuchen|torte|muffin|biskuit|schnitte|gugelhupf|plätzchen|keks|cookie|brownie|brot\b|brötchen|stollen|waffel|gebäck|donauwelle|bienenstich|käsesahne|rehrücken|teig\b/i],
+    ['Getränk', /getränk|drink|cocktail|smoothie|limonade|punsch|glühwein/i],
+    ['Saucen & Extras', /sauce|soße|dip\b|dressing|pesto|würzöl|chili.?öl|hot honey|eingelegt|chutney|marinade|extras|gewürzmischung|aufstrich/i],
+    ['Dessert', /dessert|nachtisch|süß|süss|pudding|mousse|tiramisu|kompott|schneebäll|crumble|panna cotta|schmarrn/i],
+    ['Frühstück', /frühstück|porridge|oats|müsli|granola/i],
+    ['Suppe', /suppe|eintopf/i],
+    ['Salat', /salat/i],
+    ['Beilage', /beilage/i],
+    ['Pasta', /pasta|nudel|spaghetti|penne|udon|lasagne|gnocchi|tagliatelle|ramen/i],
+    ['Hauptgericht', /hauptgericht|veggie|gemüse|reis|risotto|curry|pfanne|pizza|fleisch|fisch|auflauf|gulasch|burger|bowl/i]];
+  const SWEET = /Gebäck|Dessert|Getränk/;
+  const isHeader = n => n === n.toUpperCase() && /[A-ZÄÖÜ]{3}/.test(n); // „ZUM SERVIEREN“, „AUS DEM VORRAT“
   function guess(r) {
-    const ing = (r.ingredients || []).map(i => i.n).join(' · ');
-    const hay = r.title + ' · ' + ing;
-    const diet = MEAT.test(hay) ? 'mit Fleisch' : FISH.test(hay) ? 'mit Fisch' : (r.ingredients || []).length ? (ANIMAL.test(ing) ? 'vegetarisch' : 'vegan') : '';
-    let mainIngredient = (MAIN.find(([, re]) => re.test(r.title)) || MAIN.find(([, re]) => re.test(ing)) || [''])[0];
-    if (/Gebäck|Dessert|Getränk/.test(r.category || '')) mainIngredient = '';
-    if (!mainIngredient && r.category === 'Pasta') mainIngredient = 'Pasta';
-    const cw = (r.cookware || '') + ' ' + r.title;
-    const icon = /gebäck|dessert/i.test(r.category) || /kuchen|torte|muffin|brownie|keks|plätzchen/i.test(cw) ? 'kuchen'
-      : /pfanne|wok/i.test(cw) ? 'pfanne' : /blech|auflauf|ofen|form\b|gratin/i.test(cw) ? 'ofen' : /salat|schüssel|bowl/i.test(cw) || r.category === 'Salat' ? 'schuessel' : 'topf';
-    return { diet, mainIngredient, icon };
+    const title = String(r.title || '');
+    const category = r.category || (CAT_RULES.find(([, re]) => re.test(title + ' · ' + (r.tags || []).join(' · '))) || [''])[0];
+    const sweet = SWEET.test(category);
+    const all = (r.ingredients || []).map(i => String(i.n || '')).filter(n => n && !isHeader(n));
+    const ing = all.map(n => n.replace(SUBST, ' ')).join(' · ');
+    // Bei Kuchen sagt der Titel nichts über Fleisch („Rehrücken“, „Schwiegermutterkuchen“)
+    const hay = (sweet || /vegan|vegetar/i.test(title) ? '' : title.replace(SUBST, ' ')) + ' · ' + ing;
+    const diet = /vegan/i.test(title) ? 'vegan' : MEAT.test(hay) ? 'mit Fleisch' : FISH.test(hay) ? 'mit Fisch' : all.length ? (ANIMAL.test(ing) ? 'vegetarisch' : 'vegan') : /vegetar/i.test(title) ? 'vegetarisch' : '';
+    // Hauptzutat: nur Zutaten vor „Zum Servieren“ & Co., ohne Würz- und Bindemittel
+    const main = [];
+    for (const i of r.ingredients || []) { const n = String(i.n || ''); if (isHeader(n)) { if (/SERVIER|DEKO|GARNI|TOPPING|DAZU|BEILAGE/.test(n)) break; continue; } if (!MINOR.test(n)) main.push(n); }
+    const mi = main.join(' · ');
+    let mainIngredient = sweet ? '' : (MAIN.find(([, re]) => re.test(title)) || MAIN.find(([, re]) => re.test(mi)) || (VEG.test(title) ? ['Gemüse'] : ['']))[0];
+    if (!mainIngredient && category === 'Pasta') mainIngredient = 'Pasta';
+    const cw = (r.cookware || '') + ' ' + title;
+    const icon = sweet || /kuchen|torte|muffin|brownie|keks|plätzchen/i.test(cw) ? 'kuchen'
+      : /pfanne|wok/i.test(cw) ? 'pfanne' : /blech|auflauf|ofen|form\b|gratin/i.test(cw) ? 'ofen' : /salat|schüssel|bowl/i.test(cw) || category === 'Salat' ? 'schuessel' : 'topf';
+    return { category, diet, mainIngredient, icon };
   }
   // Farbe der Kopfzeile → nächste Kartenfarbe
   function nearestColor(rgb, colors) {
