@@ -101,7 +101,7 @@ button{cursor:pointer}
 .ov[hidden]{display:none}
 .sheet{background:var(--bg);border-radius:18px;width:min(1120px,100%);padding:clamp(18px,3vw,32px);position:relative}
 .sheet.narrow{width:min(720px,100%)}
-.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--line);font-size:22px;line-height:1}
+.x{position:absolute;top:12px;right:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:22px;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .detail{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
 .pv{width:100%;border-radius:6px;box-shadow:0 2px 0 var(--line),0 10px 30px rgba(0,0,0,.12);overflow:hidden;position:relative}
 .pv .rc{transform-origin:0 0;position:absolute;top:0;left:0}
@@ -173,7 +173,7 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
 .tile .tt .hf{color:#C9573A;font-size:16px;letter-spacing:0}
 .me-list{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
 @media(max-width:820px){.detail{grid-template-columns:1fr}}
-@media(max-width:600px){.top{grid-template-columns:1fr}.top .logo{grid-row:auto;grid-column:auto;justify-self:start;order:-1;width:88px}form.ed{grid-template-columns:1fr}.count{margin-left:0;width:100%}.sheet{border-radius:0;min-height:100%}}
+@media(max-width:600px){.top{grid-template-columns:1fr}.top .logo{grid-row:auto;grid-column:auto;justify-self:start;order:-1;width:88px}form.ed{grid-template-columns:1fr}.count{margin-left:0;width:100%}.ov{padding:0}.sheet{border-radius:0;min-height:100%;padding-top:68px}.x{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:48px;height:48px;font-size:26px}}
 @media(prefers-reduced-motion:no-preference){.tile{transition:transform .15s,border-color .15s}.tile:hover{transform:translateY(-2px)}}
 </style>
 </head>
@@ -721,6 +721,15 @@ function impMode(){
 /* ---------- Bedienung ---------- */
 function close(sel){$(sel).hidden=true;if(sel==='#ovDetail'){st.open=null;pvRO?.disconnect()}}
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))close('#'+o.id)}));
+// Zurück-Geste/-Taste schließt die oberste Ebene: pro offenem Fenster ein Verlaufseintrag.
+const layers=()=>[...document.querySelectorAll('.ov,.km')].filter(x=>!x.hidden);
+let popSkip=false;if(history.state?.nnz)history.replaceState(null,'');
+function syncHist(){const n=layers().length,d=history.state?.nnz||0;
+  if(n>d){for(let i=d+1;i<=n;i++)history.pushState({nnz:i},'')}
+  else if(n<d){popSkip=true;history.go(n-d)}}
+new MutationObserver(ms=>{if(ms.some(m=>m.target.matches?.('.ov,.km')))syncHist()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+addEventListener('popstate',()=>{if(popSkip){popSkip=false;return}const d=history.state?.nnz||0;let l=layers();
+  while(l.length>d){const t=l.pop();if(t.classList.contains('km'))window.NNZCook?.close(false);else close('#'+t.id)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=[...document.querySelectorAll('.ov')].reverse().find(x=>!x.hidden);if(o)close('#'+o.id)}});
 let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value;render()},120)});
 $('#grp').addEventListener('change',e=>{st.group=e.target.value;try{localStorage.setItem('rb.group',st.group)}catch(_){}render()});
