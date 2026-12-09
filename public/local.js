@@ -60,6 +60,14 @@
     limits: async () => ({ images: true })
   };
 
+  // Papierkorb: gelöschte Rezepte bleiben auf dem Server einige Tage liegen
+  window.NNZTrash = {
+    list: () => j('GET', 'api/trash'),
+    restore: id => j('POST', 'api/trash/' + encodeURIComponent(id) + '/restore'),
+    remove: id => j('DELETE', 'api/trash/' + encodeURIComponent(id)),
+    empty: () => j('DELETE', 'api/trash')
+  };
+
   const cfg = fetch('api/config').then(r => r.json()).catch(() => ({ ai: false }));
   window.claude = {
     use: async name => {
