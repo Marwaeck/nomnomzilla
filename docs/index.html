@@ -48,7 +48,7 @@ layout: default
 
 <div class="ticker" aria-hidden="true">
   <div class="ticker-in">
-    {% capture t %}<span>Rezepte suchen</span><span>DIN-A4-Karten</span><span>Was essen wir heute?</span><span>Live auf allen Geräten</span><span>PDF-Import</span><span>Unraid-Template</span><span>Docker Compose</span><span>Keine Tracker</span>{% endcapture %}
+    {% capture t %}<span>Rezepte suchen</span><span>DIN-A4-Karten</span><span>Was essen wir heute?</span><span>Live auf allen Geräten</span><span>Import per Link</span><span>PDF-Import</span><span>Unraid-Template</span><span>Docker Compose</span><span>Keine Tracker</span>{% endcapture %}
     {{ t }}{{ t }}
   </div>
 </div>
@@ -108,8 +108,8 @@ layout: default
       <div class="show-text">
         <span class="num" style="--c:#E3A6B8">05</span>
         <h3>Rezepte reinholen, ohne abzutippen</h3>
-        <p>Eigene Rezeptkarten-PDFs liest NomNomZilla direkt wieder ein, auch viele auf einmal und ganz ohne Internet. Mit einem Anthropic-API-Schlüssel versteht <a href="#claude">Claude</a> zusätzlich fremde PDFs, Scans und kopierten Text aus Blogs.</p>
-        <ul class="ticks"><li>Drag-and-drop, mehrere Dateien gleichzeitig</li><li>Eigene Karten: offline, sofort</li><li>Fremde Rezepte: optional mit Claude</li></ul>
+        <p>Chefkoch- oder Blog-Adresse einfügen, fertig: Zutaten, Schritte, Zeit und Portionen kommen aus den Rezeptdaten, die fast jede Rezeptseite mitliefert. Ganz ohne Claude und ohne API-Schlüssel. Eigene Rezeptkarten-PDFs liest NomNomZilla direkt wieder ein, auch viele auf einmal und ganz ohne Internet. Mit einem Anthropic-API-Schlüssel versteht <a href="#claude">Claude</a> zusätzlich fremde PDFs, Scans und kopierten Text aus Blogs.</p>
+        <ul class="ticks"><li>Rezepte per Link von Chefkoch und Blogs</li><li>Drag-and-drop, mehrere Dateien gleichzeitig</li><li>Eigene Karten: offline, sofort</li><li>Fremde Rezepte: optional mit Claude</li></ul>
       </div>
       <figure class="show-img frame"><img src="{{ img }}app-import.webp" width="1000" height="506" alt="Dialog „Rezepte importieren“ mit Ablagefläche für PDFs" loading="lazy"></figure>
     </div>
@@ -154,7 +154,7 @@ layout: default
     <h2>Eure Rezepte gehören euch.</h2>
     <div class="why-grid">
       <article class="reveal"><span class="ico">🏠</span><h3>Bleibt zu Hause</h3><p>Die Rezepte liegen auf deinem Server im Heimnetz. Kein Anbieter kann sie sperren, verkaufen oder hinter ein Abo stellen.</p></article>
-      <article class="reveal"><span class="ico">📴</span><h3>Läuft offline</h3><p>Suche, Bearbeiten, Kartenexport und PDF-Import brauchen kein Internet. Nur der optionale Claude-Import spricht mit der Anthropic-API.</p></article>
+      <article class="reveal"><span class="ico">📴</span><h3>Läuft offline</h3><p>Suche, Bearbeiten, Kartenexport und PDF-Import brauchen kein Internet. Nur der Import per Link ruft die Rezeptseite ab, und der optionale Claude-Import spricht mit der Anthropic-API.</p></article>
       <article class="reveal"><span class="ico">👨‍👩‍👧</span><h3>Für alle ohne Konto</h3><p>Adresse aufrufen, fertig. Oma braucht kein Passwort und keine App aus dem Store, wenn du es nicht willst.</p></article>
       <article class="reveal"><span class="ico">🪶</span><h3>Klein und genügsam</h3><p>Ein Node-Container, eine JSON-Datei. Läuft neben Plex und Co. auch auf einem Raspberry Pi.</p></article>
     </div>
@@ -216,6 +216,7 @@ layout: default
           <tr><td><code>APP_PASSWORD</code></td><td>Passwortschutz. Der Browser fragt einmal nach Benutzername (beliebig) und Passwort.</td></tr>
           <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Schaltet den Claude-Import für fremde PDFs und Text frei.</td></tr>
           <tr><td><code>ANTHROPIC_MODEL</code></td><td>Modell für den Import, Standard <code>claude-sonnet-5-5</code>.</td></tr>
+          <tr><td><code>URL_IMPORT_ALLOW_PRIVATE</code></td><td><code>1</code> erlaubt den Import per Link auch von Adressen im eigenen Netz.</td></tr>
           <tr><td><code>PUID</code> / <code>PGID</code></td><td>Besitzer der Dateien in <code>/data</code>, Standard <code>99</code>/<code>100</code> (Unraid).</td></tr>
         </tbody>
       </table>
@@ -242,7 +243,7 @@ layout: default
   <section id="faq" class="wrap faq">
     <p class="eyebrow">FAQ</p>
     <h2>Gut zu wissen</h2>
-    <details><summary>Braucht NomNomZilla Internet?</summary><p>Nein. Suche, Bearbeiten, Kartenexport und PDF-Upload laufen komplett im Container und im Browser. Es werden keine CDNs oder Schriften aus dem Internet geladen. Nur der optionale Claude-Import spricht mit der Anthropic-API.</p></details>
+    <details><summary>Braucht NomNomZilla Internet?</summary><p>Nein. Suche, Bearbeiten, Kartenexport und PDF-Upload laufen komplett im Container und im Browser. Es werden keine CDNs oder Schriften aus dem Internet geladen. Nur der Import per Link ruft die eingefügte Rezeptseite ab, und der optionale Claude-Import spricht mit der Anthropic-API.</p></details>
     <details><summary>Wo liegen meine Rezepte, und wie sichere ich sie?</summary><p>In einer einzigen Datei <code>recipes.json</code> im Datenordner (Unraid: <code>/mnt/user/appdata/nomnomzilla</code>, Docker Desktop: Volume <code>nomnomzilla-data</code>). Vor der ersten Änderung eines Tages legt NomNomZilla selbst eine Kopie in <code>backups/</code> daneben, die letzten 30 bleiben liegen. Gelöschte Rezepte liegen 30 Tage im Papierkorb (<code>trash.json</code>) und lassen sich in der App wiederherstellen. Unter <b>Sicherungen</b> in der App holst du einzelne Rezepte oder den ganzen Stand eines Tages zurück und lädst die aktuelle Datei herunter. Bearbeiten zwei Leute gleichzeitig dasselbe Rezept, warnt die App mit „Wurde inzwischen geändert“.</p></details>
         <details id="update"><summary>Wie aktualisiere ich die App auf dem Homescreen?</summary><p>Erst den Container aktualisieren (Unraid: „Update verfügbar“ anklicken, Compose: <code>docker compose pull &amp;&amp; docker compose up -d</code>). Die App merkt das von selbst und zeigt oben „Neue Version ist da“ mit dem Knopf <b>Jetzt aktualisieren</b>. Ganz unten in der App stehen außerdem die installierte Version sowie <b>Nach Update suchen</b> und <b>App neu laden</b>, praktisch auf dem Handy, wo die App keinen Neu-laden-Knopf hat.</p></details>
     <details><summary>Wie lege ich NomNomZilla als App auf den Homescreen?</summary><p>Auf dem iPhone in Safari <b>Teilen</b> → <b>Zum Home-Bildschirm</b>, auf Android im Chrome-Menü <b>Zum Startbildschirm hinzufügen</b>. Dann startet Zilla wie eine normale App, ohne Adressleiste.</p></details>

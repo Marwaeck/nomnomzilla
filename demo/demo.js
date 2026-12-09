@@ -88,6 +88,8 @@
     }
     const phm = /^photos\/(.+)$/.exec(p);
     if (phm && method === 'DELETE') { try { localStorage.removeItem(PHKEY + decodeURIComponent(phm[1])); } catch (_) {} return ok({ ok: true }); }
+    // Link-Import braucht den Server, der die Rezeptseite abruft
+    if (p === 'import-url') return ok({ code: 'demo' }, 503);
     await seed;
     const list = load() || [];
     if (p === 'recipes' && method === 'GET') return ok(list);
