@@ -103,6 +103,38 @@
     nav.style.gridTemplateColumns = `repeat(${nav.children.length},1fr)`;
     root.classList.add('nnz-has-nav');
 
+
+    /* Import: Statusmeldung und Protokollzeilen bekommen ein Symbol (nur Optik, Text bleibt) */
+    const note = $('#impNote'), log = $('#impLog');
+    if (note) {
+      const kind = t => !t ? '' : /…$|\.\.\.$/.test(t) ? 'busy'
+        : /nicht|fehlgeschlagen|Fehler|Keine Rezepte|zu viele|kein|Bitte /i.test(t) ? 'err'
+        : /importiert|ergänzt|gespeichert/i.test(t) ? 'ok' : 'info';
+      const set = () => { const k = kind(note.textContent.trim()); if (k) note.dataset.s = k; else delete note.dataset.s; window.__nnzLog?.(); };
+      new MutationObserver(set).observe(note, { childList: true, characterData: true, subtree: true });
+      set();
+    }
+    if (log) {
+      const mark = li => {
+        if (li.dataset.s) return;
+        const tn = li.firstChild, t = li.textContent.trim();
+        let k = 'file';
+        const m = tn && tn.nodeType === 3 && /^([✓✗–])\s*/.exec(tn.textContent);
+        if (m) { k = m[1] === '✓' ? 'ok' : m[1] === '✗' ? 'err' : 'skip'; tn.textContent = tn.textContent.slice(m[0].length); }
+        else if (/Fehler|nicht gelesen|nicht an Claude|nur ein Bild|nur Bilder/i.test(t)) k = 'err';
+        else if (/…$/.test(t)) k = 'busy';
+        li.dataset.s = k;
+      };
+      const refresh = window.__nnzLog = () => {
+        const items = [...log.children];
+        items.forEach(mark);
+        // Nur die letzte Zeile darf sich noch drehen
+        items.slice(0, -1).forEach(li => { if (li.dataset.s === 'busy') li.dataset.s = 'file'; });
+        if (!document.querySelector('#impNote[data-s=busy]') && items.at(-1)?.dataset.s === 'busy') items.at(-1).dataset.s = 'file';
+      };
+      new MutationObserver(refresh).observe(log, { childList: true });
+    }
+
     /* Einblend-Animation nur beim ersten Laden, nicht bei jeder Suche */
     const list = $('#list');
     if (list) {
