@@ -4,7 +4,7 @@
   const j = async (method, url, body) => {
     const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw { code: data.code || (r.status === 429 ? 'rate_limited' : 'http_' + r.status), message: data.message };
+    if (!r.ok) throw { code: data.code || (r.status === 429 ? 'rate_limited' : 'http_' + r.status), message: data.message, status: r.status, current: data.current };
     return data;
   };
   const idOf = path => encodeURIComponent(String(path).split('/').pop());
@@ -58,6 +58,22 @@
       return j('POST', 'api/ai', { prompt, images });
     },
     limits: async () => ({ images: true })
+  };
+
+  // Papierkorb: gelöschte Rezepte bleiben auf dem Server einige Tage liegen
+  window.NNZTrash = {
+    list: () => j('GET', 'api/trash'),
+    restore: id => j('POST', 'api/trash/' + encodeURIComponent(id) + '/restore'),
+    remove: id => j('DELETE', 'api/trash/' + encodeURIComponent(id)),
+    empty: () => j('DELETE', 'api/trash')
+  };
+
+  // Sicherungen auf dem Server ansehen und zurückholen (siehe backups.js)
+  window.NNZBackups = {
+    list: () => j('GET', 'api/backups'),
+    show: name => j('GET', 'api/backups/' + encodeURIComponent(name)),
+    recipe: (name, id) => j('GET', 'api/backups/' + encodeURIComponent(name) + '?id=' + encodeURIComponent(id)),
+    restore: (name, opts) => j('POST', 'api/backups/' + encodeURIComponent(name) + '/restore', opts)
   };
 
   const cfg = fetch('api/config').then(r => r.json()).catch(() => ({ ai: false }));

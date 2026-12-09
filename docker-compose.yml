@@ -22,6 +22,7 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
       BACKUP_KEEP: ${BACKUP_KEEP:-30}
+      TRASH_DAYS: ${TRASH_DAYS:-30}
 
 volumes:
   nomnomzilla-data:
