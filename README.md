@@ -18,6 +18,7 @@ Das Familien-Rezeptbuch für den eigenen Server. Läuft als Docker-Container, zu
 - **Automatische Sicherung** jeden Tag mit Änderungen, die letzten 30 bleiben liegen. Unter **Sicherungen** in der App holst du ein einzelnes Rezept oder den ganzen Stand eines Tages zurück
 - **Warnung bei gleichzeitigem Bearbeiten:** Ändern zwei Leute dasselbe Rezept, meldet die App „Wurde inzwischen geändert“, statt die andere Änderung stillschweigend zu überschreiben
 - **Rezeptkarten exportieren** als DIN-A4-PDF, PNG oder HTML, auch mehrere Karten in einem PDF
+- **Familienkochbuch als PDF:** Deckblatt mit Titel und Widmung, Inhaltsverzeichnis nach Kategorie mit Seitenzahlen und danach alle Rezeptkarten in einer Datei, zum Drucken oder Verschenken
 - **„Was essen wir heute?“**: vier kurze Fragen, dann ein Vorschlag aus euren Rezepten, bevorzugt was länger nicht gekocht wurde
 - **Live-Abgleich**: Was auf einem Gerät gespeichert wird, erscheint sofort auf allen anderen
 - **Rezepte per Link holen:** Chefkoch- oder Blog-Adresse einfügen, Zutaten, Schritte, Zeit und Portionen werden aus den Rezeptdaten der Seite gelesen, ohne Claude und ohne API-Schlüssel
@@ -168,6 +169,12 @@ Liste und Plan gelten für die ganze Familie und gleichen sich live ab. Sie lieg
 ## Eigene Fotos und Notizen
 
 Unten im geöffneten Rezept stehen **Eure Fotos & Notizen**. **+ Foto** öffnet auf dem Handy Kamera oder Galerie, das Bild wird vor dem Hochladen auf 1600 px verkleinert. Das neueste Foto ersetzt auf der Kachel die Illustration. Notizen wie „Nächstes Mal weniger Salz“ tragen den Namen aus **Wer bist du?** und das Datum, sie erscheinen auch im Kochmodus und werden bei der Suche gefunden. Die Rezeptkarte bleibt unverändert. Fotos liegen als Dateien in `photos/` im Datenordner, im Rezept steht nur der Dateiname.
+
+## Familienkochbuch als PDF
+
+**Kochbuch als PDF** (über der Rezeptliste) macht aus dem ganzen Buch eine einzige PDF: ein Deckblatt mit Titel, optionaler Widmung („Für Oma, Weihnachten 2026“), der Zahl der Rezepte und Illustrationen in der gewählten Farbe, dann das Inhaltsverzeichnis nach Kategorie (Reihenfolge wie in der App, innerhalb einer Kategorie alphabetisch) mit Seitenzahlen und danach alle Rezeptkarten mit Seitenzahl unten. Einträge im Inhaltsverzeichnis sind anklickbar, und die PDF hat Lesezeichen pro Kategorie und Rezept.
+
+Wählbar sind **Alle** Rezepte, die **gerade angezeigten** (Suche und Filter) oder die **ausgewählten** (über **Mehrere auswählen**, dort auch der Knopf **Als Kochbuch**). Das Ganze läuft komplett im Browser, ohne Internet. Pro Rezept kommt eine Seite dazu, rund 0,25 MB, 70 Rezepte ergeben also knapp 20 MB und brauchen auf dem Rechner etwa eine Minute, auf dem Handy länger. Wie bei den einzelnen Karten stecken die Rezeptdaten in der PDF: Über **Importieren** kommt das Kochbuch wieder ins Buch, schon vorhandene Rezepte werden übersprungen.
 
 ## Daten und Sicherung
 
