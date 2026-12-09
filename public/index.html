@@ -140,6 +140,11 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
 .why{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.why span{font-size:13px;font-weight:600;background:var(--line);border-radius:12px;padding:4px 10px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:40;max-width:90vw;font-size:15px}
 .toast[hidden]{display:none}
+.toast{display:flex;gap:14px;align-items:center}
+.toast button{flex:none;background:transparent;color:var(--bg);border:1.5px solid var(--bg);border-radius:10px;height:36px;padding:0 12px;font-weight:600;font-size:15px;white-space:nowrap}
+.trash{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.trash li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.trash li span{flex:1 1 220px}.trash li small{display:block;opacity:.7}
 #render{position:fixed;left:-12000px;top:0}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
 .confirm[hidden]{display:none}
@@ -241,6 +246,7 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
     <button class="chip" type="button" id="selBtn" aria-pressed="false">Mehrere auswählen</button>
     <a class="chip" href="api/backup" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Sicherung herunterladen</a>
     <button class="chip" type="button" id="meBtn">Wer bist du?</button>
+    <button class="chip" type="button" id="trashBtn" hidden>Papierkorb</button>
     <span class="count" id="count"></span>
   </div>
   <div class="band" id="list" style="padding-top:0"><p class="empty">Rezepte werden geladen …</p></div>
@@ -271,6 +277,12 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
   <form id="meForm" class="f" style="flex-direction:row;gap:8px;flex-wrap:wrap"><input id="meName" maxlength="24" placeholder="Neuer Name, z. B. Anna" aria-label="Name" style="flex:1 1 200px"><button class="b" type="submit">Das bin ich</button></form>
 </div></div>
 <div class="ov" id="ovPhoto" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Foto"><button class="x" type="button" data-close aria-label="Schließen">×</button><div class="phv" id="phv"></div></div></div>
+<div class="ov" id="ovTrash" hidden><div class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="tTitle"><button class="x" type="button" data-close aria-label="Schließen">×</button>
+  <h2 id="tTitle" style="font-size:30px;margin:0 0 8px">Papierkorb</h2>
+  <p style="margin:0 0 14px" id="trashIntro"></p>
+  <ul class="trash" id="trashList"></ul>
+  <div class="acts"><div class="row"><button class="b o s" type="button" id="trashEmpty" hidden>Papierkorb leeren</button></div><div class="confirm" id="trashEmptyC" hidden>Alle Rezepte im Papierkorb endgültig löschen?<button class="b s" type="button" id="trashEmptyYes">Ja, endgültig löschen</button><button class="b o s" type="button" id="trashEmptyNo">Abbrechen</button></div></div>
+</div></div>
 <div id="render" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -307,6 +319,7 @@ const dur=m=>{m=Math.round(+m);if(!(m>0))return'';const h=Math.floor(m/60),r=m%6
 
 let db=null,uid=null,canWrite=true,dl=null,sample=null;
 let recipes=[],loaded=false;
+let trashDays=0,trashItems=[];
 const st={q:'',group:'category',veg:false,quick:false,fav:false,selecting:false,sel:new Set(),open:null,pid:null,por:0};
 /* ---------- Bewertungen pro Person ---------- */
 let me='';try{me=localStorage.getItem('nnz-me')||''}catch(_){}
@@ -328,7 +341,10 @@ try{const g=localStorage.getItem('rb.group');if(g)st.group=g}catch(e){}
 $('#grp').value=st.group;
 
 const toastEl=$('#toast');let tt;
-function toast(m){toastEl.textContent=m;toastEl.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toastEl.hidden=true,3800)}
+// act = {label, fn}: Knopf im Hinweis (z. B. „Rückgängig“), der Hinweis bleibt dann länger stehen
+function toast(m,act){toastEl.textContent='';const t=document.createElement('span');t.textContent=m;toastEl.append(t);
+  if(act){const b=document.createElement('button');b.type='button';b.textContent=act.label;b.onclick=()=>{toastEl.hidden=true;clearTimeout(tt);act.fn()};toastEl.append(b)}
+  toastEl.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toastEl.hidden=true,act?10000:3800)}
 
 /* ---------- Karte ---------- */
 function cardHTML(r){
@@ -452,7 +468,7 @@ function openDetail(id){
     <div class="row"><button class="b" type="button" data-a="pdf">PDF</button><button class="b o" type="button" data-a="png">PNG</button><button class="b o" type="button" data-a="html">HTML</button></div>
     <div class="row" ${canWrite?'':'hidden'}><button class="b o" type="button" data-a="cooked">Heute gekocht</button><button class="b o" type="button" data-a="edit">Bearbeiten</button></div>
     <div class="row" ${canWrite?'':'hidden'}><button class="b o" type="button" data-a="dup">Duplizieren</button><button class="b o" type="button" data-a="del">Löschen</button></div>
-    <div class="confirm" id="delC" hidden>„${esc(r.title)}“ endgültig löschen?<button class="b s" type="button" data-a="delyes">Ja, löschen</button><button class="b o s" type="button" data-a="delno">Abbrechen</button></div>
+    <div class="confirm" id="delC" hidden>${trashDays?`„${esc(r.title)}“ löschen? Es bleibt ${trashDays} Tage im Papierkorb.`:`„${esc(r.title)}“ endgültig löschen?`}<button class="b s" type="button" data-a="delyes">Ja, löschen</button><button class="b o s" type="button" data-a="delno">Abbrechen</button></div>
     <p class="note">Die HTML-Datei ist gestochen scharf und lässt sich im Browser als PDF drucken.</p>
    </div>${ownHTML(r0)}</div></div>`;
   $('#ovDetail').hidden=false;
@@ -485,7 +501,8 @@ $('#detail').addEventListener('click',async e=>{
   if(a==='cooked'){await markCooked(r0);openDetail(r0.id)}
   if(a==='del')$('#delC').hidden=false;
   if(a==='delno')$('#delC').hidden=true;
-  if(a==='delyes'){try{await db.doc('recipes/'+r.id).delete();for(const p of photos(r0))fetch('api/photos/'+encodeURIComponent(p.f),{method:'DELETE'}).catch(()=>{});close('#ovDetail');toast('Rezept gelöscht.')}catch(err){toast('Löschen nicht möglich.')}}
+  if(a==='delyes'){try{const x=await db.doc('recipes/'+r.id).delete();close('#ovDetail');
+    if(x?.trash)toast(`„${r0.title}“ liegt im Papierkorb.`,{label:'Rückgängig',fn:()=>restore(r0.id,r0.title)});else toast('Rezept gelöscht.')}catch(err){toast('Löschen nicht möglich.')}}
 });
 /* ---------- Eigene Fotos und Notizen ---------- */
 function ownHTML(r){
@@ -882,6 +899,29 @@ $('#impBtn').addEventListener('click',()=>{$('#ovImp').hidden=false;$('#impLog')
 function planScore(r){let s=Math.random()*1.2;const days=r.cookedAt?(Date.now()-r.cookedAt)/864e5:null;s+=days===null?1.2:Math.min(days,42)/42*1.5;
   const av=avg(r),fv=favBy(r);if(av)s+=(av-3)*.5;if(fv.length)s+=.6+.2*fv.length;return s}
 window.NNZApp={recipes:()=>recipes,byId,open:id=>openDetail(id),toast,me:()=>me,col,score:planScore,canWrite:()=>canWrite};
+/* ---------- Papierkorb ---------- */
+const TR=window.NNZTrash;
+async function restore(id,title){
+  try{await TR.restore(id);toast(`„${title}“ ist wieder da.`);loadTrash()}
+  catch(e){toast(e?.code==='not_found'?'Das Rezept ist nicht mehr im Papierkorb.':'Wiederherstellen nicht möglich.')}}
+const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'heute':d===1?'gestern':`vor ${d} Tagen`};
+const left=t=>{const d=Math.max(0,Math.ceil((t+trashDays*864e5-Date.now())/864e5));return d<=1?'wird bald endgültig gelöscht':`noch ${d} Tage`};
+async function loadTrash(){
+  if(!TR||!canWrite)return;
+  try{const x=await TR.list();trashDays=x.days||0;trashItems=x.items||[]}catch(e){return}
+  const btn=$('#trashBtn');btn.hidden=!trashDays;btn.textContent=trashItems.length?`Papierkorb (${trashItems.length})`:'Papierkorb';
+  if(!$('#ovTrash').hidden)drawTrash()}
+function drawTrash(){
+  $('#trashIntro').textContent=trashItems.length?`Gelöschte Rezepte bleiben ${trashDays} Tage hier und lassen sich wiederherstellen.`:`Der Papierkorb ist leer. Gelöschte Rezepte bleiben hier ${trashDays} Tage liegen.`;
+  $('#trashEmpty').hidden=!trashItems.length;$('#trashEmptyC').hidden=true;
+  $('#trashList').innerHTML=trashItems.map(t=>`<li data-id="${esc(t.id)}"><span><b>${esc(t.title||'Ohne Titel')}</b><small>gelöscht ${ago(t.deletedAt)}, ${left(t.deletedAt)}</small></span><button class="b s" type="button" data-t="restore">Wiederherstellen</button><button class="b o s" type="button" data-t="kill">Endgültig löschen</button></li>`).join('')}
+$('#trashBtn').addEventListener('click',async()=>{$('#ovTrash').hidden=false;drawTrash();await loadTrash()});
+$('#trashList').addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b)return;const li=b.closest('li'),id=li.dataset.id,t=trashItems.find(x=>x.id===id);
+  if(b.dataset.t==='restore'){await restore(id,t?.title||'Rezept',false);return}
+  if(b.dataset.t==='kill'){if(b.dataset.sure){try{await TR.remove(id);toast('Endgültig gelöscht.')}catch(_){toast('Löschen nicht möglich.')}loadTrash()}else{b.dataset.sure='1';b.textContent='Wirklich endgültig?'}}});
+$('#trashEmpty').addEventListener('click',()=>{$('#trashEmptyC').hidden=false});
+$('#trashEmptyNo').addEventListener('click',()=>{$('#trashEmptyC').hidden=true});
+$('#trashEmptyYes').addEventListener('click',async()=>{try{await TR.empty();toast('Papierkorb geleert.')}catch(_){toast('Leeren nicht möglich.')}loadTrash()});
 
 /* ---------- Start ---------- */
 (async()=>{
@@ -896,7 +936,7 @@ window.NNZApp={recipes:()=>recipes,byId,open:id=>openDetail(id),toast,me:()=>me,
   db.collection('recipes').onSnapshot(snap=>{
     recipes=snap.docs.map(x=>({...x.data(),id:x.id}));
     if(!snap.metadata.fromCache)clearTimeout(timer);
-    loaded=true;render();if(st.open&&!byId(st.open))close('#ovDetail');
+    loaded=true;render();if(st.open&&!byId(st.open))close('#ovDetail');loadTrash();
   },err=>{clearTimeout(timer);loaded=true;$('#list').innerHTML='<p class="empty">Die Rezepte konnten nicht geladen werden.</p>'});
 })();
 }

@@ -25,5 +25,6 @@
   <Config Name="Passwort" Target="APP_PASSWORD" Default="" Mode="" Description="Optional. Wenn gesetzt, fragt der Browser einmal nach Benutzername (beliebig) und diesem Passwort." Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="Anthropic API-Schlüssel" Target="ANTHROPIC_API_KEY" Default="" Mode="" Description="Optional. Aktiviert „Importieren“ (Text und PDF). Schlüssel unter console.anthropic.com anlegen." Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="Automatische Sicherungen" Target="BACKUP_KEEP" Default="30" Mode="" Description="Wie viele tägliche Sicherungen in /data/backups liegen bleiben. 0 schaltet sie aus." Type="Variable" Display="advanced" Required="false" Mask="false">30</Config>
+  <Config Name="Papierkorb (Tage)" Target="TRASH_DAYS" Default="30" Mode="" Description="So viele Tage bleiben gelöschte Rezepte im Papierkorb. 0 löscht sofort endgültig." Type="Variable" Display="advanced" Required="false" Mask="false">30</Config>
   <Config Name="Claude-Modell" Target="ANTHROPIC_MODEL" Default="claude-sonnet-5-5" Mode="" Description="Modell für den Import." Type="Variable" Display="advanced" Required="false" Mask="false">claude-sonnet-5-5</Config>
 </Container>

@@ -17,6 +17,10 @@
     listeners.forEach(fn => fn());
   };
   const seed = fetch('rezepte.json').then(r => r.json()).then(list => { if (!load()) store(list); });
+  // Papierkorb der Demo, ebenfalls nur im localStorage
+  const TKEY = 'nnz-demo-papierkorb';
+  const loadTrash = () => { try { return JSON.parse(localStorage.getItem(TKEY) || '[]').filter(r => r.deletedAt > Date.now() - 30 * 864e5); } catch (_) { return []; } };
+  const storeTrash = t => { try { localStorage.setItem(TKEY, JSON.stringify(t)); } catch (_) {} };
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
   // Live-Abgleich: Änderungen aus anderen Tabs kommen über das storage-Ereignis
@@ -101,7 +105,21 @@
       if (method === 'GET') return i < 0 ? ok({ code: 'not_found' }, 404) : ok(list[i]);
       if (method === 'PUT') { if (i < 0) list.push({ ...body, id }); else list[i] = { ...body, id }; store(list); return ok({ id }); }
       if (method === 'PATCH') { if (i < 0) return ok({ code: 'not_found' }, 404); list[i] = { ...list[i], ...body, id }; store(list); return ok({ id }); }
-      if (method === 'DELETE') { if (i >= 0) list.splice(i, 1); store(list); return ok({ id }); }
+      if (method === 'DELETE') {
+        if (i >= 0) { storeTrash(loadTrash().filter(t => t.id !== id).concat({ ...list[i], deletedAt: Date.now() })); list.splice(i, 1); }
+        store(list); return ok({ id, trash: i >= 0 });
+      }
+    }
+    if (p === 'trash' && method === 'GET') return ok({ days: 30, items: loadTrash().sort((a, b) => b.deletedAt - a.deletedAt) });
+    const dropPhotos = r => (r.photos || []).forEach(x => { try { localStorage.removeItem(PHKEY + x.f); } catch (_) {} });
+    if (p === 'trash' && method === 'DELETE') { loadTrash().forEach(dropPhotos); storeTrash([]); store(list); return ok({ count: 0 }); }
+    const t = /^trash\/([^/]+)(\/restore)?$/.exec(p);
+    if (t) {
+      const id = decodeURIComponent(t[1]), trash = loadTrash(), item = trash.find(x => x.id === id);
+      if (!item) return ok({ code: 'not_found' }, 404);
+      storeTrash(trash.filter(x => x !== item));
+      if (t[2]) { const { deletedAt, ...r } = item; const nid = list.some(x => x.id === id) ? newId() : id; list.push({ ...r, id: nid }); store(list); return ok({ id: nid }); }
+      dropPhotos(item); store(list); return ok({ id });
     }
     return ok({ code: 'not_found' }, 404);
   };

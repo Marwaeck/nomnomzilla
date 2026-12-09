@@ -22,6 +22,9 @@ const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 const BACKUP_KEEP = Math.max(0, Math.floor(+(process.env.BACKUP_KEEP ?? 30) || 0));
 const PLAN_FILE = path.join(DATA_DIR, 'plan.json');
 const PHOTO_DIR = path.join(DATA_DIR, 'photos');
+const TRASH_FILE = path.join(DATA_DIR, 'trash.json');
+const TRASH_DAYS = Math.max(0, +(process.env.TRASH_DAYS ?? 30) || 0);
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 // ---------- Version ----------
 // VERSION-Datei = sichtbare Versionsnummer. BUILD_SHA setzt der Docker-Build (Git-Commit);
@@ -115,15 +118,49 @@ const weekEntry = o => ({ id: okId(o?.id) ? o.id : newId(), rid: o?.rid ? str(o.
 // So bleibt recipes.json klein und der Live-Abgleich schnell.
 const PHOTO_RE = /^[\w-]{8,40}\.(jpg|png|webp)$/;
 
+// ---------- Papierkorb ----------
+// Gelöschte Rezepte landen mit deletedAt in trash.json und bleiben TRASH_DAYS
+// Tage wiederherstellbar. recipes.json und die Sicherungen bleiben unverändert
+// im bisherigen Format. TRASH_DAYS=0 löscht wie früher sofort endgültig.
+let trash = new Map();
+function loadTrash() {
+  try { trash = new Map(JSON.parse(fs.readFileSync(TRASH_FILE, 'utf8')).filter(r => r && r.id).map(r => [r.id, r])); }
+  catch (e) { if (e.code !== 'ENOENT') console.warn('Papierkorb nicht lesbar:', e.message); trash = new Map(); }
+}
+function persistTrash() {
+  const tmp = TRASH_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify([...trash.values()], null, 1));
+  fs.renameSync(tmp, TRASH_FILE);
+}
+// Fotos eines Rezepts erst löschen, wenn es endgültig weg ist (Papierkorb abgelaufen,
+// endgültig gelöscht oder TRASH_DAYS=0). Solange es im Papierkorb liegt, bleiben sie.
+function dropPhotos(r) {
+  for (const p of Array.isArray(r?.photos) ? r.photos : []) {
+    if (!PHOTO_RE.test(p?.f || '') || [...recipes.values()].some(x => Array.isArray(x.photos) && x.photos.some(y => y?.f === p.f))) continue;
+    try { fs.unlinkSync(path.join(PHOTO_DIR, p.f)); } catch {}
+  }
+}
+function purgeTrash() {
+  const limit = Date.now() - TRASH_DAYS * DAY_MS;
+  let n = 0;
+  for (const [id, r] of trash) if (!TRASH_DAYS || !(r.deletedAt > limit)) { trash.delete(id); dropPhotos(r); n++; }
+  if (n) { persistTrash(); console.log(`Papierkorb: ${n} Rezept${n === 1 ? '' : 'e'} endgültig gelöscht`); }
+  return n;
+}
+const trashInfo = () => ({ days: TRASH_DAYS, count: trash.size });
+
 load();
 loadPlan();
+loadTrash();
+purgeTrash();
 autoBackup();
-console.log(`NomNomZilla: ${recipes.size} Rezepte aus ${DB_FILE}`);
+console.log(`NomNomZilla: ${recipes.size} Rezepte aus ${DB_FILE}${trash.size ? `, ${trash.size} im Papierkorb` : ''}`);
 
 // ---------- Live-Aktualisierung (Server-Sent Events) ----------
 const clients = new Set();
 function broadcast() { for (const res of clients) res.write('event: changed\ndata: {}\n\n'); }
 setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25000).unref();
+setInterval(() => { if (purgeTrash()) broadcast(); }, 60 * 60 * 1000).unref();
 
 // ---------- Hilfen ----------
 const send = (res, code, body, type = 'application/json; charset=utf-8') => {
@@ -178,7 +215,7 @@ async function askClaude({ prompt, images }) {
 // ---------- Routen ----------
 async function api(req, res, url) {
   const p = url.pathname;
-  if (p === '/api/config') return send(res, 200, { ai: !!API_KEY, model: API_KEY ? MODEL : null, version: VERSION, build: BUILD, backups: backupInfo() });
+  if (p === '/api/config') return send(res, 200, { ai: !!API_KEY, model: API_KEY ? MODEL : null, version: VERSION, build: BUILD, backups: backupInfo(), trash: trashInfo() });
   if (p === '/api/version') return send(res, 200, { version: VERSION, build: BUILD });
   if (p === '/api/events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
@@ -280,7 +317,30 @@ async function api(req, res, url) {
     if (req.method === 'GET') return cur ? send(res, 200, cur) : send(res, 404, { code: 'not_found' });
     if (req.method === 'PUT') { recipes.set(id, { ...clean(await readBody(req)), id }); persist(); broadcast(); return send(res, 200, { id }); }
     if (req.method === 'PATCH') { if (!cur) return send(res, 404, { code: 'not_found' }); recipes.set(id, { ...cur, ...clean(await readBody(req)), id }); persist(); broadcast(); return send(res, 200, { id }); }
-    if (req.method === 'DELETE') { recipes.delete(id); persist(); broadcast(); return send(res, 200, { id }); }
+    if (req.method === 'DELETE') {
+      if (cur && TRASH_DAYS) { trash.set(id, { ...cur, id, deletedAt: Date.now() }); persistTrash(); }
+      recipes.delete(id); persist(); broadcast();
+      if (cur && !TRASH_DAYS) dropPhotos(cur);
+      return send(res, 200, { id, trash: !!(cur && TRASH_DAYS) });
+    }
+  }
+  if (p === '/api/trash' && req.method === 'GET') {
+    purgeTrash();
+    return send(res, 200, { days: TRASH_DAYS, items: [...trash.values()].sort((a, b) => b.deletedAt - a.deletedAt) });
+  }
+  if (p === '/api/trash' && req.method === 'DELETE') { const all = [...trash.values()]; trash.clear(); all.forEach(dropPhotos); persistTrash(); broadcast(); return send(res, 200, { count: 0 }); }
+  const t = /^\/api\/trash\/([\w-]{1,80})(\/restore)?$/.exec(p);
+  if (t) {
+    const id = t[1], item = trash.get(id);
+    if (!item) return send(res, 404, { code: 'not_found' });
+    if (t[2] && req.method === 'POST') {
+      const { deletedAt, ...r } = item;
+      const nid = recipes.has(id) ? newId() : id;
+      recipes.set(nid, { ...r, id: nid }); trash.delete(id);
+      persist(); persistTrash(); broadcast();
+      return send(res, 200, { id: nid });
+    }
+    if (!t[2] && req.method === 'DELETE') { trash.delete(id); dropPhotos(item); persistTrash(); broadcast(); return send(res, 200, { id }); }
   }
   send(res, 404, { code: 'not_found' });
 }

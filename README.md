@@ -14,6 +14,7 @@ Das Familien-Rezeptbuch für den eigenen Server. Läuft als Docker-Container, zu
 - **Wochenplan:** Gerichte auf die Wochentage legen, „Freie Tage füllen“ schlägt passende Hauptgerichte vor, Portionen pro Tag einstellbar
 - **Einkaufsliste:** Zutaten aus einem Rezept oder dem ganzen Wochenplan übernehmen, gleiche Zutaten werden zusammengezählt und nach Gängen im Laden sortiert. Abhaken im Laden klappt auch, wenn das WLAN kurz weg ist
 - **Eigene Fotos und Notizen** pro Rezept, z. B. das Foto vom selbst gekochten Gericht und „nächstes Mal weniger Salz“
+- **Papierkorb:** Gelöschte Rezepte bleiben 30 Tage liegen und lassen sich wiederherstellen, direkt nach dem Löschen reicht ein Tipp auf **Rückgängig**
 - **Automatische Sicherung** jeden Tag mit Änderungen, die letzten 30 bleiben liegen
 - **Rezeptkarten exportieren** als DIN-A4-PDF, PNG oder HTML, auch mehrere Karten in einem PDF
 - **„Was essen wir heute?“**: vier kurze Fragen, dann ein Vorschlag aus euren Rezepten, bevorzugt was länger nicht gekocht wurde
@@ -103,6 +104,7 @@ Mit Variante A und B im Docker-Volume `nomnomzilla-data`. Es bleibt bei Updates 
 | `ANTHROPIC_MODEL` | nein | Modell für den Import, Standard `claude-sonnet-5-5`. |
 | `URL_IMPORT_ALLOW_PRIVATE` | nein | `1` erlaubt den Import per Link auch von Adressen im eigenen Netz (z. B. `192.168.…`). Standard aus. |
 | `BACKUP_KEEP` | nein | Anzahl automatischer Sicherungen in `/data/backups`, Standard `30`. `0` schaltet sie aus. |
+| `TRASH_DAYS` | nein | So viele Tage bleiben gelöschte Rezepte im Papierkorb, Standard `30`. `0` löscht sofort endgültig. |
 | `PUID` / `PGID` | nein | Besitzer der Dateien in `/data`, Standard `99`/`100` (Unraid nobody:users). |
 | `PORT` | nein | Interner Port, Standard `8080`. |
 
@@ -169,6 +171,8 @@ Unten im geöffneten Rezept stehen **Eure Fotos & Notizen**. **+ Foto** öffnet 
 ## Daten und Sicherung
 
 Alle Rezepte liegen in `/mnt/user/appdata/nomnomzilla/recipes.json`, Wochenplan und Einkaufsliste in `plan.json`, eigene Fotos im Unterordner `photos/`. Nimm den ganzen Ordner in dein Appdata-Backup auf. Die heruntergeladene Sicherung enthält nur die Rezepte samt Notizen, keine Fotos. Zusätzlich lädt der Button **Sicherung herunterladen** in der App die aktuelle Datei herunter. Zum Wiederherstellen legst du sie einfach wieder als `recipes.json` in den Ordner und startest den Container neu.
+
+**Papierkorb:** Gelöschte Rezepte landen in `trash.json` im Datenordner und bleiben 30 Tage dort (einstellbar mit `TRASH_DAYS`). Direkt nach dem Löschen zeigt die App **Rückgängig**, später holt der Knopf **Papierkorb** sie zurück. Danach werden sie endgültig gelöscht.
 
 **Automatische Sicherung:** Vor der ersten Änderung eines Tages kopiert NomNomZilla den bisherigen Stand nach `backups/recipes-JJJJ-MM-TT.json` im Datenordner. Es gibt also pro Tag mit Änderungen eine Sicherung vom Stand davor, die neuesten 30 bleiben liegen (einstellbar mit `BACKUP_KEEP`). Ganz unten in der App steht, wann zuletzt gesichert wurde. Zum Wiederherstellen die gewünschte Datei als `recipes.json` in den Datenordner kopieren und den Container neu starten.
 
