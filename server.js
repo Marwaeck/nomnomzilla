@@ -1,11 +1,12 @@
 // NomNomZilla – kleiner Server ohne externe Abhängigkeiten.
 // Speichert alle Rezepte als JSON in DATA_DIR, liefert die Web-App aus
-// und leitet den Import (Text/PDF) an die Anthropic-API weiter.
+// liest Rezepte von Internetadressen und leitet den Import (Text/PDF) an die Anthropic-API weiter.
 'use strict';
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { importUrl, fetchImage } = require('./recipeurl');
 
 const PORT = +process.env.PORT || 8080;
 const DATA_DIR = process.env.DATA_DIR || '/data';
@@ -361,6 +362,20 @@ async function api(req, res, url) {
         fs.createReadStream(file).pipe(res);
       });
     }
+  }
+  // Rezept von einer Internetadresse (schema.org-Daten der Seite, ohne Claude)
+  // Das Rezeptbild wird heruntergeladen und als erstes eigenes Foto abgelegt (kein Hotlink).
+  if (p === '/api/import-url' && req.method === 'POST') {
+    const out = await importUrl((await readBody(req)).url);
+    for (const r of out.recipes.slice(0, 3)) {
+      const img = r.image && await fetchImage(r.image);
+      if (!img) continue;
+      fs.mkdirSync(PHOTO_DIR, { recursive: true });
+      const f = `${newId()}.${img.ext}`;
+      fs.writeFileSync(path.join(PHOTO_DIR, f), img.buf);
+      r.photo = f;
+    }
+    return send(res, 200, out);
   }
   if (p === '/api/backups' && req.method === 'GET') return send(res, 200, { keep: BACKUP_KEEP, items: allBackups() });
   const bm = /^\/api\/backups\/([\w.-]{1,80})(\/restore)?$/.exec(p);
