@@ -11,6 +11,9 @@ Das Familien-Rezeptbuch für den eigenen Server. Läuft als Docker-Container, zu
 - **Kochmodus:** ein Schritt pro Bildschirm in großer Schrift, Zutaten zum Abhaken, das Display bleibt an. Zeitangaben wie „10 Minuten köcheln“ lassen sich antippen und starten einen **Timer**
 - **Portionen umrechnen:** im Rezept mit − und + die Menge ändern, Zutaten, Karte, Export und Kochmodus rechnen mit
 - **Lieblinge und Sterne pro Person:** jedes Familienmitglied vergibt sein Herz und 1–5 Sterne, Filter „♥ Lieblinge“, Gruppieren nach Bewertung, der Vorschlag bevorzugt Beliebtes
+- **Wochenplan:** Gerichte auf die Wochentage legen, „Freie Tage füllen“ schlägt passende Hauptgerichte vor, Portionen pro Tag einstellbar
+- **Einkaufsliste:** Zutaten aus einem Rezept oder dem ganzen Wochenplan übernehmen, gleiche Zutaten werden zusammengezählt und nach Gängen im Laden sortiert. Abhaken im Laden klappt auch, wenn das WLAN kurz weg ist
+- **Eigene Fotos und Notizen** pro Rezept, z. B. das Foto vom selbst gekochten Gericht und „nächstes Mal weniger Salz“
 - **Automatische Sicherung** jeden Tag mit Änderungen, die letzten 30 bleiben liegen
 - **Rezeptkarten exportieren** als DIN-A4-PDF, PNG oder HTML, auch mehrere Karten in einem PDF
 - **„Was essen wir heute?“**: vier kurze Fragen, dann ein Vorschlag aus euren Rezepten, bevorzugt was länger nicht gekocht wurde
@@ -141,9 +144,21 @@ Im geöffneten Rezept stehen unter den Angaben **Portionen** mit − und +. Die 
 
 Jedes Gerät merkt sich, wer es benutzt (Knopf **Wer bist du?** in der Leiste, nur ein Name, kein Konto). Im Rezept vergibt man dann sein Herz und 1–5 Sterne, nochmal auf denselben Stern tippen nimmt die Bewertung zurück. Darunter stehen die Bewertungen der anderen und der Schnitt. Die Kachel zeigt ♥ für eigene Lieblinge und den Sterne-Schnitt. **♥ Lieblinge** filtert auf die eigenen Herzen, gruppieren lässt sich nach **Bewertung** und **Lieblinge von …**. „Was essen wir heute?“ zieht gut bewertete Rezepte und Lieblinge leicht vor. Gespeichert wird das im Rezept als `ratings` (Name → Sterne, Herz).
 
+## Wochenplan und Einkaufsliste
+
+**Wochenplan** (Knopf in der oberen Leiste): Für jeden Tag der Woche lassen sich ein oder mehrere Gerichte eintragen, per Suche, per **Zilla schlägt was vor** oder als freier Text („Reste“, „Essen gehen“). **Freie Tage füllen** belegt alle leeren Tage ab heute mit Hauptgerichten und bevorzugt, was ihr mögt und länger nicht gekocht habt. Mit − und + stellt ihr die Portionen pro Tag ein. Aus einem geöffneten Rezept und aus „Was essen wir heute?“ geht es mit **+ Wochenplan** direkt auf einen Tag.
+
+**Einkaufsliste:** **+ Einkaufsliste** im Rezept (mit der gerade eingestellten Portionenzahl) oder **Zutaten auf die Einkaufsliste** im Wochenplan öffnet erst eine Auswahl. Was ihr schon im Haus habt, wählt ihr ab, Gewürze und Vorrat sind schon abgewählt. Auf der Liste werden gleiche Zutaten zusammengezählt (200 g + 1 kg Mehl = 1,2 kg), nach Gängen im Laden sortiert und beim Abhaken nach unten in „Im Wagen“ geschoben. Eigene Einträge wie „1 l Milch“ tippt ihr oben ein. **Als Text kopieren** gibt die Liste zum Verschicken per Nachricht.
+
+Liste und Plan gelten für die ganze Familie und gleichen sich live ab. Sie liegen in `plan.json` im Datenordner. Die Liste merkt sich jedes Gerät zusätzlich: Reißt im Laden die Verbindung ab, lässt sich weiter abhaken, die Änderungen gehen raus, sobald der Server wieder erreichbar ist. Die App sollte dafür offen bleiben, ein Neuladen ohne Verbindung klappt nicht. Unterwegs ganz ohne Heimnetz hilft ein VPN (siehe unten) oder vorher **Als Text kopieren**.
+
+## Eigene Fotos und Notizen
+
+Unten im geöffneten Rezept stehen **Eure Fotos & Notizen**. **+ Foto** öffnet auf dem Handy Kamera oder Galerie, das Bild wird vor dem Hochladen auf 1600 px verkleinert. Das neueste Foto ersetzt auf der Kachel die Illustration. Notizen wie „Nächstes Mal weniger Salz“ tragen den Namen aus **Wer bist du?** und das Datum, sie erscheinen auch im Kochmodus und werden bei der Suche gefunden. Die Rezeptkarte bleibt unverändert. Fotos liegen als Dateien in `photos/` im Datenordner, im Rezept steht nur der Dateiname.
+
 ## Daten und Sicherung
 
-Alle Rezepte liegen in `/mnt/user/appdata/nomnomzilla/recipes.json`. Nimm den Ordner in dein Appdata-Backup auf. Zusätzlich lädt der Button **Sicherung herunterladen** in der App die aktuelle Datei herunter. Zum Wiederherstellen legst du sie einfach wieder als `recipes.json` in den Ordner und startest den Container neu.
+Alle Rezepte liegen in `/mnt/user/appdata/nomnomzilla/recipes.json`, Wochenplan und Einkaufsliste in `plan.json`, eigene Fotos im Unterordner `photos/`. Nimm den ganzen Ordner in dein Appdata-Backup auf. Die heruntergeladene Sicherung enthält nur die Rezepte samt Notizen, keine Fotos. Zusätzlich lädt der Button **Sicherung herunterladen** in der App die aktuelle Datei herunter. Zum Wiederherstellen legst du sie einfach wieder als `recipes.json` in den Ordner und startest den Container neu.
 
 **Automatische Sicherung:** Vor der ersten Änderung eines Tages kopiert NomNomZilla den bisherigen Stand nach `backups/recipes-JJJJ-MM-TT.json` im Datenordner. Es gibt also pro Tag mit Änderungen eine Sicherung vom Stand davor, die neuesten 30 bleiben liegen (einstellbar mit `BACKUP_KEEP`). Ganz unten in der App steht, wann zuletzt gesichert wurde. Zum Wiederherstellen die gewünschte Datei als `recipes.json` in den Datenordner kopieren und den Container neu starten.
 

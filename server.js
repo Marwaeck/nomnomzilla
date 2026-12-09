@@ -19,6 +19,8 @@ const API_BASE = (process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com')
 const MAX_BODY = 40 * 1024 * 1024;
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 const BACKUP_KEEP = Math.max(0, Math.floor(+(process.env.BACKUP_KEEP ?? 30) || 0));
+const PLAN_FILE = path.join(DATA_DIR, 'plan.json');
+const PHOTO_DIR = path.join(DATA_DIR, 'photos');
 
 // ---------- Version ----------
 // VERSION-Datei = sichtbare Versionsnummer. BUILD_SHA setzt der Docker-Build (Git-Commit);
@@ -84,7 +86,36 @@ function backupInfo() {
   return { keep: BACKUP_KEEP, count: all.length, last: all.length ? all.at(-1).slice(8, 18) : null };
 }
 
+// ---------- Einkaufsliste und Wochenplan ----------
+// Liegen getrennt von den Rezepten in plan.json, damit das Abhaken im Laden
+// nicht jedes Mal die ganze Rezeptdatei neu schreibt und an alle schickt.
+// shopping: [{id,n,a,rid,rt,done,by,at}]  week: {"JJJJ-MM-TT":[{id,rid,txt,por,by}]}
+let plan = { shopping: [], week: {} };
+function loadPlan() {
+  try { const p = JSON.parse(fs.readFileSync(PLAN_FILE, 'utf8')); plan = { shopping: Array.isArray(p.shopping) ? p.shopping : [], week: p.week && typeof p.week === 'object' ? p.week : {} }; } catch {}
+}
+function persistPlan() {
+  // Tage, die länger als 8 Wochen zurückliegen, fliegen raus
+  const old = day(new Date(Date.now() - 56 * 864e5));
+  for (const d of Object.keys(plan.week)) if (d < old || !plan.week[d]?.length) delete plan.week[d];
+  plan.updatedAt = Date.now();
+  const tmp = PLAN_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(plan));
+  fs.renameSync(tmp, PLAN_FILE);
+  for (const res of clients) res.write('event: plan\ndata: {}\n\n');
+}
+const str = (v, n) => String(v ?? '').slice(0, n);
+const okId = v => /^[\w-]{6,40}$/.test(String(v || ''));
+const shopItem = (o, by) => ({ id: okId(o?.id) && !plan.shopping.some(x => x.id === o.id) ? o.id : newId(), n: str(o?.n, 160), a: str(o?.a, 60), rid: o?.rid ? str(o.rid, 80) : null, rt: str(o?.rt, 120), done: !!o?.done, by: str(o?.by || by, 24), at: Date.now() });
+const weekEntry = o => ({ id: okId(o?.id) ? o.id : newId(), rid: o?.rid ? str(o.rid, 80) : null, txt: str(o?.txt, 120), por: +o?.por > 0 && +o.por < 100 ? +o.por : null, by: str(o?.by, 24), shop: !!o?.shop });
+
+// ---------- Fotos ----------
+// Fotos liegen als Dateien in /data/photos, im Rezept steht nur der Dateiname.
+// So bleibt recipes.json klein und der Live-Abgleich schnell.
+const PHOTO_RE = /^[\w-]{8,40}\.(jpg|png|webp)$/;
+
 load();
+loadPlan();
 autoBackup();
 console.log(`NomNomZilla: ${recipes.size} Rezepte aus ${DB_FILE}`);
 
@@ -116,7 +147,7 @@ function authorized(req) {
   const a = Buffer.from(pass), b = Buffer.from(APP_PASSWORD);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
 // ---------- Claude ----------
 async function askClaude({ prompt, images }) {
@@ -160,6 +191,65 @@ async function api(req, res, url) {
   if (p === '/api/ai' && req.method === 'POST') {
     if (!API_KEY) return send(res, 503, { code: 'sampling_disabled' });
     return send(res, 200, await askClaude(await readBody(req)));
+  }
+  // Einkaufsliste und Wochenplan
+  if (p === '/api/plan' && req.method === 'GET') return send(res, 200, plan);
+  if (p === '/api/shopping' && req.method === 'POST') {
+    const body = await readBody(req);
+    const items = (Array.isArray(body.items) ? body.items : [body]).filter(i => i && String(i.n || '').trim()).slice(0, 300).map(i => shopItem(i, body.by));
+    plan.shopping.push(...items); persistPlan();
+    return send(res, 201, { ids: items.map(i => i.id) });
+  }
+  if (p === '/api/shopping/bulk' && req.method === 'POST') {
+    // {ids:[…], done:true|false} oder {ids:[…], remove:true} oder {remove:'done'|'all'}
+    const body = await readBody(req);
+    const ids = new Set(Array.isArray(body.ids) ? body.ids : []);
+    if (body.remove === 'all') plan.shopping = [];
+    else if (body.remove === 'done') plan.shopping = plan.shopping.filter(i => !i.done);
+    else if (body.remove) plan.shopping = plan.shopping.filter(i => !ids.has(i.id));
+    else if ('done' in body) for (const i of plan.shopping) if (ids.has(i.id)) i.done = !!body.done;
+    persistPlan();
+    return send(res, 200, { ok: true });
+  }
+  const sm = /^\/api\/shopping\/([\w-]{1,40})$/.exec(p);
+  if (sm) {
+    const i = plan.shopping.findIndex(x => x.id === sm[1]);
+    if (i < 0) return send(res, 404, { code: 'not_found' });
+    if (req.method === 'PATCH') { const b = await readBody(req); const cur = plan.shopping[i]; if ('done' in b) cur.done = !!b.done; if ('n' in b) cur.n = str(b.n, 160); if ('a' in b) cur.a = str(b.a, 60); persistPlan(); return send(res, 200, { id: cur.id }); }
+    if (req.method === 'DELETE') { plan.shopping.splice(i, 1); persistPlan(); return send(res, 200, { id: sm[1] }); }
+  }
+  const wm = /^\/api\/week\/(\d{4}-\d{2}-\d{2})$/.exec(p);
+  if (wm && req.method === 'PUT') {
+    const body = await readBody(req);
+    const list = (Array.isArray(body) ? body : []).slice(0, 12).map(weekEntry).filter(e => e.rid || e.txt.trim());
+    if (list.length) plan.week[wm[1]] = list; else delete plan.week[wm[1]];
+    persistPlan();
+    return send(res, 200, { ok: true });
+  }
+  // Fotos
+  if (p === '/api/photos' && req.method === 'POST') {
+    const body = await readBody(req);
+    const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(body.data || '');
+    if (!m) return send(res, 400, { code: 'bad_image' });
+    const buf = Buffer.from(m[2], 'base64');
+    if (buf.length > 8 * 1024 * 1024) return send(res, 413, { code: 'too_large' });
+    fs.mkdirSync(PHOTO_DIR, { recursive: true });
+    const f = `${newId()}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`;
+    fs.writeFileSync(path.join(PHOTO_DIR, f), buf);
+    return send(res, 201, { f });
+  }
+  const pm = /^\/api\/photos\/([^/]+)$/.exec(p);
+  if (pm) {
+    if (!PHOTO_RE.test(pm[1])) return send(res, 400, { code: 'bad_name' });
+    const file = path.join(PHOTO_DIR, pm[1]);
+    if (req.method === 'DELETE') { try { fs.unlinkSync(file); } catch {} return send(res, 200, { ok: true }); }
+    if (req.method === 'GET') {
+      return fs.stat(file, (err, st) => {
+        if (err || !st.isFile()) return send(res, 404, { code: 'not_found' });
+        res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'image/jpeg', 'Content-Length': st.size, 'Cache-Control': 'public, max-age=31536000, immutable' });
+        fs.createReadStream(file).pipe(res);
+      });
+    }
   }
   if (p === '/api/recipes' && req.method === 'GET') return send(res, 200, [...recipes.values()]);
   if (p === '/api/recipes' && req.method === 'POST') {
