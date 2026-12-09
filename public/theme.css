@@ -117,6 +117,13 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 .drop{border-radius:18px;transition:background-color .15s,border-color .15s}
 .drop:hover{background:var(--tap)}
 .confirm{border-radius:14px}
+/* Import: Link-Feld als eigene Karte, passend zur Suche */
+.link{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--sh1)}
+.link label{font-family:"Bricolage Grotesque",Inter,sans-serif;font-weight:800;font-size:19px}
+.link input{border:2px solid var(--ink);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%23887a6e' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9.5 13.5a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1'/%3E%3Cpath d='M12.5 9.5a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1'/%3E%3C/svg%3E") no-repeat 14px 50%;border-radius:14px;padding:0 14px 0 46px;font-size:16px;transition:box-shadow .2s}
+.link input:focus{outline:none;box-shadow:0 0 0 4px var(--tap)}
+.link .b{height:48px}
+.implog li{display:flex;gap:8px;align-items:baseline}
 
 /* ---------- Rezept-Detail ---------- */
 .pv{border-radius:10px;box-shadow:0 1px 0 var(--line),0 24px 50px -18px rgba(42,35,32,.35)}
@@ -206,6 +213,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
   .side{order:-1}
   .side h2{font-size:30px}
   .side dl{grid-template-columns:auto 1fr;font-size:14px;padding:12px 14px}
+  .link .b{flex:1 1 100%}
   .toast{left:16px;right:16px;transform:none;max-width:none;text-align:center}
   .ver{padding-bottom:24px;font-size:13px}
 }
