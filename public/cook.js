@@ -180,7 +180,8 @@
       st.innerHTML = `<p class="km-num">Vorbereiten</p><h3 class="km-step" style="margin-bottom:14px"><span class="st">Zutaten bereitlegen</span></h3>
         ${meta.length ? `<p class="km-meta">${meta.map(([k, v]) => `<span>${k} <b>${esc(v)}</b></span>`).join('')}</p>` : ''}
         <ul class="km-ing">${ingHTML(r) || '<li style="padding:12px 0;color:var(--mute)">Keine Zutatenliste.</li>'}</ul>
-        ${r.tip ? `<div class="km-tip"><b>Tipp:</b> ${rich(r.tip)}</div>` : ''}`;
+        ${r.tip ? `<div class="km-tip"><b>Tipp:</b> ${rich(r.tip)}</div>` : ''}
+        ${Array.isArray(r.notes) && r.notes.length ? `<div class="km-tip"><b>Eure Notizen:</b>${r.notes.map(n => `<div style="margin-top:6px">${esc(n.x)}${n.by ? ` <span style="color:var(--mute)">– ${esc(n.by)}</span>` : ''}</div>`).join('')}</div>` : ''}`;
     } else if (page <= steps.length) {
       const s = steps[page - 1], { html, found } = withTimers(s.x || '');
       st.innerHTML = `<p class="km-num">Schritt ${page} von ${steps.length}</p><p class="km-step">${s.t ? `<span class="st">${esc(s.t)}</span>` : ''}${html}</p>

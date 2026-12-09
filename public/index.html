@@ -18,6 +18,7 @@
 <script src="scale.js"></script>
 <script defer src="update.js"></script>
 <script defer src="cook.js"></script>
+<script defer src="plan.js"></script>
 <style id="cardcss">
 /* Rezeptkarte – DIN A4 (794×1123 px), Stil der Bacon-One-Pot-Pasta-Karte */
 .rc{--s:1;width:794px;min-height:1123px;background:#FFFDF8;color:#2A2320;font-family:Inter,system-ui,sans-serif;position:relative;box-sizing:border-box;overflow:hidden}
@@ -177,6 +178,27 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
 .rate .g{color:#E3A21A;letter-spacing:1px}
 .tile .tt .hf{color:#C9573A;font-size:16px;letter-spacing:0}
 .me-list{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.tile .tt .ph{width:70px;height:70px;flex:none;object-fit:cover;border-radius:12px;border:2px solid #2A2320;background:#FFFDF8}
+.own{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.own h3{font-size:22px;margin:0 0 10px}
+.gal{display:flex;gap:8px;flex-wrap:wrap}
+.gal button,.gal label{all:unset;box-sizing:border-box;cursor:pointer;width:84px;height:84px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:600;color:var(--mute);background:var(--panel);position:relative}
+.gal button:focus-visible,.gal label:focus-within{outline:3px solid #C9573A}
+.gal img{width:100%;height:100%;object-fit:cover}
+.gal label{border-style:dashed;border-width:2px;flex-direction:column;gap:2px}.gal label b{font-size:26px;line-height:1;color:var(--ink)}
+.gal input{position:absolute;width:1px;height:1px;opacity:0}
+.notes{list-style:none;margin:12px 0 0;padding:0}
+.notes li{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:8px;align-items:flex-start}
+.notes p{margin:0;flex:1;white-space:pre-wrap;line-height:1.45}
+.notes small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.notes button{all:unset;cursor:pointer;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--mute);font-size:18px;flex:none}
+.notes button:hover,.notes button:focus-visible{background:var(--line);color:var(--ink)}
+.noteF{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.noteF textarea{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;font-size:16px;min-height:64px;resize:vertical;line-height:1.45}
+.noteF .b{align-self:flex-start}
+.phv{display:flex;flex-direction:column;gap:12px}
+.phv img{width:100%;max-height:72vh;object-fit:contain;border-radius:12px;background:#000}
+.phv .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.phv .row span{flex:1;color:var(--mute);font-size:14px}
 @media(max-width:820px){.detail{grid-template-columns:1fr}}
 @media(max-width:600px){.top{grid-template-columns:1fr}.top .logo{grid-row:auto;grid-column:auto;justify-self:start;order:-1;width:88px}form.ed{grid-template-columns:1fr}.count{margin-left:0;width:100%}.ov{padding:0}.sheet{border-radius:0;min-height:100%;padding-top:68px}.x{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:48px;height:48px;font-size:26px}}
 @media(prefers-reduced-motion:no-preference){.tile{transition:transform .15s,border-color .15s}.tile:hover{transform:translateY(-2px)}}
@@ -193,6 +215,8 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
   <div class="bar">
     <input id="q" class="search" type="search" placeholder="Rezept, Zutat oder Stichwort suchen …" aria-label="Rezepte suchen">
     <button class="b" id="wizBtn" type="button">Was essen wir heute?</button>
+    <button class="b o" type="button" data-open-week>Wochenplan</button>
+    <button class="b o" type="button" data-open-shop>Einkaufsliste<span class="pl-badge" data-pl-badge></span></button>
     <button class="b o" id="newBtn" type="button">Neues Rezept</button>
     <button class="b o" id="impBtn" type="button" hidden>Importieren</button>
   </div>
@@ -249,6 +273,7 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
   <div class="me-list" id="meList"></div>
   <form id="meForm" class="f" style="flex-direction:row;gap:8px;flex-wrap:wrap"><input id="meName" maxlength="24" placeholder="Neuer Name, z. B. Anna" aria-label="Name" style="flex:1 1 200px"><button class="b" type="submit">Das bin ich</button></form>
 </div></div>
+<div class="ov" id="ovPhoto" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Foto"><button class="x" type="button" data-close aria-label="Schließen">×</button><div class="phv" id="phv"></div></div></div>
 <div class="ov" id="ovTrash" hidden><div class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="tTitle"><button class="x" type="button" data-close aria-label="Schließen">×</button>
   <h2 id="tTitle" style="font-size:30px;margin:0 0 8px">Papierkorb</h2>
   <p style="margin:0 0 14px" id="trashIntro"></p>
@@ -304,6 +329,11 @@ const starTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const de1=n=>String(Math.round(n*10)/10).replace('.',',');
 /* Portionen: angezeigte Fassung des geöffneten Rezepts */
 const view=r=>st.por&&r&&r.id===st.pid?window.NNZScale.scaleRecipe(r,st.por):r;
+/* Eigene Fotos und Notizen */
+const photos=r=>Array.isArray(r?.photos)?r.photos:[];
+const notes=r=>Array.isArray(r?.notes)?r.notes:[];
+const photoUrl=f=>window.NNZPhotoUrl?.(f)||'api/photos/'+encodeURIComponent(f);
+const dateDe=ms=>{const d=new Date(ms);return isNaN(d)?'':d.toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})};
 try{const g=localStorage.getItem('rb.group');if(g)st.group=g}catch(e){}
 $('#grp').value=st.group;
 
@@ -378,7 +408,7 @@ function filtered(){
     if(st.quick&&!(r.minutes>0&&r.minutes<=30&&!r.doughMinutes))return false;
     if(st.fav&&!isFav(r))return false;
     if(!words.length)return true;
-    const hay=norm([r.title,r.subtitle,r.category,r.cuisine,r.mainIngredient,r.diet,r.difficulty,(r.season||[]).join(' '),(r.tags||[]).join(' '),(r.ingredients||[]).map(i=>i.n).join(' '),r.tip].join(' '));
+    const hay=norm([r.title,r.subtitle,r.category,r.cuisine,r.mainIngredient,r.diet,r.difficulty,(r.season||[]).join(' '),(r.tags||[]).join(' '),(r.ingredients||[]).map(i=>i.n).join(' '),r.tip,notes(r).map(n=>n.x).join(' ')].join(' '));
     return words.every(w=>hay.includes(w));
   }).sort((a,b)=>String(a.title).localeCompare(String(b.title),'de'));
 }
@@ -395,7 +425,7 @@ function keysFor(r,g){
 const ORDER={rating:['5 Sterne','4 Sterne','3 Sterne','2 Sterne','1 Stern'],hydration:['Unter 60 %','60 bis 64 %','65 bis 69 %','70 bis 74 %','75 % und mehr'],dough:['Am selben Tag (bis 4 Std.)','Über Nacht (bis 18 Std.)','Rund 24 Stunden','Rund 48 Stunden','Länger als 2 Tage'],time:['Bis 20 Minuten','21 bis 45 Minuten','Über 45 Minuten','Ohne Zeitangabe'],season:[...SEASONS,'Ganzjährig'],difficulty:DIFFS,category:CATS,diet:DIETS};
 function tile(r){
   const [c]=col(r);const sel=st.sel.has(r.id);
-  return `<button class="tile${sel?' sel':''}" type="button" data-id="${esc(r.id)}" style="--c:${c}"><span class="ck">${sel?'✓':''}</span><div class="tt"><span>${isFav(r)?'<b class="hf" aria-label="Liebling">♥</b> ':''}${esc(r.category||'Rezept')}</span>${svg(r)}</div><div class="tb"><h3>${esc(r.title||'Ohne Titel')}</h3>${r.subtitle?`<p>${esc(r.subtitle)}</p>`:''}<div class="m">${avg(r)?`<span>★ ${esc(de1(avg(r)))}</span>`:''}${r.doughMinutes?`<span>Teig ${esc(dur(r.doughMinutes))}</span>`:''}${hyd(r)?`<span>${esc(hyd(r))} % Hydration</span>`:''}${r.minutes?`<span>${esc(dur(r.minutes))}</span>`:''}${r.diet?`<span>${esc(r.diet)}</span>`:''}${r.difficulty?`<span>${esc(r.difficulty)}</span>`:''}</div></div></button>`;
+  return `<button class="tile${sel?' sel':''}" type="button" data-id="${esc(r.id)}" style="--c:${c}"><span class="ck">${sel?'✓':''}</span><div class="tt"><span>${isFav(r)?'<b class="hf" aria-label="Liebling">♥</b> ':''}${esc(r.category||'Rezept')}</span>${photos(r).length?`<img class="ph" src="${esc(photoUrl(photos(r).at(-1).f))}" alt="" loading="lazy">`:svg(r)}</div><div class="tb"><h3>${esc(r.title||'Ohne Titel')}</h3>${r.subtitle?`<p>${esc(r.subtitle)}</p>`:''}<div class="m">${avg(r)?`<span>★ ${esc(de1(avg(r)))}</span>`:''}${r.doughMinutes?`<span>Teig ${esc(dur(r.doughMinutes))}</span>`:''}${hyd(r)?`<span>${esc(hyd(r))} % Hydration</span>`:''}${r.minutes?`<span>${esc(dur(r.minutes))}</span>`:''}${r.diet?`<span>${esc(r.diet)}</span>`:''}${r.difficulty?`<span>${esc(r.difficulty)}</span>`:''}</div></div></button>`;
 }
 function render(){
   const list=$('#list');document.body.classList.toggle('selecting',st.selecting);
@@ -429,13 +459,14 @@ function openDetail(id){
    ${others.length?`<ul>${others.map(([n,x])=>`<li><b>${esc(n)}</b> ${x.stars?`<span class="g">${starTxt(x.stars)}</span>`:''}${x.fav?' ♥':''}</li>`).join('')}</ul>`:''}${avg(r0)?`<p class="note" style="margin:6px 0 0">Schnitt ${esc(de1(avg(r0)))} von 5 Sternen</p>`:''}</div>
    <div class="acts">
     <div class="row"><button class="b" type="button" data-a="cookmode" style="height:56px;font-size:18px">Kochmodus starten</button></div>
+    <div class="row"${canWrite?'':' hidden'}><button class="b o" type="button" data-a="shop">+ Einkaufsliste</button><button class="b o" type="button" data-a="plan">+ Wochenplan</button></div>
     <span style="font-weight:600">Rezeptkarte exportieren</span>
     <div class="row"><button class="b" type="button" data-a="pdf">PDF</button><button class="b o" type="button" data-a="png">PNG</button><button class="b o" type="button" data-a="html">HTML</button></div>
     <div class="row" ${canWrite?'':'hidden'}><button class="b o" type="button" data-a="cooked">Heute gekocht</button><button class="b o" type="button" data-a="edit">Bearbeiten</button></div>
     <div class="row" ${canWrite?'':'hidden'}><button class="b o" type="button" data-a="dup">Duplizieren</button><button class="b o" type="button" data-a="del">Löschen</button></div>
     <div class="confirm" id="delC" hidden>${trashDays?`„${esc(r.title)}“ löschen? Es bleibt ${trashDays} Tage im Papierkorb.`:`„${esc(r.title)}“ endgültig löschen?`}<button class="b s" type="button" data-a="delyes">Ja, löschen</button><button class="b o s" type="button" data-a="delno">Abbrechen</button></div>
     <p class="note">Die HTML-Datei ist gestochen scharf und lässt sich im Browser als PDF drucken.</p>
-   </div></div></div>`;
+   </div>${ownHTML(r0)}</div></div>`;
   $('#ovDetail').hidden=false;
   const pv=$('#pv'),card=pv.firstElementChild;fit(card);
   pvRO?.disconnect();pvRO=new ResizeObserver(()=>{const sc=pv.clientWidth/794;card.style.transform=`scale(${sc})`;pv.style.height=(Math.max(1123,card.scrollHeight)*sc)+'px'});pvRO.observe(pv);
@@ -451,6 +482,10 @@ $('#detail').addEventListener('click',async e=>{
     if(st.por===(b||1))st.por=0;
     openDetail(r0.id);return}
   if(a==='me'){askMe();return}
+  if(a==='shop'){window.NNZPlan?.addRecipe(r);return}
+  if(a==='plan'){window.NNZPlan?.planRecipe(r0,st.por||null);return}
+  if(a==='photo'){showPhoto(r0.id,+ab.dataset.i);return}
+  if(a==='notedel'){const id=ab.dataset.id;await saveOwn(r0,{notes:notes(byId(r0.id)||r0).filter(n=>n.id!==id)});return}
   if(a==='fav'){await rate(r0,{fav:!rt(r0)[me]?.fav});return}
   if(a==='star'){const n=+ab.dataset.n;await rate(r0,{stars:rt(r0)[me]?.stars===n?0:n});return}
   if(a==='cookmode'){window.NNZCook?.open(r,{onCooked:canWrite?async x=>{await markCooked(x);if(st.open===x.id)openDetail(x.id)}:null});return}
@@ -458,13 +493,61 @@ $('#detail').addEventListener('click',async e=>{
   if(a==='png')exportPng(r);
   if(a==='html')exportHtml(r);
   if(a==='edit'){openEditor(r0)}
-  if(a==='dup'){const {id,...c}=r0;openEditor({...c,title:r0.title+' (Variante)',cookedAt:null,cookCount:0,ratings:{}},true)}
+  if(a==='dup'){const {id,...c}=r0;openEditor({...c,title:r0.title+' (Variante)',cookedAt:null,cookCount:0,ratings:{},photos:[],notes:[]},true)}
   if(a==='cooked'){await markCooked(r0);openDetail(r0.id)}
   if(a==='del')$('#delC').hidden=false;
   if(a==='delno')$('#delC').hidden=true;
   if(a==='delyes'){try{const x=await db.doc('recipes/'+r.id).delete();close('#ovDetail');
     if(x?.trash)toast(`„${r0.title}“ liegt im Papierkorb.`,{label:'Rückgängig',fn:()=>restore(r0.id,r0.title)});else toast('Rezept gelöscht.')}catch(err){toast('Löschen nicht möglich.')}}
 });
+/* ---------- Eigene Fotos und Notizen ---------- */
+function ownHTML(r){
+  const ph=photos(r),ns=notes(r);
+  if(!canWrite&&!ph.length&&!ns.length)return'';
+  return `<section class="own" aria-labelledby="ownT"><h3 id="ownT">Eure Fotos &amp; Notizen</h3>
+   <div class="gal">${ph.map((p,i)=>`<button type="button" data-a="photo" data-i="${i}" aria-label="Foto ${i+1} ansehen"><img src="${esc(photoUrl(p.f))}" alt="" loading="lazy"></button>`).join('')}${canWrite?`<label><b>+</b>Foto<input type="file" accept="image/*" id="phIn"></label>`:''}</div>
+   <p class="note" id="phNote" aria-live="polite"></p>
+   ${ns.length?`<ul class="notes">${ns.map(n=>`<li><p>${esc(n.x)}<small>${esc([n.by,dateDe(n.at)].filter(Boolean).join(' · '))}</small></p>${canWrite?`<button type="button" data-a="notedel" data-id="${esc(n.id)}" aria-label="Notiz löschen">×</button>`:''}</li>`).join('')}</ul>`:''}
+   ${canWrite?`<form class="noteF" id="noteF"><textarea id="noteX" maxlength="1000" aria-label="Neue Notiz" placeholder="z. B. Nächstes Mal weniger Salz"></textarea><button class="b s" type="submit">Notiz speichern</button></form>`:''}
+  </section>`;
+}
+async function saveOwn(r,patch){
+  if(!db)return false;
+  recipes=recipes.map(x=>x.id===r.id?{...x,...patch}:x);if(st.open===r.id)openDetail(r.id);render();
+  try{await db.doc('recipes/'+r.id).update(patch);return true}catch(e){toast('Konnte nicht gespeichert werden.');return false}
+}
+/* Foto verkleinern (längste Seite 1600 px, JPEG), damit Handyfotos nicht 8 MB groß sind */
+function shrink(file,max=1600){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bild'))};img.src=u})}
+$('#detail').addEventListener('change',async e=>{
+  if(e.target.id!=='phIn'||!e.target.files?.[0])return;const r0=byId(st.open);if(!r0)return;
+  const note=$('#phNote');note.textContent='Foto wird hochgeladen …';
+  try{const data=await shrink(e.target.files[0]);
+    const res=await fetch('api/photos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data})});
+    if(!res.ok)throw new Error('http');const {f}=await res.json();
+    const cur=byId(r0.id)||r0;if(await saveOwn(cur,{photos:[...photos(cur),{f,by:me||'',at:Date.now()}]}))toast('Foto gespeichert.');
+  }catch(err){note.textContent='Das Foto ließ sich nicht hochladen.'}
+});
+$('#detail').addEventListener('submit',async e=>{
+  if(e.target.id!=='noteF')return;e.preventDefault();const x=$('#noteX').value.trim();const r0=byId(st.open);if(!x||!r0)return;
+  const go=async()=>{const cur=byId(r0.id)||r0;if(await saveOwn(cur,{notes:[...notes(cur),{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),x:x.slice(0,1000),by:me||'',at:Date.now()}]}))toast('Notiz gespeichert.')};
+  if(!me){askMe(go);return}go();
+});
+let phCur={id:null,i:0};
+function showPhoto(id,i){
+  const r=byId(id),ph=photos(r);if(!ph.length){close('#ovPhoto');return}
+  i=(i+ph.length)%ph.length;phCur={id,i};const p=ph[i];
+  $('#phv').innerHTML=`<img src="${esc(photoUrl(p.f))}" alt="Foto von ${esc(r.title)}"><div class="row"><span>${esc([r.title,p.by,dateDe(p.at)].filter(Boolean).join(' · '))}${ph.length>1?` · ${i+1} von ${ph.length}`:''}</span>${ph.length>1?'<button class="b o s" type="button" data-p="-1" aria-label="Vorheriges Foto">‹</button><button class="b o s" type="button" data-p="1" aria-label="Nächstes Foto">›</button>':''}${canWrite?'<button class="b o s" type="button" data-p="del">Foto löschen</button>':''}</div><div class="confirm" id="phDel" hidden>Dieses Foto löschen?<button class="b s" type="button" data-p="delyes">Ja, löschen</button><button class="b o s" type="button" data-p="delno">Abbrechen</button></div>`;
+  $('#ovPhoto').hidden=false;
+}
+$('#phv').addEventListener('click',async e=>{const b=e.target.closest('[data-p]');if(!b)return;const v=b.dataset.p;
+  if(v==='del'){$('#phDel').hidden=false;return}if(v==='delno'){$('#phDel').hidden=true;return}
+  if(v==='delyes'){const r=byId(phCur.id);if(!r)return;const p=photos(r)[phCur.i];close('#ovPhoto');
+    if(await saveOwn(r,{photos:photos(r).filter(x=>x.f!==p.f)})){fetch('api/photos/'+encodeURIComponent(p.f),{method:'DELETE'}).catch(()=>{});toast('Foto gelöscht.')}return}
+  showPhoto(phCur.id,phCur.i+ +v)});
+document.addEventListener('keydown',e=>{if($('#ovPhoto').hidden)return;if(e.key==='ArrowRight')showPhoto(phCur.id,phCur.i+1);if(e.key==='ArrowLeft')showPhoto(phCur.id,phCur.i-1)});
 async function rate(r,patch){
   if(!db)return;
   if(!me){askMe(()=>rate(r,patch));return}
@@ -566,7 +649,7 @@ function wizRender(){
   w.innerHTML=`<h2 id="wTitle">Heute gibt’s …</h2>${relaxed?'<p class="note">Nichts passte genau, das hier kommt am nächsten.</p>':''}
   <div class="pick" style="--c:${c}"><div class="tt"><div><h3>${esc(r.title)}</h3>${r.subtitle?`<p style="margin:0">${esc(r.subtitle)}</p>`:''}</div>${svg(r)}</div>
   <div class="tb"><div class="why">${why.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
-  <div class="opts"><button class="b" type="button" data-open>Rezept öffnen</button><button class="b o" type="button" data-again>Anderer Vorschlag</button>${canWrite?'<button class="b o" type="button" data-cook>Das koche ich heute</button>':''}</div></div></div>
+  <div class="opts"><button class="b" type="button" data-open>Rezept öffnen</button><button class="b o" type="button" data-again>Anderer Vorschlag</button>${canWrite?'<button class="b o" type="button" data-cook>Das koche ich heute</button><button class="b o" type="button" data-plan>In den Wochenplan</button>':''}</div></div></div>
   <p style="margin-top:16px"><button class="b o s" type="button" data-restart>Fragen neu beantworten</button></p>`;
 }
 function wizPick(){
@@ -597,6 +680,7 @@ $('#wiz').addEventListener('click',async e=>{
   else if(t.hasAttribute('data-again'))wizRender();
   else if(t.hasAttribute('data-restart')){wizStart()}
   else if(t.hasAttribute('data-open')){close('#ovWiz');openDetail(wz.cur)}
+  else if(t.hasAttribute('data-plan')){const r=byId(wz.cur);if(r){close('#ovWiz');window.NNZPlan?.planRecipe(r)}}
   else if(t.hasAttribute('data-cook')){const r=byId(wz.cur);if(r){await markCooked(r)}close('#ovWiz')}
 });
 $('#wiz').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='wHave'){wz.have=e.target.value;wz.step=4;wizRender()}});
@@ -777,6 +861,10 @@ $('#newBtn').addEventListener('click',()=>openEditor(null,true));
 $('#wizBtn').addEventListener('click',wizStart);
 $('#impBtn').addEventListener('click',()=>{$('#ovImp').hidden=false;$('#impLog').innerHTML='';$('#impNote').textContent=''});
 
+/* Wie gut passt ein Rezept in den Plan? Lange nicht gekocht, beliebt, ein bisschen Zufall */
+function planScore(r){let s=Math.random()*1.2;const days=r.cookedAt?(Date.now()-r.cookedAt)/864e5:null;s+=days===null?1.2:Math.min(days,42)/42*1.5;
+  const av=avg(r),fv=favBy(r);if(av)s+=(av-3)*.5;if(fv.length)s+=.6+.2*fv.length;return s}
+window.NNZApp={recipes:()=>recipes,byId,open:id=>openDetail(id),toast,me:()=>me,col,score:planScore,canWrite:()=>canWrite};
 /* ---------- Papierkorb ---------- */
 const TR=window.NNZTrash;
 async function restore(id,title){
