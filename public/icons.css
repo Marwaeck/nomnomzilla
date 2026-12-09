@@ -1,0 +1,84 @@
+/* NomNomZilla – Icons (offline als SVG-Daten, keine Schrift, kein CDN)
+   Variablen --i-*: schwarze Strichzeichnungen, nutzbar als mask-image (Farbe = currentColor)
+   oder als background-image auf hellen Kacheln. Wird von theme.css eingebunden. */
+:root{
+  --i-link:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9.5 14.5a4 4 0 0 0 5.66 0l3.18-3.18a4 4 0 0 0-5.66-5.66l-1.06 1.06%22/%3E%3Cpath d=%22M14.5 9.5a4 4 0 0 0-5.66 0l-3.18 3.18a4 4 0 0 0 5.66 5.66l1.06-1.06%22/%3E%3C/svg%3E");
+  --i-pdf:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z%22/%3E%3Cpath d=%22M14 3v5h5%22/%3E%3Cpath d=%22M8.5 13h7M8.5 16.5h5%22/%3E%3C/svg%3E");
+  --i-upload:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 15V4M7.5 8.5 12 4l4.5 4.5%22/%3E%3Cpath d=%22M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4%22/%3E%3C/svg%3E");
+  --i-text:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 6h14M5 10.5h14M5 15h9%22/%3E%3Cpath d=%22M17.5 14.5c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z%22 fill=%22black%22/%3E%3C/svg%3E");
+  --i-import:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3v10M7.5 8.5 12 13l4.5-4.5%22/%3E%3Cpath d=%22M4 13.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5%22/%3E%3Cpath d=%22M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20%22/%3E%3C/svg%3E");
+  --i-ok:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22m8 12.5 2.8 2.8L16.5 9.5%22/%3E%3C/svg%3E");
+  --i-err:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22m9 9 6 6M15 9l-6 6%22/%3E%3C/svg%3E");
+  --i-warn:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10.3 4.2 2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z%22/%3E%3Cpath d=%22M12 9.5v4M12 17h.01%22/%3E%3C/svg%3E");
+  --i-skip:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M8 12h8%22/%3E%3C/svg%3E");
+  --i-info:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M12 11v5M12 8h.01%22/%3E%3C/svg%3E");
+  --i-spin:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3a9 9 0 1 0 9 9%22/%3E%3C/svg%3E");
+  --i-week:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223.5%22 y=%225%22 width=%2217%22 height=%2215%22 rx=%222.5%22/%3E%3Cpath d=%22M3.5 10h17M8 3v4M16 3v4%22/%3E%3C/svg%3E");
+  --i-shop:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 8h14l-1.2 10.2A2 2 0 0 1 15.8 20H8.2a2 2 0 0 1-2-1.8z%22/%3E%3Cpath d=%22M9 8V6.5a3 3 0 0 1 6 0V8%22/%3E%3C/svg%3E");
+  --i-plus:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 5v14M5 12h14%22/%3E%3C/svg%3E");
+  --i-spark:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3c.6 3.4 2.6 5.4 6 6-3.4.6-5.4 2.6-6 6-.6-3.4-2.6-5.4-6-6 3.4-.6 5.4-2.6 6-6z%22 fill=%22black%22/%3E%3Cpath d=%22M18.5 15.5c.3 1.5 1 2.2 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.3 2.2-1 2.5-2.5z%22 fill=%22black%22/%3E%3C/svg%3E");
+  --i-web:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z%22/%3E%3C/svg%3E");
+  --i-chef:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 14.5V19a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-4.5%22/%3E%3Cpath d=%22M7 14.5a4 4 0 0 1-1.2-7.8A4.5 4.5 0 0 1 12 4a4.5 4.5 0 0 1 6.2 2.7A4 4 0 0 1 17 14.5z%22/%3E%3Cpath d=%22M7 17h10%22/%3E%3C/svg%3E");
+}
+
+/* ---------- Hilfen ---------- */
+.nnz-i{display:inline-block;width:1.15em;height:1.15em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+
+/* ---------- Knöpfe oben mit Symbol ---------- */
+.bar .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+.bar .search{flex-basis:200px}
+.bar .b::before{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.bar #wizBtn{--i:var(--i-spark)}
+.bar [data-open-week]{--i:var(--i-week)}
+.bar [data-open-shop]{--i:var(--i-shop)}
+.bar #newBtn{--i:var(--i-plus)}
+.bar #impBtn{--i:var(--i-import)}
+.bar .b:not(#wizBtn):not([data-open-week]):not([data-open-shop]):not(#newBtn):not(#impBtn)::before{display:none}
+.bar #impBtn:hover::before{animation:nnzDrop .6s var(--spring,ease)}
+
+/* ---------- Import-Fenster ---------- */
+#iTitle{display:flex;align-items:center;gap:14px}
+#iTitle::before{content:"";width:52px;height:52px;flex:none;border-radius:16px;
+  background:var(--i-import) center/28px no-repeat,radial-gradient(rgba(255,255,255,.3) 1.2px,transparent 1.5px) 0 0/10px 10px,#F2A68F;box-shadow:0 6px 14px -6px rgba(42,35,32,.45);transform:rotate(-4deg)}
+/* Kleine Kachel vor jedem Importweg */
+#ovImp .link label,#ovImp .link+p,#impAi>p:first-child{display:flex;align-items:center;gap:12px}
+#ovImp .link label::before,#ovImp .link+p::before,#impAi>p:first-child::before{content:"";width:38px;height:38px;flex:none;border-radius:12px;background:var(--ic) center/22px no-repeat,var(--tc)}
+#ovImp .link label{--ic:var(--i-web);--tc:#F3DB8C}
+#ovImp .link+p{--ic:var(--i-pdf);--tc:#B9D3A8;font-family:"Bricolage Grotesque",Inter,sans-serif;font-weight:800!important;font-size:19px;margin-top:24px!important}
+#impAi>p:first-child{--ic:var(--i-text);--tc:#C9B6E4;font-family:"Bricolage Grotesque",Inter,sans-serif;font-weight:800!important;font-size:19px;margin-top:24px!important}
+/* Ablagefeld für PDFs: großes Hochladen-Symbol */
+.drop{padding:26px 16px 24px;gap:6px}
+.drop::before{content:"";width:58px;height:58px;border-radius:50%;margin-bottom:6px;background:var(--i-upload) center/28px no-repeat,#F2A68F;box-shadow:0 8px 18px -8px rgba(42,35,32,.5);transition:transform .3s var(--spring,ease)}
+.drop:hover::before,.drop.over::before{transform:translateY(-4px) scale(1.06)}
+.drop.over{border-style:solid}
+/* Knöpfe im Import mit Symbol */
+#impUrlGo,#impGo{display:inline-flex;align-items:center;gap:8px}
+#impUrlGo::before,#impGo::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#impUrlGo{--i:var(--i-import)}
+#impGo{--i:var(--i-spark)}
+#impUrlGo:disabled::before{--i:var(--i-spin);animation:nnzSpin .8s linear infinite}
+
+/* Statusmeldung mit Symbol (Zustand setzt ui.js) */
+#impNote:empty{display:none}
+#impNote[data-s]{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;font-weight:500;border-radius:14px;padding:12px 14px;margin:14px 0 0;background:var(--tc,var(--tap))}
+#impNote[data-s]::before{content:"";width:22px;height:22px;flex:none;margin-top:-1px;background:var(--cc,currentColor);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#impNote[data-s=busy]{--i:var(--i-spin)}
+#impNote[data-s=busy]::before{animation:nnzSpin .8s linear infinite}
+#impNote[data-s=ok]{--i:var(--i-ok);--cc:#3E8E4F;--tc:color-mix(in srgb,#3E8E4F 14%,transparent)}
+#impNote[data-s=err]{--i:var(--i-warn);--cc:#C9573A;--tc:color-mix(in srgb,#C9573A 14%,transparent)}
+#impNote[data-s=info]{--i:var(--i-info)}
+
+/* Protokoll: jede Zeile mit Symbol statt ✓ ✗ – */
+.implog li[data-s]{display:flex;gap:10px;align-items:flex-start;padding:9px 0;line-height:1.4}
+.implog li[data-s]::before{content:"";width:20px;height:20px;flex:none;background:var(--cc,var(--mute));-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.implog li[data-s=ok]{--i:var(--i-ok);--cc:#3E8E4F}
+.implog li[data-s=err]{--i:var(--i-err);--cc:#C9573A}
+.implog li[data-s=skip]{--i:var(--i-skip);color:var(--mute)}
+.implog li[data-s=file]{--i:var(--i-pdf)}
+.implog li[data-s=busy]{--i:var(--i-spin)}
+.implog li[data-s=busy]::before{animation:nnzSpin .8s linear infinite}
+
+@keyframes nnzSpin{to{transform:rotate(360deg)}}
+@keyframes nnzDrop{40%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){#impNote[data-s=busy]::before,.implog li[data-s=busy]::before,#impUrlGo:disabled::before{animation-duration:2.4s}}
+@media(max-width:600px){.bar #impBtn{padding:0 12px}.bar #impBtn::before{width:22px;height:22px}}
