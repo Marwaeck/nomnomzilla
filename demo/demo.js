@@ -20,13 +20,25 @@
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
   // Live-Abgleich: Änderungen aus anderen Tabs kommen über das storage-Ereignis
-  const listeners = new Set();
-  addEventListener('storage', e => { if (e.key === KEY) { mem = null; listeners.forEach(fn => fn()); } });
+  const listeners = new Set(), planListeners = new Set();
+  addEventListener('storage', e => {
+    if (e.key === KEY) { mem = null; listeners.forEach(fn => fn()); }
+    if (e.key === PKEY) planListeners.forEach(fn => fn());
+  });
   window.EventSource = class {
     constructor() { this.readyState = 1; setTimeout(() => this.onopen?.(), 0); }
-    addEventListener(type, fn) { if (type === 'changed') listeners.add(fn); }
+    addEventListener(type, fn) { if (type === 'changed') listeners.add(fn); if (type === 'plan') planListeners.add(fn); }
     close() { this.readyState = 2; }
   };
+
+  // Einkaufsliste und Wochenplan der Demo
+  const PKEY = 'nnz-demo-plan';
+  const getPlan = () => { try { return JSON.parse(localStorage.getItem(PKEY)) || { shopping: [], week: {} }; } catch (_) { return { shopping: [], week: {} }; } };
+  const putPlan = p => { try { localStorage.setItem(PKEY, JSON.stringify(p)); } catch (_) {} setTimeout(() => planListeners.forEach(fn => fn()), 0); };
+
+  // Fotos der Demo liegen als Daten-URL im localStorage
+  const PHKEY = 'nnz-demo-foto-';
+  window.NNZPhotoUrl = f => { try { return localStorage.getItem(PHKEY + f) || ''; } catch (_) { return ''; } };
 
   const ok = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
   const realFetch = window.fetch.bind(window);
@@ -38,6 +50,40 @@
     const body = init.body ? JSON.parse(init.body) : null;
     if (p === 'config') return ok({ ai: false, model: null, version: meta('nnz-version'), build: meta('nnz-build') });
     if (p === 'version') return ok({ version: meta('nnz-version'), build: meta('nnz-build') });
+    if (p === 'plan' && method === 'GET') return ok(getPlan());
+    if (p === 'shopping' && method === 'POST') {
+      const pl = getPlan();
+      const items = (body.items || [body]).map(i => ({ id: i.id || newId(), n: i.n, a: i.a || '', rid: i.rid || null, rt: i.rt || '', done: false, by: i.by || body.by || '', at: Date.now() }));
+      pl.shopping.push(...items); putPlan(pl); return ok({ ids: items.map(i => i.id) }, 201);
+    }
+    if (p === 'shopping/bulk' && method === 'POST') {
+      const pl = getPlan(), ids = new Set(body.ids || []);
+      if (body.remove === 'all') pl.shopping = [];
+      else if (body.remove === 'done') pl.shopping = pl.shopping.filter(i => !i.done);
+      else if (body.remove) pl.shopping = pl.shopping.filter(i => !ids.has(i.id));
+      else for (const i of pl.shopping) if (ids.has(i.id)) i.done = !!body.done;
+      putPlan(pl); return ok({ ok: true });
+    }
+    const sm = /^shopping\/(.+)$/.exec(p);
+    if (sm) {
+      const pl = getPlan(), i = pl.shopping.findIndex(x => x.id === sm[1]);
+      if (i >= 0) { if (method === 'DELETE') pl.shopping.splice(i, 1); else Object.assign(pl.shopping[i], body); putPlan(pl); }
+      return ok({ id: sm[1] });
+    }
+    const wm = /^week\/(\d{4}-\d{2}-\d{2})$/.exec(p);
+    if (wm && method === 'PUT') {
+      const pl = getPlan(); if (Array.isArray(body) && body.length) pl.week[wm[1]] = body; else delete pl.week[wm[1]];
+      putPlan(pl); return ok({ ok: true });
+    }
+    if (p === 'photos' && method === 'POST') {
+      // Für die Demo kleiner speichern, damit der Browser-Speicher reicht
+      const f = newId() + '.jpg';
+      const small = await new Promise(res => { const img = new Image(); img.onload = () => { const s = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .8)); }; img.onerror = () => res(body.data); img.src = body.data; });
+      try { localStorage.setItem(PHKEY + f, small); } catch (_) { return ok({ code: 'too_large' }, 413); }
+      return ok({ f }, 201);
+    }
+    const phm = /^photos\/(.+)$/.exec(p);
+    if (phm && method === 'DELETE') { try { localStorage.removeItem(PHKEY + decodeURIComponent(phm[1])); } catch (_) {} return ok({ ok: true }); }
     await seed;
     const list = load() || [];
     if (p === 'recipes' && method === 'GET') return ok(list);
@@ -81,7 +127,7 @@
     el.innerHTML = '<span><b>Demo</b> Ausprobieren erlaubt: Änderungen bleiben nur in diesem Browser.</span>'
       + '<span><button type="button" data-reset>Beispielrezepte zurücksetzen</button> · <a href="../#installieren">Selbst installieren</a></span>';
     el.querySelector('[data-reset]').onclick = async () => {
-      try { localStorage.removeItem(KEY); } catch (_) {}
+      try { localStorage.removeItem(KEY); localStorage.removeItem(PKEY); localStorage.removeItem('nnz-plan'); localStorage.removeItem('nnz-plan-q'); } catch (_) {}
       mem = null; await fetch('rezepte.json').then(r => r.json()).then(store);
     };
     document.head.append(css); document.body.prepend(el);
