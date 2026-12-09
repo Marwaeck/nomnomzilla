@@ -49,7 +49,7 @@ layout: default
 
 <div class="ticker" aria-hidden="true">
   <div class="ticker-in">
-    {% capture t %}<span>Rezepte suchen</span><span>DIN-A4-Karten</span><span>Was essen wir heute?</span><span>Live auf allen Geräten</span><span>Import per Link</span><span>PDF-Import</span><span>Wochenplan</span><span>Einkaufsliste</span><span>Kochmodus</span><span>Unraid-Template</span><span>Docker Compose</span><span>Keine Tracker</span>{% endcapture %}
+    {% capture t %}<span>Rezepte suchen</span><span>DIN-A4-Karten</span><span>Familienkochbuch</span><span>Was essen wir heute?</span><span>Live auf allen Geräten</span><span>Import per Link</span><span>PDF-Import</span><span>Wochenplan</span><span>Einkaufsliste</span><span>Kochmodus</span><span>Unraid-Template</span><span>Docker Compose</span><span>Keine Tracker</span>{% endcapture %}
     {{ t }}{{ t }}
   </div>
 </div>
@@ -256,6 +256,24 @@ layout: default
           <li><span><b>Mo, 7. Dez.</b> 3 geändert</span><button type="button">Zurückholen</button></li>
         </ul>
         <p class="fineprint">Jeden Tag automatisch, einzeln oder alles auf einmal.</p>
+      </article>
+
+      <article class="tile t-book reveal">
+        <div class="book-text">
+          <header><span class="tag" style="--c:#E3A6B8">Kochbuch als PDF</span></header>
+          <h4>Das ganze Buch als Geschenk.</h4>
+          <p>Deckblatt mit Widmung, Inhaltsverzeichnis nach Kategorie, dann alle Karten mit Seitenzahlen. Läuft komplett im Browser.</p>
+          <label class="ded">Widmung<input id="ded-in" type="text" maxlength="40" value="Für Oma, Weihnachten 2026" spellcheck="false"></label>
+        </div>
+        <div class="book" aria-hidden="true">
+          <div class="page p2"></div><div class="page p1"></div>
+          <div class="cover">
+            <span class="cover-ill">🍲 🥗 🍰</span>
+            <b>Unser Familien&shy;kochbuch</b>
+            <i id="ded-out">Für Oma, Weihnachten 2026</i>
+            <small>72 Rezepte · NomNomZilla</small>
+          </div>
+        </div>
       </article>
     </div>
 
@@ -604,6 +622,9 @@ layout: default
   document.querySelectorAll('#days button').forEach(function (b) {
     b.addEventListener('click', function () { b.textContent = '✓ Zurück'; b.disabled = true; b.parentNode.classList.add('ok'); });
   });
+
+  // Kochbuch-Widmung
+  $('ded-in').addEventListener('input', function () { $('ded-out').textContent = this.value; });
 
   // Befehl-Baukasten
   var bf = ['f-port', 'f-data', 'f-pass', 'f-key'].map($);
