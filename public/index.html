@@ -2,9 +2,13 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NomNomZilla">
 <title>NomNomZilla</title>
 <link href="fonts.css" rel="stylesheet">
+<script src="ui.js"></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -206,6 +210,7 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
 @media(max-width:600px){.top{grid-template-columns:1fr}.top .logo{grid-row:auto;grid-column:auto;justify-self:start;order:-1;width:88px}form.ed{grid-template-columns:1fr}.count{margin-left:0;width:100%}.ov{padding:0}.sheet{border-radius:0;min-height:100%;padding-top:68px}.x{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:48px;height:48px;font-size:26px}}
 @media(prefers-reduced-motion:no-preference){.tile{transition:transform .15s,border-color .15s}.tile:hover{transform:translateY(-2px)}}
 </style>
+<link href="theme.css" rel="stylesheet">
 </head>
 <body>
 <div class="upd" id="upd" role="status" hidden><span id="updTxt">Eine neue Version ist da.</span><button class="b s" type="button" id="updGo">Jetzt aktualisieren</button><button class="b s o" type="button" id="updX">Später</button></div>
