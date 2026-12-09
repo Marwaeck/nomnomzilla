@@ -9,6 +9,7 @@
 <title>NomNomZilla</title>
 <link href="fonts.css" rel="stylesheet">
 <script src="ui.js"></script>
+<script defer src="teig.js"></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -486,6 +487,7 @@ function openDetail(id){
    ${others.length?`<ul>${others.map(([n,x])=>`<li><b>${esc(n)}</b> ${x.stars?`<span class="g">${starTxt(x.stars)}</span>`:''}${x.fav?' ♥':''}</li>`).join('')}</ul>`:''}${avg(r0)?`<p class="note" style="margin:6px 0 0">Schnitt ${esc(de1(avg(r0)))} von 5 Sternen</p>`:''}</div>
    <div class="acts">
     <div class="row"><button class="b" type="button" data-a="cookmode" style="height:56px;font-size:18px">Kochmodus starten</button></div>
+    ${r.doughMinutes?'<div class="row"><button class="b o" type="button" data-a="teig">Teig-Erinnerung in den Kalender</button></div>':''}
     <div class="row"${canWrite?'':' hidden'}><button class="b o" type="button" data-a="shop">+ Einkaufsliste</button><button class="b o" type="button" data-a="plan">+ Wochenplan</button></div>
     <span style="font-weight:600">Rezeptkarte exportieren</span>
     <div class="row"><button class="b" type="button" data-a="pdf">PDF</button><button class="b o" type="button" data-a="png">PNG</button><button class="b o" type="button" data-a="html">HTML</button></div>
@@ -511,6 +513,7 @@ $('#detail').addEventListener('click',async e=>{
   if(a==='me'){askMe();return}
   if(a==='shop'){window.NNZPlan?.addRecipe(r);return}
   if(a==='plan'){window.NNZPlan?.planRecipe(r0,st.por||null);return}
+  if(a==='teig'){window.NNZTeig?.open(r);return}
   if(a==='photo'){showPhoto(r0.id,+ab.dataset.i);return}
   if(a==='notedel'){const id=ab.dataset.id;await saveOwn(r0,{notes:notes(byId(r0.id)||r0).filter(n=>n.id!==id)});return}
   if(a==='fav'){await rate(r0,{fav:!rt(r0)[me]?.fav});return}
