@@ -173,7 +173,8 @@ async function checkHost(u) {
   const addrs = net.isIP(host) ? [host] : (await dns.lookup(host, { all: true }).catch(() => { throw Object.assign(new Error('Adresse nicht gefunden'), { status: 502, code: 'not_found_host' }); })).map(a => a.address);
   if (!addrs.length || addrs.some(privateIp)) throw Object.assign(new Error('Adressen im eigenen Netz werden nicht abgerufen'), { status: 400, code: 'private_url' });
 }
-async function fetchPage(raw) {
+// Adresse abrufen: Weiterleitungen selbst verfolgen, damit jedes Ziel geprüft wird
+async function get(raw, { max, accept }) {
   let u;
   try { u = new URL(String(raw || '').trim()); } catch { throw Object.assign(new Error('Keine gültige Adresse'), { status: 400, code: 'bad_url' }); }
   const ctl = new AbortController();
@@ -183,20 +184,32 @@ async function fetchPage(raw) {
       await checkHost(u);
       let r;
       try {
-        r = await fetch(u, { redirect: 'manual', signal: ctl.signal, headers: { 'User-Agent': UA, Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8', 'Accept-Language': 'de-DE,de;q=0.9,en;q=0.6' } });
+        r = await fetch(u, { redirect: 'manual', signal: ctl.signal, headers: { 'User-Agent': UA, Accept: accept, 'Accept-Language': 'de-DE,de;q=0.9,en;q=0.6' } });
       } catch (e) { throw Object.assign(new Error(ctl.signal.aborted ? 'Zeitüberschreitung' : 'Seite nicht erreichbar'), { status: 502, code: ctl.signal.aborted ? 'timeout' : 'unreachable' }); }
       if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { u = new URL(r.headers.get('location'), u); continue; }
       if (!r.ok) throw Object.assign(new Error(`Seite antwortet mit ${r.status}`), { status: 502, code: 'http_' + r.status });
-      // Größe begrenzen, dann als UTF-8 (oder angegebenen Zeichensatz) lesen
-      const chunks = []; let size = 0;
-      for await (const c of r.body) { size += c.length; if (size > MAX_HTML) break; chunks.push(c); }
-      const buf = Buffer.concat(chunks);
-      const cs = (/charset=([\w-]+)/i.exec(r.headers.get('content-type') || '') || /<meta[^>]+charset=["']?([\w-]+)/i.exec(buf.subarray(0, 4096).toString('latin1')) || [])[1] || 'utf-8';
-      let html; try { html = new TextDecoder(cs.toLowerCase()).decode(buf); } catch { html = buf.toString('utf8'); }
-      return { html, url: u.href };
+      const chunks = []; let size = 0, cut = false;
+      for await (const c of r.body) { size += c.length; if (size > max) { cut = true; break; } chunks.push(c); }
+      return { buf: Buffer.concat(chunks), type: r.headers.get('content-type') || '', url: u.href, cut };
     }
     throw Object.assign(new Error('Zu viele Weiterleitungen'), { status: 502, code: 'redirects' });
   } finally { clearTimeout(timer); }
+}
+async function fetchPage(raw) {
+  const { buf, type, url } = await get(raw, { max: MAX_HTML, accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' });
+  // Als UTF-8 lesen, außer Server oder Seite nennen einen anderen Zeichensatz
+  const cs = (/charset=([\w-]+)/i.exec(type) || /<meta[^>]+charset=["']?([\w-]+)/i.exec(buf.subarray(0, 4096).toString('latin1')) || [])[1] || 'utf-8';
+  let html; try { html = new TextDecoder(cs.toLowerCase()).decode(buf); } catch { html = buf.toString('utf8'); }
+  return { html, url };
+}
+// Rezeptbild herunterladen (JPEG, PNG oder WebP bis 8 MB). Fehler sind egal: dann eben ohne Foto.
+const MAGIC = [['jpg', b => b[0] === 0xff && b[1] === 0xd8], ['png', b => b[0] === 0x89 && b[1] === 0x50], ['webp', b => b.subarray(0, 4).toString() === 'RIFF' && b.subarray(8, 12).toString() === 'WEBP']];
+async function fetchImage(raw) {
+  try {
+    const { buf, cut } = await get(raw, { max: 8 * 1024 * 1024, accept: 'image/webp,image/jpeg,image/png;q=0.9' });
+    const ext = !cut && buf.length > 500 && (MAGIC.find(([, ok]) => ok(buf)) || [])[0];
+    return ext ? { buf, ext } : null;
+  } catch { return null; }
 }
 
 async function importUrl(raw) {
@@ -205,4 +218,4 @@ async function importUrl(raw) {
   return recipes.length ? { url, recipes } : { url, recipes: [], title: titleOf(html), text: pageText(html) };
 }
 
-module.exports = { importUrl, extract, isoMinutes, splitIngredient, stepsOf, privateIp, pageText };
+module.exports = { importUrl, fetchImage, extract, isoMinutes, splitIngredient, stepsOf, privateIp, pageText };

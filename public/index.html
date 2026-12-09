@@ -439,7 +439,7 @@ function openDetail(id){
   const b=window.NNZScale.base(r0.servings),cur=st.por||b||1,mine=rt(r0)[me]||{},others=Object.entries(rt(r0)).filter(([n,x])=>n!==me&&(x?.stars||x?.fav));
   $('#detail').innerHTML=`<div class="detail"><div class="pv" id="pv">${cardHTML(r)}</div><div class="side">
    <h2 id="dTitle">${esc(r.title)}</h2>${r.subtitle?`<p style="margin:0">${esc(r.subtitle)}</p>`:''}
-   ${/^https?:\/\//i.test(r0.sourceUrl||'')?`<p class="note" style="margin:4px 0 0">Quelle: <a href="${esc(r0.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(new URL(r0.sourceUrl).hostname.replace(/^www\./,''))}</a></p>`:''}
+   ${/^https?:\/\//i.test(r0.sourceUrl||'')?`<p class="note" style="margin:4px 0 0">Quelle: <a href="${esc(r0.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(new URL(r0.sourceUrl).hostname.replace(/^www\./,''))}</a></p>`:''}
    <dl><dt>Kategorie</dt><dd>${esc(r.category||'–')}</dd>${r.doughMinutes?`<dt>Teigzeit</dt><dd>${esc(dur(r.doughMinutes))}</dd>`:''}${hyd(r)?`<dt>Hydration</dt><dd>${esc(hyd(r))} %</dd>`:''}<dt>Küche</dt><dd>${esc(r.cuisine||'–')}</dd><dt>Ernährung</dt><dd>${esc(r.diet||'–')}</dd><dt>Hauptzutat</dt><dd>${esc(r.mainIngredient||'–')}</dd><dt>Schwierigkeit</dt><dd>${esc(r.difficulty||'–')}</dd><dt>Saison</dt><dd>${esc(r.season?.length?r.season.join(', '):'ganzjährig')}</dd><dt>Stichworte</dt><dd>${esc((r.tags||[]).join(', ')||'–')}</dd><dt>Zuletzt gekocht</dt><dd>${esc(since(r.cookedAt))}${r.cookCount?` · ${esc(r.cookCount)}×`:''}</dd></dl>
    <div class="por" role="group" aria-label="Portionen umrechnen"><span>${b?'Portionen':'Menge'}</span><button class="pb" type="button" data-a="pm" aria-label="Weniger">−</button><output aria-live="polite">${b?esc(de1(cur)):'× '+esc(de1(st.por||1))}</output><button class="pb" type="button" data-a="pp" aria-label="Mehr">+</button>${st.por&&st.por!==(b||1)?`<button class="reset" type="button" data-a="p0">zurück auf ${b?esc(de1(b)):'× 1'}</button>`:''}</div>
    ${st.por&&st.por!==(b||1)?'<p class="note" style="margin:0 0 6px">Zutaten, Karte, Export und Kochmodus sind umgerechnet. Mengen im Text der Schritte nicht.</p>':''}
@@ -800,7 +800,10 @@ function fromLink(o){
   const r={...o,category:cat,tags:(o.tags||[]).filter(t=>norm(t)!==norm(cat))};
   const g=window.NNZCard.guess(r);for(const k in g)if(r[k]&&k!=='minutes')delete g[k];
   // Kurze Zeit aus der Seite behalten; guess() zieht bei Pizza/Brot die Teigzeit ab
-  return{...normRecipe({...r,...g}),sourceUrl:o.sourceUrl};
+  const out={...normRecipe({...r,...g}),sourceUrl:o.sourceUrl};
+  // Bild der Rezeptseite, vom Server schon heruntergeladen
+  if(o.photo)out.photos=[{f:o.photo,by:me||'',at:Date.now()}];
+  return out;
 }
 $('#impUrlForm').addEventListener('submit',async e=>{
   e.preventDefault();const inp=$('#impUrl'),note=$('#impNote'),btn=$('#impUrlGo');let url=inp.value.trim();

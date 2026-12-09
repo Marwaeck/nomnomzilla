@@ -6,7 +6,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { importUrl } = require('./recipeurl');
+const { importUrl, fetchImage } = require('./recipeurl');
 
 const PORT = +process.env.PORT || 8080;
 const DATA_DIR = process.env.DATA_DIR || '/data';
@@ -253,7 +253,19 @@ async function api(req, res, url) {
     }
   }
   // Rezept von einer Internetadresse (schema.org-Daten der Seite, ohne Claude)
-  if (p === '/api/import-url' && req.method === 'POST') return send(res, 200, await importUrl((await readBody(req)).url));
+  // Das Rezeptbild wird heruntergeladen und als erstes eigenes Foto abgelegt (kein Hotlink).
+  if (p === '/api/import-url' && req.method === 'POST') {
+    const out = await importUrl((await readBody(req)).url);
+    for (const r of out.recipes.slice(0, 3)) {
+      const img = r.image && await fetchImage(r.image);
+      if (!img) continue;
+      fs.mkdirSync(PHOTO_DIR, { recursive: true });
+      const f = `${newId()}.${img.ext}`;
+      fs.writeFileSync(path.join(PHOTO_DIR, f), img.buf);
+      r.photo = f;
+    }
+    return send(res, 200, out);
+  }
   if (p === '/api/recipes' && req.method === 'GET') return send(res, 200, [...recipes.values()]);
   if (p === '/api/recipes' && req.method === 'POST') {
     const body = await readBody(req);
