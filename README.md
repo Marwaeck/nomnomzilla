@@ -15,7 +15,8 @@ Das Familien-Rezeptbuch für den eigenen Server. Läuft als Docker-Container, zu
 - **Einkaufsliste:** Zutaten aus einem Rezept oder dem ganzen Wochenplan übernehmen, gleiche Zutaten werden zusammengezählt und nach Gängen im Laden sortiert. Abhaken im Laden klappt auch, wenn das WLAN kurz weg ist
 - **Eigene Fotos und Notizen** pro Rezept, z. B. das Foto vom selbst gekochten Gericht und „nächstes Mal weniger Salz“
 - **Papierkorb:** Gelöschte Rezepte bleiben 30 Tage liegen und lassen sich wiederherstellen, direkt nach dem Löschen reicht ein Tipp auf **Rückgängig**
-- **Automatische Sicherung** jeden Tag mit Änderungen, die letzten 30 bleiben liegen
+- **Automatische Sicherung** jeden Tag mit Änderungen, die letzten 30 bleiben liegen. Unter **Sicherungen** in der App holst du ein einzelnes Rezept oder den ganzen Stand eines Tages zurück
+- **Warnung bei gleichzeitigem Bearbeiten:** Ändern zwei Leute dasselbe Rezept, meldet die App „Wurde inzwischen geändert“, statt die andere Änderung stillschweigend zu überschreiben
 - **Rezeptkarten exportieren** als DIN-A4-PDF, PNG oder HTML, auch mehrere Karten in einem PDF
 - **„Was essen wir heute?“**: vier kurze Fragen, dann ein Vorschlag aus euren Rezepten, bevorzugt was länger nicht gekocht wurde
 - **Live-Abgleich**: Was auf einem Gerät gespeichert wird, erscheint sofort auf allen anderen
@@ -93,7 +94,7 @@ Mit Claude-Import zusätzlich `-e ANTHROPIC_API_KEY=sk-ant-...` vor den Image-Na
 
 ### Wo liegen die Daten?
 
-Mit Variante A und B im Docker-Volume `nomnomzilla-data`. Es bleibt bei Updates und beim Löschen des Containers erhalten. Zum Sichern genügt der Button **Sicherung herunterladen** in der App. Wer die Datei lieber direkt im eigenen Ordner haben will, ersetzt in der `docker-compose.yml` die Zeile `nomnomzilla-data:/data` durch `./data:/data`.
+Mit Variante A und B im Docker-Volume `nomnomzilla-data`. Es bleibt bei Updates und beim Löschen des Containers erhalten. Zum Sichern genügt **Sicherungen → Aktuellen Stand als Datei herunterladen** in der App. Wer die Datei lieber direkt im eigenen Ordner haben will, ersetzt in der `docker-compose.yml` die Zeile `nomnomzilla-data:/data` durch `./data:/data`.
 
 ## Einstellungen
 
@@ -170,11 +171,11 @@ Unten im geöffneten Rezept stehen **Eure Fotos & Notizen**. **+ Foto** öffnet 
 
 ## Daten und Sicherung
 
-Alle Rezepte liegen in `/mnt/user/appdata/nomnomzilla/recipes.json`, Wochenplan und Einkaufsliste in `plan.json`, eigene Fotos im Unterordner `photos/`. Nimm den ganzen Ordner in dein Appdata-Backup auf. Die heruntergeladene Sicherung enthält nur die Rezepte samt Notizen, keine Fotos. Zusätzlich lädt der Button **Sicherung herunterladen** in der App die aktuelle Datei herunter. Zum Wiederherstellen legst du sie einfach wieder als `recipes.json` in den Ordner und startest den Container neu.
+Alle Rezepte liegen in `/mnt/user/appdata/nomnomzilla/recipes.json`, Wochenplan und Einkaufsliste in `plan.json`, eigene Fotos im Unterordner `photos/`. Nimm den ganzen Ordner in dein Appdata-Backup auf. Die heruntergeladene Sicherung enthält nur die Rezepte samt Notizen, keine Fotos. Zusätzlich lädt **Sicherungen → Aktuellen Stand als Datei herunterladen** in der App die aktuelle Datei herunter. Zum Wiederherstellen legst du sie einfach wieder als `recipes.json` in den Ordner und startest den Container neu.
 
 **Papierkorb:** Gelöschte Rezepte landen in `trash.json` im Datenordner und bleiben 30 Tage dort (einstellbar mit `TRASH_DAYS`). Direkt nach dem Löschen zeigt die App **Rückgängig**, später holt der Knopf **Papierkorb** sie zurück. Danach werden sie endgültig gelöscht.
 
-**Automatische Sicherung:** Vor der ersten Änderung eines Tages kopiert NomNomZilla den bisherigen Stand nach `backups/recipes-JJJJ-MM-TT.json` im Datenordner. Es gibt also pro Tag mit Änderungen eine Sicherung vom Stand davor, die neuesten 30 bleiben liegen (einstellbar mit `BACKUP_KEEP`). Ganz unten in der App steht, wann zuletzt gesichert wurde. Zum Wiederherstellen die gewünschte Datei als `recipes.json` in den Datenordner kopieren und den Container neu starten.
+**Automatische Sicherung:** Vor der ersten Änderung eines Tages kopiert NomNomZilla den bisherigen Stand nach `backups/recipes-JJJJ-MM-TT.json` im Datenordner. Es gibt also pro Tag mit Änderungen eine Sicherung vom Stand davor, die neuesten 30 bleiben liegen (einstellbar mit `BACKUP_KEEP`). Ganz unten in der App steht, wann zuletzt gesichert wurde. **Zurückholen in der App:** Der Knopf **Sicherungen** zeigt alle Tage. Pro Tag siehst du, welche Rezepte heute fehlen oder seitdem geändert wurden, und holst einzelne davon oder gleich den ganzen Stand zurück. Vor jedem Zurückholen legt der Server den aktuellen Stand als `backups/vor-wiederherstellung-….json` ab (die letzten 5), das Zurückholen lässt sich also selbst wieder rückgängig machen. Von Hand geht es weiterhin so: die gewünschte Datei als `recipes.json` in den Datenordner kopieren und den Container neu starten.
 
 Beim allerersten Start ohne Daten wird die Bacon-One-Pot-Pasta als Beispielrezept angelegt.
 

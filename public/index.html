@@ -19,6 +19,7 @@
 <script defer src="update.js"></script>
 <script defer src="cook.js"></script>
 <script defer src="plan.js"></script>
+<script defer src="backups.js"></script>
 <style id="cardcss">
 /* Rezeptkarte – DIN A4 (794×1123 px), Stil der Bacon-One-Pot-Pasta-Karte */
 .rc{--s:1;width:794px;min-height:1123px;background:#FFFDF8;color:#2A2320;font-family:Inter,system-ui,sans-serif;position:relative;box-sizing:border-box;overflow:hidden}
@@ -113,6 +114,8 @@ button{cursor:pointer}
 .acts .row{display:flex;gap:8px;flex-wrap:wrap}
 .acts .row .b{flex:1}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.cf{display:block;color:var(--ink);background:light-dark(#fff3d6,#3d3220);border:1.5px solid light-dark(#e3b54f,#8a6a2a);border-radius:12px;padding:12px 14px;font-size:15px}
+.cf .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
 .f{display:flex;flex-direction:column;gap:5px}
 .f.w{grid-column:1/-1}
@@ -244,7 +247,8 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
     <button class="chip" type="button" id="fQuick" aria-pressed="false">Bis 30 Min.</button>
     <button class="chip" type="button" id="fFav" aria-pressed="false">♥ Lieblinge</button>
     <button class="chip" type="button" id="selBtn" aria-pressed="false">Mehrere auswählen</button>
-    <a class="chip" href="api/backup" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Sicherung herunterladen</a>
+    <a class="chip" href="api/backup" id="bakDl" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Sicherung herunterladen</a>
+    <button class="chip" type="button" id="bakBtn" hidden>Sicherungen</button>
     <button class="chip" type="button" id="meBtn">Wer bist du?</button>
     <button class="chip" type="button" id="trashBtn" hidden>Papierkorb</button>
     <span class="count" id="count"></span>
@@ -623,14 +627,41 @@ $('#ed').addEventListener('submit',async e=>{
   const r={...editing.base,title:val('#e_title'),subtitle:val('#e_sub'),category:val('#e_cat'),cuisine:val('#e_cui'),diet:val('#e_diet'),mainIngredient:val('#e_main'),minutes:+val('#e_min')||null,doughMinutes:Math.round(+val('#e_dough').replace(',','.')*60)||null,hydration:Math.round(+val('#e_hyd').replace(',','.'))||null,difficulty:val('#e_diff'),servings:val('#e_serv'),cookware:val('#e_cw'),
     season:[...document.querySelectorAll('[name=season]:checked')].map(x=>x.value),tags:val('#e_tags').split(',').map(s=>s.trim()).filter(Boolean),
     ingredients:parseIng($('#e_ing').value),steps:parseSteps($('#e_steps').value),tip:val('#e_tip'),
-    color:$('#e_col [aria-pressed=true]')?.dataset.v||'lachs',icon:$('#e_ic [aria-pressed=true]')?.dataset.v||'topf',updatedAt:Date.now(),updatedBy:uid};
+    color:$('#e_col [aria-pressed=true]')?.dataset.v||'lachs',icon:$('#e_ic [aria-pressed=true]')?.dataset.v||'topf',updatedAt:Date.now(),updatedBy:me||uid};
   if(!r.hydration)r.hydration=window.NNZCard.guess(r).hydration||null;
   delete r.id;if(!r.createdBy)r.createdBy=uid;
-  try{
-    let id=editing.id;if(id)await db.doc('recipes/'+id).set(r);else{const ref=await db.collection('recipes').add(r);id=ref.id}
-    close('#ovEdit');toast('Rezept gespeichert.');recipes=recipes.filter(x=>x.id!==id).concat({...r,id});render();openDetail(id);
-  }catch(err){$('#e_note').textContent=err?.code==='quota_exceeded'?'Das Rezeptbuch ist voll.':'Speichern fehlgeschlagen. Hast du Bearbeitungsrechte?'}
+  const force=forceSave;forceSave=false;await saveEdit(r,force);
 });
+let forceSave=false;
+async function saveEdit(r,force){
+  try{
+    let id=editing.id,rev=1;
+    if(id)({rev=1}=await db.doc('recipes/'+id).set({...r,_base:editing.base.rev||0,...(force?{_force:true}:{})})||{});else{const ref=await db.collection('recipes').add(r);id=ref.id}
+    close('#ovEdit');toast('Rezept gespeichert.');recipes=recipes.filter(x=>x.id!==id).concat({...(byId(id)||{}),...r,id,rev});render();openDetail(id);
+  }catch(err){
+    if(err?.code==='conflict'){conflictNote(err.current);return}
+    $('#e_note').textContent=err?.code==='quota_exceeded'?'Das Rezeptbuch ist voll.':'Speichern fehlgeschlagen. Hast du Bearbeitungsrechte?'}
+}
+/* Gleichzeitiges Bearbeiten: jemand anderes hat das Rezept gespeichert, während der Editor offen war */
+const EDIT_FIELDS={title:'Titel',subtitle:'Untertitel',category:'Kategorie',cuisine:'Küche',diet:'Ernährung',mainIngredient:'Hauptzutat',minutes:'Zeit',doughMinutes:'Teigzeit',hydration:'Hydration',difficulty:'Schwierigkeit',servings:'Menge',cookware:'Kochgeschirr',season:'Saison',tags:'Stichworte',ingredients:'Zutaten',steps:'Zubereitung',tip:'Tipp',color:'Farbe',icon:'Illustration'};
+function changedFields(a,b){return Object.entries(EDIT_FIELDS).filter(([k])=>JSON.stringify(a?.[k]??null)!==JSON.stringify(b?.[k]??null)).map(([,l])=>l)}
+function whoWhen(cur){const t=cur?.updatedAt?new Date(cur.updatedAt):null;const same=t&&new Date().toDateString()===t.toDateString();
+  return `${cur?.updatedBy&&cur.updatedBy!=='familie'?` von ${esc(cur.updatedBy)}`:''}${t?(same?` um ${t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr`:` am ${t.toLocaleDateString('de-DE')}`):''}`}
+function conflictNote(cur,early){
+  const n=$('#e_note');if(!n)return;
+  if(!cur){n.innerHTML=`<span class="cf"><b>Dieses Rezept wurde inzwischen gelöscht.</b> Speichern legt es mit deinem Stand wieder an.</span>`;return}
+  const f=changedFields(editing.base,cur);
+  n.innerHTML=`<span class="cf"><b>Wurde inzwischen geändert</b>${whoWhen(cur)}.${f.length?` Geändert: ${esc(f.join(', '))}.`:''}
+    ${early?'Wenn du jetzt speicherst, fragt die App nach.':'Deine Änderungen sind noch nicht gespeichert.'}
+    <span class="row"><button class="b s" type="button" data-cf="mine">Meine Version speichern</button><button class="b s o" type="button" data-cf="theirs">Neuen Stand laden</button></span></span>`;
+  n.querySelector('[data-cf=mine]').onclick=()=>{if(confirm('Die andere Änderung wird damit überschrieben. Trotzdem speichern?')){forceSave=true;$('#ed').requestSubmit()}};
+  n.querySelector('[data-cf=theirs]').onclick=()=>{if(confirm('Deine Änderungen im Formular gehen dabei verloren. Neuen Stand laden?'))openEditor(cur)};
+}
+function watchEditing(){
+  if(!editing?.id||$('#ovEdit').hidden)return;const cur=byId(editing.id);
+  if(cur&&(cur.rev||0)===(editing.base.rev||0))return;
+  if(editing.warned===(cur?cur.rev:'gone'))return;editing.warned=cur?cur.rev:'gone';conflictNote(cur,true);
+}
 
 /* ---------- Wizard ---------- */
 let wz={};
@@ -936,7 +967,7 @@ $('#trashEmptyYes').addEventListener('click',async()=>{try{await TR.empty();toas
   db.collection('recipes').onSnapshot(snap=>{
     recipes=snap.docs.map(x=>({...x.data(),id:x.id}));
     if(!snap.metadata.fromCache)clearTimeout(timer);
-    loaded=true;render();if(st.open&&!byId(st.open))close('#ovDetail');loadTrash();
+    loaded=true;render();if(st.open&&!byId(st.open))close('#ovDetail');loadTrash();watchEditing();
   },err=>{clearTimeout(timer);loaded=true;$('#list').innerHTML='<p class="empty">Die Rezepte konnten nicht geladen werden.</p>'});
 })();
 }

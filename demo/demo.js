@@ -103,7 +103,7 @@
     if (m) {
       const id = decodeURIComponent(m[1]), i = list.findIndex(x => x.id === id);
       if (method === 'GET') return i < 0 ? ok({ code: 'not_found' }, 404) : ok(list[i]);
-      if (method === 'PUT') { if (i < 0) list.push({ ...body, id }); else list[i] = { ...body, id }; store(list); return ok({ id }); }
+      if (method === 'PUT') { delete body._base; delete body._force; if (i < 0) list.push({ ...body, id }); else list[i] = { ...body, id }; store(list); return ok({ id }); }
       if (method === 'PATCH') { if (i < 0) return ok({ code: 'not_found' }, 404); list[i] = { ...list[i], ...body, id }; store(list); return ok({ id }); }
       if (method === 'DELETE') {
         if (i >= 0) { storeTrash(loadTrash().filter(t => t.id !== id).concat({ ...list[i], deletedAt: Date.now() })); list.splice(i, 1); }
