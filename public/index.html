@@ -9,6 +9,7 @@
 <title>NomNomZilla</title>
 <link href="fonts.css" rel="stylesheet">
 <script src="ui.js"></script>
+<script src="illus.js"></script>
 <script defer src="teig.js"></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
@@ -326,6 +327,7 @@ const ICONS={
  pizza:a=>`<ellipse cx="80" cy="106" rx="58" ry="6" fill="${K}" opacity=".12"/><ellipse cx="80" cy="74" rx="62" ry="27" fill="#F5C66B" stroke="${K}" stroke-width="3.5"/><ellipse cx="80" cy="72" rx="50" ry="20" fill="${a}" stroke="${K}" stroke-width="3"/><path d="M50 66c6-5 14-3 16 2 5-4 13-2 13 4-3 5-12 6-16 2-5 4-14 2-13-8zM88 62c6-4 15-2 15 4 4 0 7 5 3 8-6 3-14 1-15-3-5 0-7-6-3-9zM64 80c5-3 12-1 12 3s-8 6-13 3c-3-1-2-5 1-6z" fill="#FFF3D6" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="72" cy="62" r="5" fill="#C9363F" stroke="${K}" stroke-width="2.5"/><circle cx="108" cy="78" r="5" fill="#C9363F" stroke="${K}" stroke-width="2.5"/><circle cx="48" cy="78" r="4.5" fill="#C9363F" stroke="${K}" stroke-width="2.5"/><path d="M92 82c4-6 10-6 12-4-2 5-8 7-12 4zM56 62c2-6 8-8 11-6-1 5-7 8-11 6z" fill="#5E8A4E" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M66 18c-4 5 4 9 0 14M80 14c-4 5 4 9 0 14M94 18c-4 5 4 9 0 14" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
  kuchen:a=>`<ellipse cx="80" cy="108" rx="54" ry="6" fill="${K}" opacity=".12"/><path d="M30 98h100V70L30 50z" fill="#F7E3B5" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M30 64l100 20" stroke="${a}" stroke-width="9"/><path d="M30 50l100 20" stroke="${K}" stroke-width="3.5"/><path d="M30 50c10-6 30-6 46 2s42 14 54 18" fill="${a}" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="112" cy="54" r="7" fill="#C9363F" stroke="${K}" stroke-width="3"/><path d="M112 47c2-6 6-9 10-10" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`
 };
+Object.assign(ICONS,window.NNZIllus?.icons||{});const ILN=window.NNZIllus?.names||{};
 const ill=(key,a)=>(ICONS[key]||ICONS.topf)(a);
 const svg=(r,cls='')=>`<svg class="${cls}" viewBox="0 0 160 120" aria-hidden="true">${ill(r?.icon,col(r)[1])}</svg>`;
 
@@ -637,7 +639,7 @@ function openEditor(r,isNew=false){
   <div class="f w"><label for="e_steps">Zubereitung</label><textarea id="e_steps" style="min-height:200px" placeholder="Bacon auslassen · Bacon im Topf knusprig braten …&#10;Pasta garen · Brühe und Sahne zugießen …">${esc((v.steps||[]).map(s=>s.t?`${s.t} · ${s.x}`:s.x).join('\n'))}</textarea><small>Ein Schritt pro Zeile, Format „Kurztitel · Beschreibung“. **Fett** für Zeiten wie **2 Minuten**.</small></div>
   <div class="f w"><label for="e_tip">Tipp</label><input id="e_tip" value="${esc(v.tip)}"></div>
   <div class="f"><span>Farbe der Karte</span><div class="opts" id="e_col">${Object.entries(COLORS).map(([k,[h]])=>`<button type="button" class="sw" data-v="${k}" aria-label="${k}" aria-pressed="${k===c}" style="background:${h}"></button>`).join('')}</div></div>
-  <div class="f"><span>Illustration</span><div class="opts" id="e_ic">${Object.keys(ICONS).map(k=>`<button type="button" class="ic" data-v="${k}" aria-label="${k}" aria-pressed="${k===ic}"><svg viewBox="0 0 160 120">${ill(k,COLORS[c][1])}</svg></button>`).join('')}</div></div>
+  <div class="f w"><span>Bild</span><div class="opts" id="e_ic">${Object.keys(ICONS).map(k=>`<button type="button" class="ic" data-v="${k}" aria-label="${esc(ILN[k]||k)}" title="${esc(ILN[k]||k)}" aria-pressed="${k===ic}"><svg viewBox="0 0 160 120">${ill(k,COLORS[c][1])}</svg><small>${esc(ILN[k]||k)}</small></button>`).join('')}</div></div>
   <div class="f w"><div class="opts"><button class="b" type="submit">Speichern</button><button class="b o" type="button" data-close>Abbrechen</button></div><p class="note" id="e_note"></p></div>`;
   $('#ovEdit').hidden=false;$('#e_title').focus();
 }

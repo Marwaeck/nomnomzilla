@@ -452,7 +452,17 @@
     let mainIngredient = sweet ? '' : (MAIN.find(([, re]) => re.test(title)) || MAIN.find(([, re]) => re.test(mi)) || (VEG.test(title) ? ['Gemüse'] : ['']))[0];
     if (!mainIngredient && category === 'Pasta') mainIngredient = 'Pasta';
     const cw = (r.cookware || '') + ' ' + title;
-    const icon = category === 'Pizza' ? 'pizza' : sweet || /kuchen|torte|muffin|brownie|keks|plätzchen/i.test(cw) ? 'kuchen'
+    // Passendes Bild: erst eindeutige Gerichte am Titel, dann Kochgeschirr (Auswahl siehe illus.js)
+    const T = [['pizza', /pizza|flammkuchen/i], ['burger', /burger/i], ['taco', /taco|burrito|wrap|quesadilla|fajita/i], ['sushi', /sushi|maki/i],
+      ['pfannkuchen', /pfannkuchen|pancake|crêpe|crepe|waffel|kaiserschmarrn/i], ['muffin', /muffin|cupcake/i], ['kekse', /keks|plätzchen|cookie|kipferl/i],
+      ['eis', /\beis\b|eiscreme|sorbet|parfait|gelato/i], ['glas', /smoothie|lassi|limo|saft|cocktail|punsch|tee\b|kakao|getränk|shake/i],
+      ['sauce', /sauce|soße|dip\b|pesto|dressing|marmelade|chutney|aufstrich/i], ['brot', /brot|brötchen|focaccia|baguette|ciabatta|zopf/i],
+      ['suppe', /suppe|eintopf|brühe/i], ['curry', /curry|dal\b|risotto|reis/i], ['nudeln', /pasta|nudel|spaghetti|lasagne|tagliatelle|penne|gnocchi|ravioli/i],
+      ['fisch', /fisch|lachs|forelle|kabeljau|thunfisch|garnele/i], ['steak', /steak|rind|schnitzel|braten|filet/i], ['haehnchen', /hähnchen|huhn|chicken|pute/i],
+      ['kartoffeln', /kartoffel|pommes|rösti/i], ['eier', /\bei(er)?\b|omelett|rührei|frittata/i]];
+    const byTitle = (T.find(([, re]) => re.test(title)) || [])[0];
+    const icon = category === 'Pizza' ? 'pizza' : byTitle ? byTitle : sweet || /kuchen|torte|brownie/i.test(cw) ? (category === 'Getränk' ? 'glas' : 'kuchen')
+      : category === 'Suppe' ? 'suppe' : category === 'Pasta' ? 'nudeln' : category === 'Getränk' ? 'glas' : category === 'Saucen & Extras' ? 'sauce'
       : /pfanne|wok/i.test(cw) ? 'pfanne' : /blech|auflauf|ofen|form\b|gratin/i.test(cw) ? 'ofen' : /salat|schüssel|bowl/i.test(cw) || category === 'Salat' ? 'schuessel' : 'topf';
     const out = { category, diet, mainIngredient, icon };
     if (category === 'Pizza' || /brot|brötchen|focaccia|baguette|ciabatta/i.test(title)) {
