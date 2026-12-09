@@ -7,7 +7,7 @@
 Das Familien-Rezeptbuch für den eigenen Server. Läuft als Docker-Container, zum Beispiel auf Unraid oder mit Docker Desktop unter Windows und macOS, und ist im Heimnetz von jedem Gerät per Browser erreichbar.
 
 - **Rezepte suchen und gruppieren** nach Kategorie, Küche, Ernährung, Zeit, Schwierigkeit, Saison, Hauptzutat oder Stichwort
-- **Pizza mit Teigzeit:** eigene Kategorie Pizza. Die Teig- bzw. Gehzeit (z. B. 24 Std.) ist ein eigenes Merkmal: Sie steht auf der Karte und der Kachel, lässt sich im Editor in Stunden eintragen und das Buch nach **Teigzeit** gruppieren. Rezepte mit langer Teigzeit zählen nicht als „Bis 30 Min.“, der Vorschlag erinnert ans rechtzeitige Ansetzen. Dazu kommt die **Hydration** (Wasser ÷ Mehl in %): Sie wird aus den Zutaten berechnet (Mehl und Wasser in g/ml, Vorteig zählt mit), kann im Editor überschrieben werden und ist ebenfalls gruppierbar.
+- **Pizza mit Teigzeit:** eigene Kategorie Pizza. Die Teig- bzw. Gehzeit (z. B. 24 Std.) ist ein eigenes Merkmal: Sie steht auf der Karte und der Kachel, lässt sich im Editor in Stunden eintragen und das Buch nach **Teigzeit** gruppieren. Rezepte mit langer Teigzeit zählen nicht als „Bis 30 Min.“, der Vorschlag erinnert ans rechtzeitige Ansetzen, und die **Teig-Erinnerung** rechnet aus, wann der Teig angesetzt werden muss, und legt es als Termin in den Kalender. Dazu kommt die **Hydration** (Wasser ÷ Mehl in %): Sie wird aus den Zutaten berechnet (Mehl und Wasser in g/ml, Vorteig zählt mit), kann im Editor überschrieben werden und ist ebenfalls gruppierbar.
 - **Kochmodus:** ein Schritt pro Bildschirm in großer Schrift, Zutaten zum Abhaken, das Display bleibt an. Zeitangaben wie „10 Minuten köcheln“ lassen sich antippen und starten einen **Timer**
 - **Portionen umrechnen:** im Rezept mit − und + die Menge ändern, Zutaten, Karte, Export und Kochmodus rechnen mit
 - **Lieblinge und Sterne pro Person:** jedes Familienmitglied vergibt sein Herz und 1–5 Sterne, Filter „♥ Lieblinge“, Gruppieren nach Bewertung, der Vorschlag bevorzugt Beliebtes
@@ -148,7 +148,7 @@ Im geöffneten Rezept startet **Kochmodus starten** die Ansicht für die Küche:
 
 Zeitangaben in den Schritten („8 Minuten“, „1 ½ Stunden“, „eine halbe Stunde“) sind markiert. Antippen startet einen Timer, unten rechts läuft der Countdown, auch außerhalb des Kochmodus und nach einem Neuladen. Mit **+1** gibt es eine Minute mehr. Ist die Zeit um, piept und vibriert das Gerät. Bei Spannen wie „8–10 Minuten“ startet der Timer mit der kleineren Zahl. Timer gehören zum jeweiligen Gerät und werden nicht abgeglichen.
 
-Das Display bleibt im Kochmodus an. Zuverlässig klappt das über HTTPS (Browser-Funktion „Wake Lock“). Im Heimnetz über `http://` nutzt die App ersatzweise ein winziges stummes Video, das die meisten Handys wach hält. Oben rechts steht „Display bleibt an“, wenn es geklappt hat.
+Das Display bleibt im Kochmodus an. Zuverlässig klappt das über HTTPS (Browser-Funktion „Wake Lock“, siehe [HTTPS im Heimnetz](#https-im-heimnetz)). Im Heimnetz über `http://` nutzt die App ersatzweise ein winziges stummes Video, das die meisten Handys wach hält. Oben rechts steht „Display bleibt an“, wenn es geklappt hat.
 
 ## Portionen umrechnen
 
@@ -165,6 +165,12 @@ Jedes Gerät merkt sich, wer es benutzt (Knopf **Wer bist du?** in der Leiste, n
 **Einkaufsliste:** **+ Einkaufsliste** im Rezept (mit der gerade eingestellten Portionenzahl) oder **Zutaten auf die Einkaufsliste** im Wochenplan öffnet erst eine Auswahl. Was ihr schon im Haus habt, wählt ihr ab, Gewürze und Vorrat sind schon abgewählt. Auf der Liste werden gleiche Zutaten zusammengezählt (200 g + 1 kg Mehl = 1,2 kg), nach Gängen im Laden sortiert und beim Abhaken nach unten in „Im Wagen“ geschoben. Eigene Einträge wie „1 l Milch“ tippt ihr oben ein. **Als Text kopieren** gibt die Liste zum Verschicken per Nachricht.
 
 Liste und Plan gelten für die ganze Familie und gleichen sich live ab. Sie liegen in `plan.json` im Datenordner. Die Liste merkt sich jedes Gerät zusätzlich: Reißt im Laden die Verbindung ab, lässt sich weiter abhaken, die Änderungen gehen raus, sobald der Server wieder erreichbar ist. Die App sollte dafür offen bleiben, ein Neuladen ohne Verbindung klappt nicht. Unterwegs ganz ohne Heimnetz hilft ein VPN (siehe unten) oder vorher **Als Text kopieren**.
+
+## Teig-Erinnerung
+
+Bei Rezepten mit Teigzeit (zum Beispiel Pizza mit 24 Std.) steht im geöffneten Rezept **Teig-Erinnerung in den Kalender**. Du wählst Tag und Uhrzeit, zu der gegessen wird, und die App rechnet rückwärts: Essenszeit minus Arbeits- und Backzeit (Feld „Zeit“) ergibt **Loslegen**, davon noch einmal die Teigzeit abgezogen ergibt **Teig ansetzen**. Ist es dafür schon zu spät, nennt die App die früheste mögliche Essenszeit und übernimmt sie auf Wunsch.
+
+**In den Kalender** lädt eine `.ics`-Datei mit dem Termin „Teig ansetzen“ (Erinnerung 10 Minuten vorher) und, wenn gewünscht, „Loslegen“ (15 Minuten vorher). In der Beschreibung stehen die Zutaten mit der eingestellten Portionenzahl. Auf dem iPhone öffnet sich danach die Kalender-Vorschau mit **Hinzufügen**, auf Android die Datei in der Download-Meldung antippen und mit der Kalender-App öffnen. Im Wochenplan steht bei Gerichten mit Teigzeit ein ⏰, dann ist der Tag schon vorausgefüllt. Die zuletzt gewählte Uhrzeit merkt sich jedes Gerät. Es wird nichts auf dem Server gespeichert.
 
 ## Eigene Fotos und Notizen
 
@@ -186,9 +192,50 @@ Alle Rezepte liegen in `/mnt/user/appdata/nomnomzilla/recipes.json`, Wochenplan 
 
 Beim allerersten Start ohne Daten wird die Bacon-One-Pot-Pasta als Beispielrezept angelegt.
 
+## HTTPS im Heimnetz
+
+NomNomZilla läuft im Heimnetz problemlos über `http://`. Manche Browser-Funktionen gibt es aber nur über HTTPS:
+
+- Im **Kochmodus** bleibt das Display zuverlässig an (über `http://` hilft nur ein Trick, der nicht auf jedem Handy klappt).
+- **Als Text kopieren** auf der Einkaufsliste nutzt die normale Zwischenablage.
+- Android-Chrome installiert NomNomZilla als **richtige App** statt als Lesezeichen.
+- Das Passwort (`APP_PASSWORD`) geht nicht mehr im Klartext durchs WLAN.
+
+Es gibt zwei gute Wege. Für beide braucht NomNomZilla selbst keine Änderung.
+
+### Weg 1: Tailscale (am schnellsten, Unraid 7 oder neuer)
+
+Tailscale verbindet eure Geräte untereinander und stellt für jeden Container ein echtes Zertifikat aus. Nebenbei klappt der Zugriff damit auch von unterwegs. Dafür braucht jedes Handy die Tailscale-App und eine Anmeldung in eurem Tailnet.
+
+1. Auf [login.tailscale.com](https://login.tailscale.com/admin/dns) unter **DNS** **MagicDNS** und **HTTPS Certificates** einschalten.
+2. In Unraid das **Tailscale**-Plugin installieren und anmelden (empfohlen).
+3. **Docker** → NomNomZilla → **Bearbeiten**: **Use Tailscale** einschalten, als **Tailscale Hostname** zum Beispiel `nomnomzilla` eintragen, bei **Serve** den Punkt **Serve** wählen (nicht „Funnel“, das würde die App ins Internet stellen). Den Port übernimmt Unraid aus dem WebUI-Eintrag.
+4. **Anwenden**, dann im Log des Containers den Link „To authenticate, visit …“ öffnen und das Gerät freigeben.
+5. Auf jedem Handy mit laufender Tailscale-App `https://nomnomzilla.<dein-tailnet>.ts.net` öffnen. Der erste Aufruf dauert ein paar Sekunden, weil das Zertifikat ausgestellt wird.
+
+Der Hostname steht danach in einem öffentlichen Zertifikatsverzeichnis. Nimm also keinen Namen, der etwas über dich verrät. Weitere Details stehen in der [Unraid-Anleitung zu Tailscale](https://docs.unraid.net/unraid-os/system-administration/secure-your-server/tailscale/).
+
+### Weg 2: Eigene Adresse mit Nginx Proxy Manager (ohne App auf den Handys)
+
+Hier bekommt NomNomZilla eine Adresse wie `https://meinezilla.duckdns.org`, die nur im Heimnetz funktioniert. Am Router wird nichts freigegeben, das Zertifikat kommt per DNS-Nachweis von Let's Encrypt.
+
+1. **Feste IP:** Gib dem Unraid-Server im Router eine feste Adresse, zum Beispiel `192.168.178.10`.
+2. **DuckDNS:** Auf [duckdns.org](https://www.duckdns.org) anmelden, eine Subdomain anlegen (zum Beispiel `meinezilla`) und als IP **die Heimnetz-Adresse des Servers** eintragen, nicht die öffentliche. Den **Token** oben auf der Seite notieren.
+3. **FRITZ!Box:** Der DNS-Rebind-Schutz blockiert sonst Namen, die auf eine Heimnetz-Adresse zeigen. Unter **Heimnetz → Netzwerk → Netzwerkeinstellungen** beim **DNS-Rebind-Schutz** die Adresse `meinezilla.duckdns.org` als Ausnahme eintragen. Bei Pi-hole oder AdGuard Home ist das in der Regel nicht nötig.
+4. **Nginx Proxy Manager** aus den Unraid-Apps installieren. Unraid selbst belegt meist die Ports 80 und 443. Entweder lässt du dem Proxy Manager die Ports aus dem Template (dann hängt an der Adresse später die Portnummer, zum Beispiel `:18443`), oder du stellst unter **Einstellungen → Verwaltungszugang** die Ports der Unraid-Oberfläche um und gibst 80/443 an den Proxy Manager.
+5. Im Proxy Manager unter **SSL Certificates → Add SSL Certificate → Let's Encrypt**: Domain `meinezilla.duckdns.org`, **Use a DNS Challenge** einschalten, Anbieter **DuckDNS**, bei Credentials `dns_duckdns_token=DEIN_TOKEN` eintragen und speichern.
+6. **Hosts → Proxy Hosts → Add Proxy Host:** Domain `meinezilla.duckdns.org`, Scheme `http`, Forward Hostname/IP `192.168.178.10`, Forward Port `6767`, **Block Common Exploits** an. Im Reiter **SSL** das Zertifikat wählen und **Force SSL** einschalten. Der Live-Abgleich funktioniert ohne weitere Einstellungen, weil NomNomZilla dem Proxy selbst sagt, dass er nicht puffern soll.
+7. `https://meinezilla.duckdns.org` öffnen (gegebenenfalls mit `:Port`).
+
+Das Zertifikat erneuert der Proxy Manager selbst. Ein Reverse Proxy mit eigener Zertifizierungsstelle (etwa Caddy mit `tls internal`) geht auch, dann muss aber jedes Handy einmal das Stammzertifikat installieren. Das ist fummelig, deshalb hier nicht beschrieben.
+
+### Nach dem Umzug auf HTTPS
+
+Die Rezepte, der Wochenplan und die Einkaufsliste liegen auf dem Server und sind sofort da. Was sich jedes Gerät selbst merkt, hängt aber an der Adresse: Unter der neuen Adresse muss jedes Gerät einmal **Wer bist du?** neu wählen. Laufende Timer, der Fortschritt im Kochmodus und Hell/Dunkel stehen dort auf Anfang. Die Homescreen-App mit der alten `http://`-Adresse löschen und neu anlegen.
+
 ## Von außerhalb des Heimnetzes
 
-Am einfachsten über ein VPN (z. B. WireGuard in Unraid oder Tailscale). Wenn du NomNomZilla über einen Reverse Proxy ins Internet stellst, setz unbedingt `APP_PASSWORD` und nutze HTTPS.
+Am einfachsten über ein VPN (z. B. WireGuard in Unraid oder Tailscale, siehe [Weg 1](#weg-1-tailscale-am-schnellsten-unraid-7-oder-neuer)). Wenn du NomNomZilla über einen Reverse Proxy ins Internet stellst, setz unbedingt `APP_PASSWORD` und nutze HTTPS.
 
 ## Lokal starten (ohne Docker)
 

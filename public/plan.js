@@ -342,6 +342,7 @@
     const sub = [r?.minutes ? 'ca. ' + r.minutes + ' Min.' : '', r?.doughMinutes ? 'Teig vorher ansetzen' : '', e.shop ? '✓ auf der Liste' : '', e.by].filter(Boolean).join(' · ');
     return `<div class="pl-e" style="--c:${c}"><button class="t" type="button" ${r ? `data-wopen="${esc(r.id)}"` : 'disabled'}>${esc(r ? r.title : e.txt)}${sub ? `<small>${esc(sub)}</small>` : ''}</button>
       ${r && b ? `<button class="pp" type="button" data-wp="-1" data-e="${esc(e.id)}" data-d="${d}" aria-label="Weniger Portionen">−</button><output aria-label="Portionen">${String(por).replace('.', ',')} P.</output><button class="pp" type="button" data-wp="1" data-e="${esc(e.id)}" data-d="${d}" aria-label="Mehr Portionen">+</button>` : ''}
+      ${r?.doughMinutes && d >= today() && window.NNZTeig ? `<button class="pl-del" type="button" data-wteig="${esc(e.id)}" data-d="${d}" aria-label="Teig-Erinnerung" title="Teig-Erinnerung">⏰</button>` : ''}
       <button class="pl-del" type="button" data-wrm="${esc(e.id)}" data-d="${d}" aria-label="Entfernen">×</button></div>`;
   }
   function renderWeek() {
@@ -389,6 +390,7 @@
       setDay(d, list); return;
     }
     if (t.dataset.wadd) { chooseRecipe(t.dataset.wadd); return; }
+    if (t.dataset.wteig) { const en = (plan.week[t.dataset.d] || []).find(x => x.id === t.dataset.wteig), r = en && entryRecipe(en); if (r) window.NNZTeig?.open(r, { date: t.dataset.d }); return; }
     const a = t.dataset.a;
     if (a === 'fill') fill();
     if (a === 'wshop') {
