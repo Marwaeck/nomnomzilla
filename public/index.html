@@ -146,6 +146,7 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
 .drop{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;border:2px dashed var(--ink);border-radius:14px;padding:28px 16px;cursor:pointer;background:var(--panel)}
 .drop span{font-size:14px;color:var(--mute)}.drop.over{background:var(--band)}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
+.link{display:flex;flex-direction:column;gap:6px}.link label{font-weight:600}.link .row{display:flex;gap:8px;flex-wrap:wrap}.link input{flex:1 1 240px;min-width:0;min-height:48px}.link small{font-size:14px;color:var(--mute)}
 .implog{list-style:none;padding:0;margin:6px 0 0;font-size:14px}.implog li{padding:6px 0;border-bottom:1px solid var(--line)}
 .implog button{all:unset;cursor:pointer;text-decoration:underline;font-weight:600}
 .upd{position:sticky;top:0;z-index:30;background:var(--ink);color:var(--bg);display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;padding:10px max(5vw,16px);padding-top:max(10px,env(safe-area-inset-top))}
@@ -252,7 +253,9 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
 <div class="ov" id="ovWiz" hidden><div class="sheet narrow wz" role="dialog" aria-modal="true" aria-labelledby="wTitle"><button class="x" type="button" data-close aria-label="Schließen">×</button><div id="wiz"></div></div></div>
 <div class="ov" id="ovImp" hidden><div class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="iTitle"><button class="x" type="button" data-close aria-label="Schließen">×</button>
   <h2 id="iTitle" style="font-size:30px;margin:0 0 8px">Rezepte importieren</h2>
-  <p style="margin:0 0 14px" id="impIntro">Rezeptkarten-PDFs im NomNomZilla-Layout werden direkt übernommen, ganz ohne Internet. Ein einzelnes Rezept kannst du vor dem Speichern prüfen, mehrere landen direkt im Buch.</p>
+  <p style="margin:0 0 14px" id="impIntro">Rezepte von Chefkoch und Kochblogs holst du per Link. Rezeptkarten-PDFs im NomNomZilla-Layout werden direkt übernommen, ganz ohne Internet. Ein einzelnes Rezept kannst du vor dem Speichern prüfen, mehrere landen direkt im Buch.</p>
+  <form class="link" id="impUrlForm"><label for="impUrl">Rezept aus dem Internet</label><div class="row"><input id="impUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://www.chefkoch.de/rezepte/…" required><button class="b" type="submit" id="impUrlGo">Rezept holen</button></div><small>Chefkoch, Kochblogs und die meisten Rezeptseiten. Die Seite wird vom NomNomZilla-Server abgerufen, Claude ist dafür nicht nötig.</small></form>
+  <p style="margin:18px 0 8px;font-weight:600">… oder PDFs hochladen</p>
   <label class="drop" id="drop" for="impFile"><b>PDFs auswählen oder hierher ziehen</b><span id="impHint">Eigene Rezeptkarten aus dem Export oder nach demselben Muster – auch mehrere Dateien und mehrseitige PDFs</span><input id="impFile" type="file" accept="application/pdf,.pdf" multiple></label>
   <div id="impAi" hidden>
   <p style="margin:18px 0 8px;font-weight:600">… oder Text einfügen</p>
@@ -436,6 +439,7 @@ function openDetail(id){
   const b=window.NNZScale.base(r0.servings),cur=st.por||b||1,mine=rt(r0)[me]||{},others=Object.entries(rt(r0)).filter(([n,x])=>n!==me&&(x?.stars||x?.fav));
   $('#detail').innerHTML=`<div class="detail"><div class="pv" id="pv">${cardHTML(r)}</div><div class="side">
    <h2 id="dTitle">${esc(r.title)}</h2>${r.subtitle?`<p style="margin:0">${esc(r.subtitle)}</p>`:''}
+   ${/^https?:\/\//i.test(r0.sourceUrl||'')?`<p class="note" style="margin:4px 0 0">Quelle: <a href="${esc(r0.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(new URL(r0.sourceUrl).hostname.replace(/^www\./,''))}</a></p>`:''}
    <dl><dt>Kategorie</dt><dd>${esc(r.category||'–')}</dd>${r.doughMinutes?`<dt>Teigzeit</dt><dd>${esc(dur(r.doughMinutes))}</dd>`:''}${hyd(r)?`<dt>Hydration</dt><dd>${esc(hyd(r))} %</dd>`:''}<dt>Küche</dt><dd>${esc(r.cuisine||'–')}</dd><dt>Ernährung</dt><dd>${esc(r.diet||'–')}</dd><dt>Hauptzutat</dt><dd>${esc(r.mainIngredient||'–')}</dd><dt>Schwierigkeit</dt><dd>${esc(r.difficulty||'–')}</dd><dt>Saison</dt><dd>${esc(r.season?.length?r.season.join(', '):'ganzjährig')}</dd><dt>Stichworte</dt><dd>${esc((r.tags||[]).join(', ')||'–')}</dd><dt>Zuletzt gekocht</dt><dd>${esc(since(r.cookedAt))}${r.cookCount?` · ${esc(r.cookCount)}×`:''}</dd></dl>
    <div class="por" role="group" aria-label="Portionen umrechnen"><span>${b?'Portionen':'Menge'}</span><button class="pb" type="button" data-a="pm" aria-label="Weniger">−</button><output aria-live="polite">${b?esc(de1(cur)):'× '+esc(de1(st.por||1))}</output><button class="pb" type="button" data-a="pp" aria-label="Mehr">+</button>${st.por&&st.por!==(b||1)?`<button class="reset" type="button" data-a="p0">zurück auf ${b?esc(de1(b)):'× 1'}</button>`:''}</div>
    ${st.por&&st.por!==(b||1)?'<p class="note" style="margin:0 0 6px">Zutaten, Karte, Export und Kochmodus sind umgerechnet. Mengen im Text der Schritte nicht.</p>':''}
@@ -790,6 +794,33 @@ async function finish(list,src){
   }
   note.textContent=`${ok} von ${list.length} Rezepten importiert${rep?`, bei ${rep} Zutaten ergänzt`:''}${skip?`, ${skip} schon vorhanden`:''}.`;toast(rep?`${ok} Rezepte importiert, ${rep} ergänzt.`:`${ok} Rezepte importiert.`);
 }
+/* ---------- Import per Link: schema.org-Rezeptdaten der Seite, ohne Claude ---------- */
+function fromLink(o){
+  const cat=CATS.find(c=>norm(c)===norm(o.category))||'';
+  const r={...o,category:cat,tags:(o.tags||[]).filter(t=>norm(t)!==norm(cat))};
+  const g=window.NNZCard.guess(r);for(const k in g)if(r[k]&&k!=='minutes')delete g[k];
+  // Kurze Zeit aus der Seite behalten; guess() zieht bei Pizza/Brot die Teigzeit ab
+  return{...normRecipe({...r,...g}),sourceUrl:o.sourceUrl};
+}
+$('#impUrlForm').addEventListener('submit',async e=>{
+  e.preventDefault();const inp=$('#impUrl'),note=$('#impNote'),btn=$('#impUrlGo');let url=inp.value.trim();
+  if(!url)return;if(!/^https?:\/\//i.test(url))url='https://'+url;
+  if(busy)return;busy=true;btn.disabled=true;$('#impLog').innerHTML='';note.textContent='Rezeptseite wird gelesen …';
+  try{
+    const res=await fetch('api/import-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const d=await res.json().catch(()=>({}));
+    if(!res.ok){note.textContent=d.code==='demo'?'In der Live-Demo geht das nicht, weil kein Server die Seite abrufen kann. In deiner eigenen NomNomZilla klappt es.':d.code==='private_url'?'Adressen aus dem eigenen Netz ruft NomNomZilla nicht ab.':d.code==='bad_url'?'Das ist keine gültige Internetadresse.':d.code==='timeout'?'Die Seite hat nicht rechtzeitig geantwortet.':/^http_4/.test(d.code||'')?`Die Seite ist nicht erreichbar (${d.code.slice(5)}).`:'Die Seite ließ sich nicht abrufen. Hat der Server Internet?';return}
+    let list=(d.recipes||[]).map(fromLink);
+    if(!list.length&&sample&&(d.text||'').length>200){
+      note.textContent='Keine Rezeptdaten auf der Seite. Claude liest den Text …';
+      try{list=(await askRecipes((d.title?d.title+'\n':'')+d.text)).map(r=>({...r,sourceUrl:d.url}))}catch(err){impFail(err);return}
+    }
+    if(!list.length){note.textContent=sample?'Auf dieser Seite wurde kein Rezept gefunden.':'Diese Seite liefert keine Rezeptdaten mit. Du kannst das Rezept mit „Neues Rezept“ abtippen oder den Claude-Import scharfschalten.';return}
+    inp.value='';await finish(list,'Link');
+  }catch(err){note.textContent='Das hat nicht geklappt. Versuch es nochmal.'}
+  finally{busy=false;btn.disabled=false}
+});
+
 $('#impFile').addEventListener('change',e=>handleFiles(e.target.files));
 const drop=$('#drop');
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
@@ -798,8 +829,8 @@ drop.addEventListener('drop',e=>handleFiles(e.dataTransfer.files));
 
 function impMode(){
   $('#impAi').hidden=!sample;
-  $('#impIntro').textContent=sample?'Rezeptkarten im NomNomZilla-Layout werden direkt übernommen. Alles andere, auch Text, sortiert Claude in Zutaten, Schritte und Merkmale. Ein einzelnes Rezept kannst du vor dem Speichern prüfen, mehrere landen direkt im Buch.'
-    :'Rezeptkarten-PDFs im NomNomZilla-Layout werden direkt übernommen, ganz ohne Internet. Ein einzelnes Rezept kannst du vor dem Speichern prüfen, mehrere landen direkt im Buch.';
+  $('#impIntro').textContent=sample?'Rezepte von Chefkoch und Kochblogs holst du per Link. Rezeptkarten im NomNomZilla-Layout werden direkt übernommen. Alles andere, auch Text, sortiert Claude in Zutaten, Schritte und Merkmale. Ein einzelnes Rezept kannst du vor dem Speichern prüfen, mehrere landen direkt im Buch.'
+    :'Rezepte von Chefkoch und Kochblogs holst du per Link. Rezeptkarten-PDFs im NomNomZilla-Layout werden direkt übernommen, ganz ohne Internet. Ein einzelnes Rezept kannst du vor dem Speichern prüfen, mehrere landen direkt im Buch.';
   $('#impHint').textContent=sample?'Eigene Rezeptkarten, Kochbuchseiten, gescannte Rezepte – auch mehrere Dateien und mehrseitige PDFs':'Eigene Rezeptkarten aus dem Export oder nach demselben Muster – auch mehrere Dateien und mehrseitige PDFs';
 }
 /* ---------- Bedienung ---------- */

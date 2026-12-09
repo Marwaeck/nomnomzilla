@@ -1,11 +1,12 @@
 // NomNomZilla – kleiner Server ohne externe Abhängigkeiten.
 // Speichert alle Rezepte als JSON in DATA_DIR, liefert die Web-App aus
-// und leitet den Import (Text/PDF) an die Anthropic-API weiter.
+// liest Rezepte von Internetadressen und leitet den Import (Text/PDF) an die Anthropic-API weiter.
 'use strict';
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { importUrl } = require('./recipeurl');
 
 const PORT = +process.env.PORT || 8080;
 const DATA_DIR = process.env.DATA_DIR || '/data';
@@ -251,6 +252,8 @@ async function api(req, res, url) {
       });
     }
   }
+  // Rezept von einer Internetadresse (schema.org-Daten der Seite, ohne Claude)
+  if (p === '/api/import-url' && req.method === 'POST') return send(res, 200, await importUrl((await readBody(req)).url));
   if (p === '/api/recipes' && req.method === 'GET') return send(res, 200, [...recipes.values()]);
   if (p === '/api/recipes' && req.method === 'POST') {
     const body = await readBody(req);

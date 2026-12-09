@@ -18,10 +18,11 @@ Das Familien-Rezeptbuch für den eigenen Server. Läuft als Docker-Container, zu
 - **Rezeptkarten exportieren** als DIN-A4-PDF, PNG oder HTML, auch mehrere Karten in einem PDF
 - **„Was essen wir heute?“**: vier kurze Fragen, dann ein Vorschlag aus euren Rezepten, bevorzugt was länger nicht gekocht wurde
 - **Live-Abgleich**: Was auf einem Gerät gespeichert wird, erscheint sofort auf allen anderen
+- **Rezepte per Link holen:** Chefkoch- oder Blog-Adresse einfügen, Zutaten, Schritte, Zeit und Portionen werden aus den Rezeptdaten der Seite gelesen, ohne Claude und ohne API-Schlüssel
 - **Eigene Rezeptkarten-PDFs hochladen**, auch mehrere auf einmal, ganz ohne Internet
 - **Import aus fremden PDFs und Text** mit Claude (optional, siehe unten)
 
-Kartenexport, Suche, Assistent und Bearbeiten laufen komplett im Container und im Browser. Es werden keine externen Dienste, CDNs oder Schriften aus dem Internet geladen.
+Kartenexport, Suche, Assistent und Bearbeiten laufen komplett im Container und im Browser. Es werden keine externen Dienste, CDNs oder Schriften aus dem Internet geladen. Nur der Import per Link ruft die eingefügte Rezeptseite ab.
 
 ## Installation auf Unraid
 
@@ -100,9 +101,18 @@ Mit Variante A und B im Docker-Volume `nomnomzilla-data`. Es bleibt bei Updates 
 | `APP_PASSWORD` | nein | Wenn gesetzt, fragt der Browser einmal nach Benutzername (beliebig) und Passwort. |
 | `ANTHROPIC_API_KEY` | nein | Schaltet den Claude-Import für fremde PDFs und Text frei. Eigene Rezeptkarten lassen sich auch ohne Schlüssel hochladen. |
 | `ANTHROPIC_MODEL` | nein | Modell für den Import, Standard `claude-sonnet-5-5`. |
+| `URL_IMPORT_ALLOW_PRIVATE` | nein | `1` erlaubt den Import per Link auch von Adressen im eigenen Netz (z. B. `192.168.…`). Standard aus. |
 | `BACKUP_KEEP` | nein | Anzahl automatischer Sicherungen in `/data/backups`, Standard `30`. `0` schaltet sie aus. |
 | `PUID` / `PGID` | nein | Besitzer der Dateien in `/data`, Standard `99`/`100` (Unraid nobody:users). |
 | `PORT` | nein | Interner Port, Standard `8080`. |
+
+### Rezepte per Link holen
+
+Unter **Importieren** die Adresse einer Rezeptseite einfügen und **Rezept holen** drücken. Fast jede Rezeptseite, ob Chefkoch, Kochblog oder Zeitschrift, liefert das Rezept unsichtbar als strukturierte Daten mit (schema.org „Recipe“). NomNomZilla liest daraus Titel, Beschreibung, Portionen, Zeit, Zutaten mit Mengen und die Schritte. Zeitangaben in den Schritten werden **fett**, damit der Kochmodus Timer daraus macht. Kategorie, Ernährung, Hauptzutat und Illustration werden wie beim PDF-Import geschätzt. Das Rezept öffnet sich zum Prüfen im Editor, im Rezept steht danach ein Link zur Quelle.
+
+- Das läuft ohne Claude und ohne API-Schlüssel. Der Container braucht dafür Internet, denn der Server ruft die Seite ab (so gibt es keine Probleme mit gesperrten Zugriffen aus dem Browser).
+- Seiten ohne Rezeptdaten liest der Claude-Import, falls er scharfgeschaltet ist. Sonst meldet die App, dass auf der Seite keine Daten stecken.
+- Adressen im eigenen Netz werden nicht abgerufen, damit niemand über NomNomZilla ins Heimnetz greifen kann. Wer zum Beispiel aus einem eigenen Rezeptserver importieren will, setzt `URL_IMPORT_ALLOW_PRIVATE=1`.
 
 ### Eigene Rezeptkarten hochladen
 

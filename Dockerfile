@@ -22,7 +22,7 @@ ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
 ARG BUILD_SHA=
 ENV BUILD_SHA=$BUILD_SHA
 WORKDIR /app
-COPY server.js VERSION ./
+COPY server.js recipeurl.js VERSION ./
 COPY seed ./seed
 COPY public ./public
 COPY --from=vendor /v/out ./public/vendor
