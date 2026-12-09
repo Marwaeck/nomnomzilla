@@ -147,6 +147,80 @@ function purgeTrash() {
   return n;
 }
 const trashInfo = () => ({ days: TRASH_DAYS, count: trash.size });
+// ---------- Sicherungen in der App ----------
+// Die App kann die Sicherungen auflisten, ansehen und einzelne Rezepte oder
+// den ganzen Stand zurückholen. Vor jedem Zurückholen wird der aktuelle Stand
+// als vor-wiederherstellung-JJJJ-MM-TT-HHMMSS.json abgelegt (die letzten 5),
+// so lässt sich auch das Zurückholen selbst wieder rückgängig machen.
+const BACKUP_NAME = /^(recipes-\d{4}-\d{2}-\d{2}|vor-wiederherstellung-\d{4}-\d{2}-\d{2}-\d{6}(?:-\d{1,3})?)\.json$/;
+const UNDO_KEEP = 5;
+const backupCache = new Map();
+function readBackup(name) {
+  if (!BACKUP_NAME.test(name)) return null;
+  const file = path.join(BACKUP_DIR, name);
+  let st; try { st = fs.statSync(file); } catch { return null; }
+  const c = backupCache.get(name);
+  if (c && c.mtime === st.mtimeMs && c.size === st.size) return c;
+  let list; try { list = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
+  if (!Array.isArray(list)) return null;
+  const e = { name, mtime: st.mtimeMs, size: st.size, list: list.filter(r => r && r.id) };
+  backupCache.set(name, e);
+  return e;
+}
+function allBackups() {
+  let files; try { files = fs.readdirSync(BACKUP_DIR).filter(f => BACKUP_NAME.test(f)); } catch { files = []; }
+  return files.map(readBackup).filter(Boolean).map(b => {
+    const undo = b.name.startsWith('vor-');
+    const d = b.name.match(/(\d{4})-(\d{2})-(\d{2})(?:-(\d{2})(\d{2})(\d{2})(?:-(\d+))?)?/);
+    return { name: b.name, kind: undo ? 'undo' : 'daily', date: `${d[1]}-${d[2]}-${d[3]}`, time: d[4] ? `${d[4]}:${d[5]}` : null, key: `${d[1]}${d[2]}${d[3]}${d[4] || ''}${d[5] || ''}${d[6] || ''}${String(d[7] || 1).padStart(3, '0')}`, at: b.mtime, count: b.list.length, size: b.size };
+  }).sort((a, b) => b.key.localeCompare(a.key));
+}
+// Vergleich ohne Felder, die sich bei jedem Speichern ändern
+const canon = v => Array.isArray(v) ? `[${v.map(canon).join(',')}]`
+  : v && typeof v === 'object' ? `{${Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',')}}` : JSON.stringify(v ?? null);
+const sameRecipe = (a, b) => { const s = r => { const { rev, updatedAt, updatedBy, restoredAt, restoredBy, ...x } = r; return canon(x); }; return s(a) === s(b); };
+function backupDetail(b) {
+  const ids = new Set(b.list.map(r => r.id));
+  const items = b.list.map(r => {
+    const cur = recipes.get(r.id);
+    return { id: r.id, title: r.title || 'Ohne Titel', category: r.category || '', updatedAt: r.updatedAt || null, updatedBy: r.updatedBy || '', state: !cur ? 'missing' : sameRecipe(cur, r) ? 'same' : 'changed' };
+  });
+  const added = [...recipes.values()].filter(r => !ids.has(r.id)).map(r => ({ id: r.id, title: r.title || 'Ohne Titel' }));
+  return { name: b.name, count: b.list.length, items, added };
+}
+function snapshotBeforeRestore() {
+  fs.mkdirSync(BACKUP_DIR, { recursive: true });
+  const d = new Date(), t = [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join('');
+  let name = `vor-wiederherstellung-${day(d)}-${t}.json`;
+  for (let i = 2; fs.existsSync(path.join(BACKUP_DIR, name)) && i < 1000; i++) name = `vor-wiederherstellung-${day(d)}-${t}-${i}.json`;
+  fs.writeFileSync(path.join(BACKUP_DIR, name), JSON.stringify([...recipes.values()], null, 1));
+  const undo = allBackups().filter(b => b.kind === 'undo').map(b => b.name).reverse();
+  for (const f of undo.slice(0, Math.max(0, undo.length - UNDO_KEEP))) { fs.unlinkSync(path.join(BACKUP_DIR, f)); backupCache.delete(f); }
+  return name;
+}
+function restoreBackup(b, { ids, all, by }) {
+  const undo = snapshotBeforeRestore();
+  const now = Date.now(), who = String(by || '').slice(0, 24);
+  const before = recipes;
+  const put = r => { const cur = before.get(r.id); recipes.set(r.id, { ...r, rev: Math.max(cur?.rev || 0, r.rev || 0) + 1, restoredAt: now, restoredBy: who }); };
+  let n = 0;
+  if (all) { recipes = new Map(); for (const r of b.list) { put(r); n++; } }
+  else { const want = new Set((Array.isArray(ids) ? ids : []).map(String)); for (const r of b.list) if (want.has(r.id)) { put(r); n++; } }
+  let tr = false;
+  for (const id of recipes.keys()) if (trash.delete(id)) tr = true;
+  if (tr) persistTrash();
+  if (n || all) { persist(); broadcast(); }
+  return { restored: n, undo };
+}
+
+// ---------- Gleichzeitiges Bearbeiten ----------
+// Jedes Rezept hat eine Änderungsnummer rev. Der Editor schickt beim Speichern
+// die Nummer mit, die er beim Öffnen gesehen hat (_base). Hat inzwischen jemand
+// anderes gespeichert, antwortet der Server mit 409 und dem aktuellen Stand.
+// Sterne, Herzen, „gekocht“, eigene Fotos und Notizen zählen nicht als Bearbeitung, damit sie keine
+// Warnung auslösen, und bleiben beim Speichern aus dem Editor erhalten.
+const META_KEYS = ['ratings', 'cookedAt', 'cookCount', 'photos', 'notes'];
+const onlyMeta = o => Object.keys(o).every(k => META_KEYS.includes(k));
 
 load();
 loadPlan();
@@ -174,7 +248,7 @@ function readBody(req) {
     req.on('error', reject);
   });
 }
-const clean = o => { const r = { ...(o && typeof o === 'object' ? o : {}) }; delete r.id; return r; };
+const clean = o => { const r = { ...(o && typeof o === 'object' ? o : {}) }; delete r.id; delete r._base; delete r._force; return r; };
 const newId = () => crypto.randomBytes(9).toString('base64url');
 function authorized(req) {
   if (!APP_PASSWORD) return true;
@@ -288,11 +362,23 @@ async function api(req, res, url) {
       });
     }
   }
+  if (p === '/api/backups' && req.method === 'GET') return send(res, 200, { keep: BACKUP_KEEP, items: allBackups() });
+  const bm = /^\/api\/backups\/([\w.-]{1,80})(\/restore)?$/.exec(p);
+  if (bm) {
+    const b = readBackup(bm[1]);
+    if (!b) return send(res, 404, { code: 'not_found' });
+    if (!bm[2] && req.method === 'GET') {
+      const one = url.searchParams.get('id');
+      if (one) { const r = b.list.find(x => x.id === one); return r ? send(res, 200, r) : send(res, 404, { code: 'not_found' }); }
+      return send(res, 200, backupDetail(b));
+    }
+    if (bm[2] && req.method === 'POST') return send(res, 200, restoreBackup(b, await readBody(req)));
+  }
   if (p === '/api/recipes' && req.method === 'GET') return send(res, 200, [...recipes.values()]);
   if (p === '/api/recipes' && req.method === 'POST') {
     const body = await readBody(req);
     const list = Array.isArray(body) ? body : [body];
-    const ids = list.map(r => { let id = r?.id && !recipes.has(r.id) ? String(r.id) : newId(); recipes.set(id, { ...clean(r), id }); return id; });
+    const ids = list.map(r => { let id = r?.id && !recipes.has(r.id) ? String(r.id) : newId(); recipes.set(id, { ...clean(r), id, rev: 1 }); return id; });
     persist(); broadcast();
     return send(res, 201, Array.isArray(body) ? { ids } : { id: ids[0] });
   }
@@ -300,8 +386,18 @@ async function api(req, res, url) {
   if (m) {
     const id = m[1], cur = recipes.get(id);
     if (req.method === 'GET') return cur ? send(res, 200, cur) : send(res, 404, { code: 'not_found' });
-    if (req.method === 'PUT') { recipes.set(id, { ...clean(await readBody(req)), id }); persist(); broadcast(); return send(res, 200, { id }); }
-    if (req.method === 'PATCH') { if (!cur) return send(res, 404, { code: 'not_found' }); recipes.set(id, { ...cur, ...clean(await readBody(req)), id }); persist(); broadcast(); return send(res, 200, { id }); }
+    if (req.method === 'PUT') {
+      const body = await readBody(req), checked = typeof body?._base === 'number';
+      if (cur && checked && !body._force && (cur.rev || 0) !== body._base) return send(res, 409, { code: 'conflict', current: cur });
+      const next = { ...clean(body), id, rev: (cur?.rev || 0) + 1 };
+      if (cur && checked) for (const k of META_KEYS) { if (k in cur) next[k] = cur[k]; else delete next[k]; }
+      recipes.set(id, next); persist(); broadcast(); return send(res, 200, { id, rev: next.rev });
+    }
+    if (req.method === 'PATCH') {
+      if (!cur) return send(res, 404, { code: 'not_found' });
+      const ch = clean(await readBody(req)), rev = onlyMeta(ch) ? cur.rev || 0 : (cur.rev || 0) + 1;
+      recipes.set(id, { ...cur, ...ch, id, rev }); persist(); broadcast(); return send(res, 200, { id, rev });
+    }
     if (req.method === 'DELETE') {
       if (cur && TRASH_DAYS) { trash.set(id, { ...cur, id, deletedAt: Date.now() }); persistTrash(); }
       recipes.delete(id); persist(); broadcast();
@@ -321,7 +417,7 @@ async function api(req, res, url) {
     if (t[2] && req.method === 'POST') {
       const { deletedAt, ...r } = item;
       const nid = recipes.has(id) ? newId() : id;
-      recipes.set(nid, { ...r, id: nid }); trash.delete(id);
+      recipes.set(nid, { ...r, id: nid, rev: (r.rev || 0) + 1 }); trash.delete(id);
       persist(); persistTrash(); broadcast();
       return send(res, 200, { id: nid });
     }
