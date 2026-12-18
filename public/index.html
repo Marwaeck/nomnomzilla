@@ -85,6 +85,8 @@ button{cursor:pointer}
 .tools select{height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);padding:0 10px;font-size:16px}
 .chip{height:40px;border-radius:20px;border:1.5px solid var(--line);background:var(--panel);padding:0 14px;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tile .spb{position:absolute;left:12px;top:10px;z-index:2;font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px;background:#7A4FB5;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.tile .spb[data-sp=Maria]{background:#C2477E}
 .count{margin-left:auto;font-size:14px;color:var(--mute)}
 .group h2{font-size:26px;margin:28px 0 14px;display:flex;gap:10px;align-items:baseline}
 .group h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
@@ -249,11 +251,14 @@ form.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px
       <option value="tags">Stichwort</option>
       <option value="rating">Bewertung</option>
       <option value="fav">Lieblinge von …</option>
+      <option value="special">Maya- und Maria-Special</option>
       <option value="none">Nicht gruppieren (A–Z)</option>
     </select>
     <button class="chip" type="button" id="fVeg" aria-pressed="false">Vegetarisch</button>
     <button class="chip" type="button" id="fQuick" aria-pressed="false">Bis 30 Min.</button>
     <button class="chip" type="button" id="fFav" aria-pressed="false">♥ Lieblinge</button>
+    <button class="chip sp" type="button" data-sp="Maya" aria-pressed="false">✦ Maya-Special</button>
+    <button class="chip sp" type="button" data-sp="Maria" aria-pressed="false">✦ Maria-Special</button>
     <button class="chip" type="button" id="selBtn" aria-pressed="false">Mehrere auswählen</button>
     <button class="chip" type="button" id="bookBtn">Kochbuch als PDF</button>
     <a class="chip" href="api/backup" id="bakDl" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Sicherung herunterladen</a>
@@ -337,6 +342,9 @@ const MAINS=['Pasta','Reis','Kartoffeln','Gemüse','Kürbis','Hülsenfrüchte','
 const DIETS=['mit Fleisch','mit Fisch','vegetarisch','vegan'];
 const DIFFS=['einfach','mittel','anspruchsvoll'];
 const SEASONS=['Frühling','Sommer','Herbst','Winter'];
+// Special: ein Rezept gehört höchstens einer der beiden (nicht beiden zusammen)
+const SPECIALS=['Maya','Maria'];
+const spec=r=>SPECIALS.includes(r?.special)?r.special:'';
 // Dauer lesbar: 45 → „45 Min.“, 90 → „1 Std. 30 Min.“, 1440 → „24 Std.“, 2880 → „48 Std.“
 // Hydration: gespeicherter Wert, sonst live aus Mehl und Wasser berechnet (Pizza, Brot)
 const hyd=r=>+r?.hydration||(window.NNZCard?.guess(r).hydration)||0;
@@ -345,7 +353,7 @@ const dur=m=>{m=Math.round(+m);if(!(m>0))return'';const h=Math.floor(m/60),r=m%6
 let db=null,uid=null,canWrite=true,dl=null,sample=null;
 let recipes=[],loaded=false;
 let trashDays=0,trashItems=[];
-const st={q:'',group:'category',veg:false,quick:false,fav:false,selecting:false,sel:new Set(),open:null,pid:null,por:0};
+const st={q:'',group:'category',veg:false,quick:false,fav:false,sp:'',selecting:false,sel:new Set(),open:null,pid:null,por:0};
 /* ---------- Bewertungen pro Person ---------- */
 let me='';try{me=localStorage.getItem('nnz-me')||''}catch(_){}
 const rt=r=>r?.ratings&&typeof r.ratings==='object'?r.ratings:{};
@@ -375,7 +383,7 @@ function toast(m,act){toastEl.textContent='';const t=document.createElement('spa
 function cardHTML(r){
   const [c]=col(r);
   // Großbuchstaben selbst setzen: html2canvas scheitert an text-transform, wenn „ß“ dabei zu „SS“ wird
-  const label=['Rezeptkarte',r.category,...(r.tags||[]).slice(0,1)].filter(Boolean).map(x=>esc(String(x).toLocaleUpperCase('de-DE'))).join(' · ');
+  const label=['Rezeptkarte',r.category,spec(r)&&spec(r)+'-Special',...(r.tags||[]).slice(0,1)].filter(Boolean).map(x=>esc(String(x).toLocaleUpperCase('de-DE'))).join(' · ');
   const ing=(r.ingredients||[]).map(i=>`<tr><td>${esc(i.a)}</td><td>${esc(i.n)}</td></tr>`).join('');
   const steps=(r.steps||[]).map((s,k)=>`<li><i>${k+1}</i><div>${s.t?`<span class="rc-st">${esc(s.t)}</span> · `:''}${rich(s.x)}</div></li>`).join('');
   return `<div class="rc" style="--rc-c:${c}"><div class="rc-head"><div><p class="rc-label">${label}</p><h1 class="rc-title">${esc(r.title||'Ohne Titel')}</h1>${r.subtitle?`<p class="rc-sub">${esc(r.subtitle)}</p>`:''}</div><svg class="rc-ill" viewBox="0 0 160 120">${ill(r.icon,col(r)[1])}</svg></div>
@@ -436,8 +444,9 @@ function filtered(){
     if(st.veg&&!['vegetarisch','vegan'].includes(r.diet))return false;
     if(st.quick&&!(r.minutes>0&&r.minutes<=30&&!r.doughMinutes))return false;
     if(st.fav&&!isFav(r))return false;
+    if(st.sp&&spec(r)!==st.sp)return false;
     if(!words.length)return true;
-    const hay=norm([r.title,r.subtitle,r.category,r.cuisine,r.mainIngredient,r.diet,r.difficulty,(r.season||[]).join(' '),(r.tags||[]).join(' '),(r.ingredients||[]).map(i=>i.n).join(' '),r.tip,notes(r).map(n=>n.x).join(' ')].join(' '));
+    const hay=norm([r.title,r.subtitle,spec(r)&&spec(r)+'-Special',r.category,r.cuisine,r.mainIngredient,r.diet,r.difficulty,(r.season||[]).join(' '),(r.tags||[]).join(' '),(r.ingredients||[]).map(i=>i.n).join(' '),r.tip,notes(r).map(n=>n.x).join(' ')].join(' '));
     return words.every(w=>hay.includes(w));
   }).sort((a,b)=>String(a.title).localeCompare(String(b.title),'de'));
 }
@@ -447,14 +456,15 @@ function keysFor(r,g){
   if(g==='hydration'){const h=hyd(r);return[!h?'Ohne Hydration':h<60?'Unter 60 %':h<65?'60 bis 64 %':h<70?'65 bis 69 %':h<75?'70 bis 74 %':'75 % und mehr']}
   if(g==='rating'){const a=Math.round(avg(r));return[!a?'Noch nicht bewertet':a===1?'1 Stern':a+' Sterne']}
   if(g==='fav'){const f=favBy(r);return f.length?f:['Ohne Herz']}
+  if(g==='special')return[spec(r)?spec(r)+'-Special':'Kein Special'];
   if(g==='season')return r.season?.length?r.season:['Ganzjährig'];
   if(g==='tags')return r.tags?.length?r.tags:['Ohne Stichwort'];
   return[r[g]||'Ohne Angabe'];
 }
-const ORDER={rating:['5 Sterne','4 Sterne','3 Sterne','2 Sterne','1 Stern'],hydration:['Unter 60 %','60 bis 64 %','65 bis 69 %','70 bis 74 %','75 % und mehr'],dough:['Am selben Tag (bis 4 Std.)','Über Nacht (bis 18 Std.)','Rund 24 Stunden','Rund 48 Stunden','Länger als 2 Tage'],time:['Bis 20 Minuten','21 bis 45 Minuten','Über 45 Minuten','Ohne Zeitangabe'],season:[...SEASONS,'Ganzjährig'],difficulty:DIFFS,category:CATS,diet:DIETS};
+const ORDER={special:['Maya-Special','Maria-Special','Kein Special'],rating:['5 Sterne','4 Sterne','3 Sterne','2 Sterne','1 Stern'],hydration:['Unter 60 %','60 bis 64 %','65 bis 69 %','70 bis 74 %','75 % und mehr'],dough:['Am selben Tag (bis 4 Std.)','Über Nacht (bis 18 Std.)','Rund 24 Stunden','Rund 48 Stunden','Länger als 2 Tage'],time:['Bis 20 Minuten','21 bis 45 Minuten','Über 45 Minuten','Ohne Zeitangabe'],season:[...SEASONS,'Ganzjährig'],difficulty:DIFFS,category:CATS,diet:DIETS};
 function tile(r){
   const [c]=col(r);const sel=st.sel.has(r.id);
-  return `<button class="tile${sel?' sel':''}" type="button" data-id="${esc(r.id)}" style="--c:${c}"><span class="ck">${sel?'✓':''}</span><div class="tt"><span>${isFav(r)?'<b class="hf" aria-label="Liebling">♥</b> ':''}${esc(r.category||'Rezept')}</span>${photos(r).length?`<img class="ph" src="${esc(photoUrl(photos(r).at(-1).f))}" alt="" loading="lazy">`:svg(r)}</div><div class="tb"><h3>${esc(r.title||'Ohne Titel')}</h3>${r.subtitle?`<p>${esc(r.subtitle)}</p>`:''}<div class="m">${avg(r)?`<span>★ ${esc(de1(avg(r)))}</span>`:''}${r.doughMinutes?`<span>Teig ${esc(dur(r.doughMinutes))}</span>`:''}${hyd(r)?`<span>${esc(hyd(r))} % Hydration</span>`:''}${r.minutes?`<span>${esc(dur(r.minutes))}</span>`:''}${r.diet?`<span>${esc(r.diet)}</span>`:''}${r.difficulty?`<span>${esc(r.difficulty)}</span>`:''}</div></div></button>`;
+  return `<button class="tile${sel?' sel':''}" type="button" data-id="${esc(r.id)}" style="--c:${c}"><span class="ck">${sel?'✓':''}</span><div class="tt"><span>${isFav(r)?'<b class="hf" aria-label="Liebling">♥</b> ':''}${esc(r.category||'Rezept')}</span>${spec(r)?`<em class="spb" data-sp="${esc(spec(r))}">✦ ${esc(spec(r))}-Special</em>`:''}${photos(r).length?`<img class="ph" src="${esc(photoUrl(photos(r).at(-1).f))}" alt="" loading="lazy">`:svg(r)}</div><div class="tb"><h3>${esc(r.title||'Ohne Titel')}</h3>${r.subtitle?`<p>${esc(r.subtitle)}</p>`:''}<div class="m">${avg(r)?`<span>★ ${esc(de1(avg(r)))}</span>`:''}${r.doughMinutes?`<span>Teig ${esc(dur(r.doughMinutes))}</span>`:''}${hyd(r)?`<span>${esc(hyd(r))} % Hydration</span>`:''}${r.minutes?`<span>${esc(dur(r.minutes))}</span>`:''}${r.diet?`<span>${esc(r.diet)}</span>`:''}${r.difficulty?`<span>${esc(r.difficulty)}</span>`:''}</div></div></button>`;
 }
 function render(){
   const list=$('#list');document.body.classList.toggle('selecting',st.selecting);
@@ -482,7 +492,7 @@ function openDetail(id){
   $('#detail').innerHTML=`<div class="detail"><div class="pv" id="pv">${cardHTML(r)}</div><div class="side">
    <h2 id="dTitle">${esc(r.title)}</h2>${r.subtitle?`<p style="margin:0">${esc(r.subtitle)}</p>`:''}
    ${/^https?:\/\//i.test(r0.sourceUrl||'')?`<p class="note" style="margin:4px 0 0">Quelle: <a href="${esc(r0.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(new URL(r0.sourceUrl).hostname.replace(/^www\./,''))}</a></p>`:''}
-   <dl><dt>Kategorie</dt><dd>${esc(r.category||'–')}</dd>${r.doughMinutes?`<dt>Teigzeit</dt><dd>${esc(dur(r.doughMinutes))}</dd>`:''}${hyd(r)?`<dt>Hydration</dt><dd>${esc(hyd(r))} %</dd>`:''}<dt>Küche</dt><dd>${esc(r.cuisine||'–')}</dd><dt>Ernährung</dt><dd>${esc(r.diet||'–')}</dd><dt>Hauptzutat</dt><dd>${esc(r.mainIngredient||'–')}</dd><dt>Schwierigkeit</dt><dd>${esc(r.difficulty||'–')}</dd><dt>Saison</dt><dd>${esc(r.season?.length?r.season.join(', '):'ganzjährig')}</dd><dt>Stichworte</dt><dd>${esc((r.tags||[]).join(', ')||'–')}</dd><dt>Zuletzt gekocht</dt><dd>${esc(since(r.cookedAt))}${r.cookCount?` · ${esc(r.cookCount)}×`:''}</dd></dl>
+   <dl><dt>Kategorie</dt><dd>${esc(r.category||'–')}</dd>${spec(r)?`<dt>Special</dt><dd>✦ ${esc(spec(r))}-Special</dd>`:''}${r.doughMinutes?`<dt>Teigzeit</dt><dd>${esc(dur(r.doughMinutes))}</dd>`:''}${hyd(r)?`<dt>Hydration</dt><dd>${esc(hyd(r))} %</dd>`:''}<dt>Küche</dt><dd>${esc(r.cuisine||'–')}</dd><dt>Ernährung</dt><dd>${esc(r.diet||'–')}</dd><dt>Hauptzutat</dt><dd>${esc(r.mainIngredient||'–')}</dd><dt>Schwierigkeit</dt><dd>${esc(r.difficulty||'–')}</dd><dt>Saison</dt><dd>${esc(r.season?.length?r.season.join(', '):'ganzjährig')}</dd><dt>Stichworte</dt><dd>${esc((r.tags||[]).join(', ')||'–')}</dd><dt>Zuletzt gekocht</dt><dd>${esc(since(r.cookedAt))}${r.cookCount?` · ${esc(r.cookCount)}×`:''}</dd></dl>
    <div class="por" role="group" aria-label="Portionen umrechnen"><span>${b?'Portionen':'Menge'}</span><button class="pb" type="button" data-a="pm" aria-label="Weniger">−</button><output aria-live="polite">${b?esc(de1(cur)):'× '+esc(de1(st.por||1))}</output><button class="pb" type="button" data-a="pp" aria-label="Mehr">+</button>${st.por&&st.por!==(b||1)?`<button class="reset" type="button" data-a="p0">zurück auf ${b?esc(de1(b)):'× 1'}</button>`:''}</div>
    ${st.por&&st.por!==(b||1)?'<p class="note" style="margin:0 0 6px">Zutaten, Karte, Export und Kochmodus sind umgerechnet. Mengen im Text der Schritte nicht.</p>':''}
    <div class="rate"><div class="row1"${canWrite?'':' hidden'}><button class="fav" type="button" data-a="fav" aria-pressed="${!!mine.fav}" aria-label="Liebling">${mine.fav?'♥':'♡'}</button><div class="stars" role="group" aria-label="Deine Sterne">${[1,2,3,4,5].map(n=>`<button type="button" data-a="star" data-n="${n}" class="${n<=(mine.stars||0)?'on':''}" aria-label="${n} ${n>1?'Sterne':'Stern'}" aria-pressed="${n===(mine.stars||0)}">★</button>`).join('')}</div><span class="note" style="margin:0">${me?esc(me):'<button class="reset" type="button" data-a="me">Wer bist du?</button>'}</span></div>
@@ -624,6 +634,7 @@ function openEditor(r,isNew=false){
   <div class="f w"><label for="e_title">Titel</label><input id="e_title" required value="${esc(v.title)}"></div>
   <div class="f w"><label for="e_sub">Untertitel</label><input id="e_sub" value="${esc(v.subtitle)}" placeholder="Ein Satz, der Lust macht"></div>
   <div class="f"><label for="e_cat">Kategorie</label><input id="e_cat" list="l_cat" value="${esc(v.category)}">${dl_('l_cat',CATS)}</div>
+  <div class="f"><label for="e_sp">Special</label><select id="e_sp"><option value="">kein Special</option>${SPECIALS.map(n=>`<option value="${n}"${spec(v)===n?' selected':''}>${n}-Special</option>`).join('')}</select><small>Entweder Maya oder Maria</small></div>
   <div class="f"><label for="e_cui">Küche</label><input id="e_cui" list="l_cui" value="${esc(v.cuisine)}">${dl_('l_cui',CUIS)}</div>
   <div class="f"><label for="e_diet">Ernährung</label><select id="e_diet"><option value="">–</option>${DIETS.map(d=>`<option${v.diet===d?' selected':''}>${d}</option>`).join('')}</select></div>
   <div class="f"><label for="e_main">Hauptzutat</label><input id="e_main" list="l_main" value="${esc(v.mainIngredient)}">${dl_('l_main',MAINS)}</div>
@@ -648,7 +659,7 @@ $('#ed').addEventListener('click',e=>{const b=e.target.closest('.sw,.ic');if(!b)
 $('#ed').addEventListener('submit',async e=>{
   e.preventDefault();if(!db){$('#e_note').textContent='Speichern ist gerade nicht möglich.';return}
   const val=id=>$(id).value.trim();
-  const r={...editing.base,title:val('#e_title'),subtitle:val('#e_sub'),category:val('#e_cat'),cuisine:val('#e_cui'),diet:val('#e_diet'),mainIngredient:val('#e_main'),minutes:+val('#e_min')||null,doughMinutes:Math.round(+val('#e_dough').replace(',','.')*60)||null,hydration:Math.round(+val('#e_hyd').replace(',','.'))||null,difficulty:val('#e_diff'),servings:val('#e_serv'),cookware:val('#e_cw'),
+  const r={...editing.base,title:val('#e_title'),subtitle:val('#e_sub'),category:val('#e_cat'),special:val('#e_sp'),cuisine:val('#e_cui'),diet:val('#e_diet'),mainIngredient:val('#e_main'),minutes:+val('#e_min')||null,doughMinutes:Math.round(+val('#e_dough').replace(',','.')*60)||null,hydration:Math.round(+val('#e_hyd').replace(',','.'))||null,difficulty:val('#e_diff'),servings:val('#e_serv'),cookware:val('#e_cw'),
     season:[...document.querySelectorAll('[name=season]:checked')].map(x=>x.value),tags:val('#e_tags').split(',').map(s=>s.trim()).filter(Boolean),
     ingredients:parseIng($('#e_ing').value),steps:parseSteps($('#e_steps').value),tip:val('#e_tip'),
     color:$('#e_col [aria-pressed=true]')?.dataset.v||'lachs',icon:$('#e_ic [aria-pressed=true]')?.dataset.v||'topf',updatedAt:Date.now(),updatedBy:me||uid};
@@ -667,7 +678,7 @@ async function saveEdit(r,force){
     $('#e_note').textContent=err?.code==='quota_exceeded'?'Das Rezeptbuch ist voll.':'Speichern fehlgeschlagen. Hast du Bearbeitungsrechte?'}
 }
 /* Gleichzeitiges Bearbeiten: jemand anderes hat das Rezept gespeichert, während der Editor offen war */
-const EDIT_FIELDS={title:'Titel',subtitle:'Untertitel',category:'Kategorie',cuisine:'Küche',diet:'Ernährung',mainIngredient:'Hauptzutat',minutes:'Zeit',doughMinutes:'Teigzeit',hydration:'Hydration',difficulty:'Schwierigkeit',servings:'Menge',cookware:'Kochgeschirr',season:'Saison',tags:'Stichworte',ingredients:'Zutaten',steps:'Zubereitung',tip:'Tipp',color:'Farbe',icon:'Illustration'};
+const EDIT_FIELDS={title:'Titel',subtitle:'Untertitel',category:'Kategorie',special:'Special',cuisine:'Küche',diet:'Ernährung',mainIngredient:'Hauptzutat',minutes:'Zeit',doughMinutes:'Teigzeit',hydration:'Hydration',difficulty:'Schwierigkeit',servings:'Menge',cookware:'Kochgeschirr',season:'Saison',tags:'Stichworte',ingredients:'Zutaten',steps:'Zubereitung',tip:'Tipp',color:'Farbe',icon:'Illustration'};
 function changedFields(a,b){return Object.entries(EDIT_FIELDS).filter(([k])=>JSON.stringify(a?.[k]??null)!==JSON.stringify(b?.[k]??null)).map(([,l])=>l)}
 function whoWhen(cur){const t=cur?.updatedAt?new Date(cur.updatedAt):null;const same=t&&new Date().toDateString()===t.toDateString();
   return `${cur?.updatedBy&&cur.updatedBy!=='familie'?` von ${esc(cur.updatedBy)}`:''}${t?(same?` um ${t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr`:` am ${t.toLocaleDateString('de-DE')}`):''}`}
@@ -925,6 +936,8 @@ let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{
 $('#grp').addEventListener('change',e=>{st.group=e.target.value;try{localStorage.setItem('rb.group',st.group)}catch(_){}render()});
 const tog=(id,k)=>$(id).addEventListener('click',e=>{st[k]=!st[k];e.currentTarget.setAttribute('aria-pressed',st[k]);if(k==='selecting'){st.sel.clear();updSel()}render()});
 tog('#fVeg','veg');tog('#fQuick','quick');tog('#fFav','fav');tog('#selBtn','selecting');
+// Maya-/Maria-Special: höchstens einer der beiden Filter aktiv
+document.querySelectorAll('.chip.sp').forEach(b=>b.addEventListener('click',()=>{st.sp=st.sp===b.dataset.sp?'':b.dataset.sp;document.querySelectorAll('.chip.sp').forEach(x=>x.setAttribute('aria-pressed',x.dataset.sp===st.sp));render()}));
 $('#list').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const id=t.dataset.id;
   if(st.selecting){st.sel.has(id)?st.sel.delete(id):st.sel.add(id);updSel();render()}else openDetail(id)});
 // Kategorie (nur wenn leer, Pizza immer), Ernährung, Hauptzutat und Teigzeit mit der aktuellen Schätzung neu setzen
