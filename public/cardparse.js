@@ -6,7 +6,7 @@
 (function (g) {
   'use strict';
   const TAG = 'nnz1:';
-  const FIELDS = ['title', 'subtitle', 'category', 'cuisine', 'diet', 'mainIngredient', 'minutes', 'doughMinutes', 'hydration', 'difficulty', 'season', 'servings', 'cookware', 'tags', 'ingredients', 'steps', 'tip', 'color', 'icon'];
+  const FIELDS = ['title', 'subtitle', 'category', 'special', 'cuisine', 'diet', 'mainIngredient', 'minutes', 'doughMinutes', 'hydration', 'difficulty', 'season', 'servings', 'cookware', 'tags', 'ingredients', 'steps', 'tip', 'color', 'icon'];
 
   // ---------- Metadaten ----------
   const b64enc = s => { const b = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(t); };
@@ -145,13 +145,17 @@
       const txt = spaced ? tok.join('') : tok.join(' ');
       return known.find(k => squash(k) === squash(txt)) || titleCase(txt);
     }).filter(Boolean).slice(1);
+    // „Maya-Special“ / „Maria-Special“ auf der Karte zurück ins Feld special
+    let special = '';
+    const si = parts.findIndex(p => /^(MAYA|MARIA)-?SPECIAL$/.test(squash(p)));
+    if (si >= 0) { special = squash(parts[si]).startsWith('MAYA') ? 'Maya' : 'Maria'; parts.splice(si, 1); }
     let category = '';
     if (parts.length) {
       const c = CATS.find(c => squash(c) === squash(parts[0]));
       const a = CAT_ALIAS[squash(parts[0])];
       if (c) { category = c; parts.shift(); } else if (a && CATS.includes(a)) { category = a; if (squash(parts[0]).startsWith(squash(a))) parts.shift(); } // „Kuchen“ bleibt als Stichwort, „Suppen“ nicht
     }
-    return { category, tags: parts };
+    return { category, tags: parts, special };
   }
   // Kästen (Tipp, Hinweis, Backform …): erste Zeile ist die Überschrift
   function boxText(ls) {
@@ -268,7 +272,7 @@
     }
     const metaNotes = meta.filter(m => !m.used && m.v).map(m => `${m.label}: ${m.v}`);
 
-    const { category, tags } = parseLabel(labelLine ? labelText(lines(labelLine.items, false)[0]) : '', CATS, opt.tags || []);
+    const { category, tags, special } = parseLabel(labelLine ? labelText(lines(labelLine.items, false)[0]) : '', CATS, opt.tags || []);
     const ingredients = [], steps = [], boxes = [];
 
     if (hZ) {
@@ -362,7 +366,7 @@
       }
     }
     if (!ings.length && !outSteps.length) return null;
-    return { title, subtitle, category, tags, servings, minutes, ...(doughMinutes ? { doughMinutes } : {}), ...(hydration > 0 ? { hydration } : {}), cookware, ingredients: ings, steps: outSteps, tip, ...extra };
+    return { title, subtitle, category, ...(special ? { special } : {}), tags, servings, minutes, ...(doughMinutes ? { doughMinutes } : {}), ...(hydration > 0 ? { hydration } : {}), cookware, ingredients: ings, steps: outSteps, tip, ...extra };
   }
 
   // ---------- Merkmale schätzen, die nicht auf der Karte stehen ----------
