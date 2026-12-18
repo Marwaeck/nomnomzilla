@@ -760,18 +760,20 @@ const PROMPT_HEAD=`Erkenne alle Rezepte im folgenden Material und antworte nur m
 {"title":string,"subtitle":string (ein appetitlicher Satz),"category":eins von ${JSON.stringify(CATS)},"cuisine":string,"diet":eins von ${JSON.stringify(DIETS)},"mainIngredient":string,"minutes":number (Arbeits- und Garzeit ohne lange Teigruhe),"doughMinutes":number oder null (nur bei Hefeteig mit langer Geh-/Reifezeit wie Pizza oder Brot: diese Teigzeit in Minuten, z. B. 24 Stunden = 1440; nicht in minutes einrechnen),"hydration":number oder null (nur bei Pizza- und Brotteig: Wasser geteilt durch Mehl in Prozent, z. B. 650 g Wasser auf 1000 g Mehl = 65; Vorteig mitrechnen),"difficulty":eins von ${JSON.stringify(DIFFS)},"season":Array aus ${JSON.stringify(SEASONS)} (leer wenn ganzjährig),"servings":string wie "ca. 4 Portionen","cookware":string wie "1 großer Topf","tags":Array kurzer Stichworte,"ingredients":[{"a":Menge mit Einheit oder "nach Bedarf","n":Zutat}],"steps":[{"t":Kurztitel 2-3 Wörter,"x":Beschreibung, Zeitangaben mit **fett**}],"tip":string oder "","color":eins von ${JSON.stringify(Object.keys(COLORS))} (bei einer farbigen Kopfzeile die nächstliegende: lachs=#F2A68F, kuerbis=#F5B567, salbei=#B9CDAA, butter=#F3DB8C, himmel=#AFCBE0, beere=#E3A6B8; sonst passend zum Gericht),"icon":eins von ${JSON.stringify(Object.keys(ICONS))}}
 `;
 const S=(v,n=300)=>String(v??'').slice(0,n);
-function normRecipe(o){return{title:S(o.title,120)||'Ohne Titel',subtitle:S(o.subtitle),category:S(o.category,40),cuisine:S(o.cuisine,40),diet:DIETS.includes(o.diet)?o.diet:'',mainIngredient:S(o.mainIngredient,40),minutes:+o.minutes>0?Math.round(+o.minutes):null,doughMinutes:+o.doughMinutes>0?Math.round(+o.doughMinutes):null,hydration:+o.hydration>0&&+o.hydration<=150?Math.round(+o.hydration):null,difficulty:DIFFS.includes(o.difficulty)?o.difficulty:'',season:Array.isArray(o.season)?o.season.filter(s=>SEASONS.includes(s)):[],servings:S(o.servings,60),cookware:S(o.cookware,60),tags:Array.isArray(o.tags)?o.tags.map(t=>S(t,30)).filter(Boolean).slice(0,6):[],
+function normRecipe(o){return{title:S(o.title,120)||'Ohne Titel',subtitle:S(o.subtitle),category:S(o.category,40),...(spec(o)?{special:spec(o)}:{}),cuisine:S(o.cuisine,40),diet:DIETS.includes(o.diet)?o.diet:'',mainIngredient:S(o.mainIngredient,40),minutes:+o.minutes>0?Math.round(+o.minutes):null,doughMinutes:+o.doughMinutes>0?Math.round(+o.doughMinutes):null,hydration:+o.hydration>0&&+o.hydration<=150?Math.round(+o.hydration):null,difficulty:DIFFS.includes(o.difficulty)?o.difficulty:'',season:Array.isArray(o.season)?o.season.filter(s=>SEASONS.includes(s)):[],servings:S(o.servings,60),cookware:S(o.cookware,60),tags:Array.isArray(o.tags)?o.tags.map(t=>S(t,30)).filter(Boolean).slice(0,6):[],
   ingredients:Array.isArray(o.ingredients)?o.ingredients.slice(0,60).map(i=>({a:S(i?.a,40),n:S(i?.n,120)})).filter(i=>i.n):[],steps:Array.isArray(o.steps)?o.steps.slice(0,30).map(s=>({t:S(s?.t,50),x:S(s?.x,1500)})).filter(s=>s.x):[],tip:S(o.tip,1500),color:COLORS[o.color]?o.color:'lachs',icon:ICONS[o.icon]?o.icon:'topf'}}
+// Import darf nie endlos hängen: jeder Schritt bekommt eine Höchstdauer
+const within=(p,ms,code)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code}),ms))]);
 async function askRecipes(material,images){
   const opts={modelTier:'default'};if(images?.length)opts.images=images;
-  const o=await sample.json(PROMPT_HEAD+(images?.length?'\nDie Rezepte stehen auf den beigefügten Seitenbildern.':'')+(material?'\nMaterial:\n'+material.slice(0,15000):''),opts);
+  const o=await within(sample.json(PROMPT_HEAD+(images?.length?'\nDie Rezepte stehen auf den beigefügten Seitenbildern.':'')+(material?'\nMaterial:\n'+material.slice(0,15000):''),opts),180000,'timeout');
   const arr=Array.isArray(o)?o:Array.isArray(o?.recipes)?o.recipes:(o?.title?[o]:[]);
   return arr.filter(x=>x&&typeof x==='object'&&x.title).map(normRecipe).map(r=>r.hydration?r:{...r,hydration:window.NNZCard.guess(r).hydration||null});
 }
 const fatal=c=>['not_granted','sampling_disabled','capability_disabled','capability_removed','not_declared'].includes(c);
 function impFail(e){
   if(fatal(e?.code)){sample=null;impMode();$('#impNote').textContent='Der Claude-Import ist gerade nicht verfügbar. Eigene Rezeptkarten funktionieren weiter.';return true}
-  $('#impNote').textContent=e?.code==='rate_limited'?'Gerade zu viele Anfragen, bitte später nochmal.':e?.code==='image_rejected'?'Eine Seite ließ sich nicht als Bild senden.':'Das hat nicht geklappt. Versuch es nochmal.';return false
+  $('#impNote').textContent=e?.code==='timeout'?'Claude hat zu lange gebraucht. Versuch es nochmal.':e?.code==='rate_limited'?'Gerade zu viele Anfragen, bitte später nochmal.':e?.code==='image_rejected'?'Eine Seite ließ sich nicht als Bild senden.':'Das hat nicht geklappt. Versuch es nochmal.';return false
 }
 let busy=false;
 $('#impGo').addEventListener('click',async()=>{
@@ -815,17 +817,17 @@ async function headColor(page){
     return window.NNZCard.nearestColor([d[0],d[1],d[2]],COLORS)}catch(e){return null}
 }
 async function readPdf(file,log){
-  const lib=await pdfjs();const doc=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+  const lib=await within(pdfjs(),30000,'timeout');const doc=await within(lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise,60000,'timeout');
   // 1. Eigener Export: Rezeptdaten stecken in den Metadaten
-  const md=await doc.getMetadata().catch(()=>null);
+  const md=await within(doc.getMetadata(),20000,'timeout').catch(()=>null);
   const emb=window.NNZCard.unpack(md?.info?.Keywords);
   if(emb?.length){log(`${file.name}: ${emb.length} Rezept${emb.length>1?'e':''} aus einem NomNomZilla-Export`);return emb.map(normRecipe)}
   // 2. Kartenlayout Seite für Seite lesen
   const n=Math.min(doc.numPages,200);const found=[],rest=[];
   for(let i=1;i<=n;i++){
-    const p=await doc.getPage(i);const pi=await window.NNZCard.pageItems(p);
+    log(`${file.name}: Seite ${i} von ${n} …`);const p=await within(doc.getPage(i),20000,'timeout');const pi=await within(window.NNZCard.pageItems(p),30000,'timeout');
     const r=window.NNZCard.parseCard(pi,{cats:CATS,diets:DIETS,diffs:DIFFS,tags:[...new Set(recipes.flatMap(x=>x.tags||[]))]});
-    if(r){const g=window.NNZCard.guess(r);for(const k in g)if(r[k]&&k!=='minutes')delete g[k];found.push(normRecipe({...r,...g,color:await headColor(p)||'lachs'}));continue}
+    if(r){const g=window.NNZCard.guess(r);for(const k in g)if(r[k]&&k!=='minutes')delete g[k];found.push(normRecipe({...r,...g,color:await within(headColor(p),20000,'timeout').catch(()=>null)||'lachs'}));continue}
     rest.push({p,n:i,text:pi.items.length?(await p.getTextContent()).items.map(it=>it.str+(it.hasEOL?'\n':'')).join('').trim():''});
   }
   if(found.length)log(`${file.name}: ${found.length} Rezeptkarte${found.length>1?'n':''} erkannt`);
@@ -841,12 +843,12 @@ async function readPdf(file,log){
 async function handleFiles(files){
   files=[...files].filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
   const note=$('#impNote'),ul=$('#impLog');if(!files.length){note.textContent='Bitte PDF-Dateien wählen.';return}
-  if(busy)return;busy=true;ul.innerHTML='';
+  if(busy){note.textContent='Ein Import läuft noch, bitte kurz warten.';return}busy=true;ul.innerHTML='';
   const log=m=>{const li=document.createElement('li');li.textContent=m;ul.append(li);note.textContent=m};
   const all=[];
   for(const f of files){
     try{const list=await readPdf(f,log);all.push(...list)}
-    catch(e){if(e?.code==='no_images')log(`${f.name}: enthält nur Bilder, die hier nicht an Claude gesendet werden können.`);else if(e?.code){impFail(e);log(`${f.name}: Fehler (${e.code}).`)}else log(`${f.name}: konnte nicht gelesen werden.`)}
+    catch(e){if(e?.code==='timeout')log(`${f.name}: dauert zu lange und wurde abgebrochen.`);else if(e?.code==='no_images')log(`${f.name}: enthält nur Bilder, die hier nicht an Claude gesendet werden können.`);else if(e?.code){impFail(e);log(`${f.name}: Fehler (${e.code}).`)}else log(`${f.name}: konnte nicht gelesen werden.`)}
   }
   busy=false;$('#impFile').value='';
   if(all.length)await finish(all,'PDF');else note.textContent='Keine Rezepte importiert.';
