@@ -127,6 +127,7 @@ Unter **Importieren** die Adresse einer Rezeptseite einfügen und **Rezept holen
 - **Ein einzelnes Rezept** öffnet sich zum Prüfen im Editor. Mehrere werden direkt gespeichert; Rezepte mit einem Titel, den es schon gibt, werden übersprungen.
 - **Einordnung nachbessern:** Unter **Mehrere auswählen** Rezepte antippen (oder **Alle sichtbaren**) und **Einordnung neu raten** drücken. Leere Kategorien werden ergänzt, Pizzen in die Kategorie Pizza verschoben, Ernährung und Hauptzutat neu geschätzt. Bei Pizza wird die Teigzeit aus den Schritten gelesen („24 Stunden gehen lassen“); steckte sie bisher in der Zeit, bleibt dort nur der Rest. Fehlt die Hydration, wird sie aus Mehl und Wasser ergänzt. Vorher zeigt die App, was sich ändert.
 - PDFs aus Versionen vor diesem Update enthalten die Karte nur als Bild. Die lassen sich nur mit dem Claude-Import lesen.
+- **Handgeschriebene Karten** (z. B. das Maya-Spezial-Formular) sind für die App nur ein Bild. Damit sie trotzdem ohne Claude importiert werden, kann man die Rezeptdaten unsichtbar hineinschreiben: `python3 scripts/rezept-einbetten.py karte.pdf rezept.json`. Die Seite bleibt unverändert, nur die Metadaten bekommen dasselbe Format wie ein Export. `rezept.json` enthält die Felder der App, z. B. `title`, `category`, `special` (`Maya` oder `Maria`), `ingredients` (`[{"a":"500 g","n":"Joghurt"}]`), `steps` (`[{"t":"Schichten","x":"…"}]`), `tip` und `ratings` (`{"Maya":{"stars":5}}`). Ohne eingebettete Daten liest der Claude-Import die Handschrift vom Seitenbild.
 
 ### Import mit Claude scharfschalten
 
