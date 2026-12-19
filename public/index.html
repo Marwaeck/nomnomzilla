@@ -761,7 +761,9 @@ const PROMPT_HEAD=`Erkenne alle Rezepte im folgenden Material und antworte nur m
 `;
 const S=(v,n=300)=>String(v??'').slice(0,n);
 function normRecipe(o){return{title:S(o.title,120)||'Ohne Titel',subtitle:S(o.subtitle),category:S(o.category,40),...(spec(o)?{special:spec(o)}:{}),cuisine:S(o.cuisine,40),diet:DIETS.includes(o.diet)?o.diet:'',mainIngredient:S(o.mainIngredient,40),minutes:+o.minutes>0?Math.round(+o.minutes):null,doughMinutes:+o.doughMinutes>0?Math.round(+o.doughMinutes):null,hydration:+o.hydration>0&&+o.hydration<=150?Math.round(+o.hydration):null,difficulty:DIFFS.includes(o.difficulty)?o.difficulty:'',season:Array.isArray(o.season)?o.season.filter(s=>SEASONS.includes(s)):[],servings:S(o.servings,60),cookware:S(o.cookware,60),tags:Array.isArray(o.tags)?o.tags.map(t=>S(t,30)).filter(Boolean).slice(0,6):[],
-  ingredients:Array.isArray(o.ingredients)?o.ingredients.slice(0,60).map(i=>({a:S(i?.a,40),n:S(i?.n,120)})).filter(i=>i.n):[],steps:Array.isArray(o.steps)?o.steps.slice(0,30).map(s=>({t:S(s?.t,50),x:S(s?.x,1500)})).filter(s=>s.x):[],tip:S(o.tip,1500),color:COLORS[o.color]?o.color:'lachs',icon:ICONS[o.icon]?o.icon:'topf'}}
+  ingredients:Array.isArray(o.ingredients)?o.ingredients.slice(0,60).map(i=>({a:S(i?.a,40),n:S(i?.n,120)})).filter(i=>i.n):[],steps:Array.isArray(o.steps)?o.steps.slice(0,30).map(s=>({t:S(s?.t,50),x:S(s?.x,1500)})).filter(s=>s.x):[],tip:S(o.tip,1500),color:COLORS[o.color]?o.color:'lachs',icon:ICONS[o.icon]?o.icon:'topf',...normRatings(o.ratings)}}
+// Bewertungen aus eingebetteten Rezeptdaten (z. B. „Mayas Sterne“): {Name:{stars:1–5,fav}}
+function normRatings(x){if(!x||typeof x!=='object')return{};const o={};for(const[n,v]of Object.entries(x).slice(0,20)){const k=S(n,24).trim(),st=Math.round(+v?.stars||0);if(k&&(st>=1&&st<=5||v?.fav))o[k]={...(st>=1&&st<=5?{stars:st}:{}),...(v?.fav?{fav:true}:{})}}return Object.keys(o).length?{ratings:o}:{}}
 // Import darf nie endlos hängen: jeder Schritt bekommt eine Höchstdauer
 const within=(p,ms,code)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code}),ms))]);
 async function askRecipes(material,images){
