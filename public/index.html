@@ -116,6 +116,8 @@ button{cursor:pointer}
 .detail{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
 .pv{width:100%;border-radius:6px;box-shadow:0 2px 0 var(--line),0 10px 30px rgba(0,0,0,.12);overflow:hidden;position:relative}
 .pv .rc{transform-origin:0 0;position:absolute;top:0;left:0}
+.rc-orig{height:1123px;background:#fff}.rc-orig img{display:block;width:100%;height:100%;object-fit:contain}
+.pv .pv-sw{position:absolute;right:10px;bottom:10px;z-index:3;background:var(--panel,#fff)}
 .side h2{font-size:30px;margin:6px 0 8px;padding-right:44px}
 .side dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;margin:18px 0}
 .side dt{color:var(--mute)}.side dd{margin:0;font-weight:600}
@@ -391,7 +393,13 @@ function cardHTML(r){
   <div class="rc-body"><div><h3>Zutaten</h3><table class="rc-ing">${ing}</table>${r.tip?`<div class="rc-tip"><b>Tipp</b>${rich(r.tip)}</div>`:''}</div><div><h3>Zubereitung</h3><ol class="rc-steps">${steps}</ol></div></div></div>`;
 }
 function fit(card){let s=1;card.style.setProperty('--s',s);while(card.scrollHeight>1123&&s>.74){s-=.03;card.style.setProperty('--s',s.toFixed(2))}}
+// Originalseite (z. B. handgeschriebene Karte) statt der abgetippten Karte, solange nicht ausdrücklich abgeschaltet
+const useOrig=r=>!!r?.original?.f&&!r._typed;
+const origHTML=r=>`<div class="rc rc-orig" style="--s:1"><img src="${esc(photoUrl(r.original.f))}" alt="Originalkarte ${esc(r.title||'')}"></div>`;
 async function canvasFor(r,extra=''){
+  if(useOrig(r)){const host=$('#render');host.innerHTML=origHTML(r);const card=host.firstElementChild;if(extra)card.insertAdjacentHTML('beforeend',extra);
+    const img=card.querySelector('img');if(!img.complete)await new Promise(res=>{img.onload=img.onerror=res});
+    const cv=await window.html2canvas(card,{scale:2,backgroundColor:'#FFFFFF',scrollX:0,scrollY:0,logging:false,useCORS:true});host.innerHTML='';return cv}
   const host=$('#render');host.innerHTML=cardHTML(r);const card=host.firstElementChild;if(extra)card.insertAdjacentHTML('beforeend',extra);
   await document.fonts.ready;fit(card);
   const cv=await window.html2canvas(card,{scale:2,backgroundColor:'#FFFDF8',scrollX:0,scrollY:0,logging:false});
@@ -408,7 +416,7 @@ async function exportPdf(list,name){
   toast(list.length>1?`Erzeuge ${list.length} Karten …`:'Erzeuge Rezeptkarte …');
   const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
   // Rezeptdaten unsichtbar mitspeichern, damit die PDF später ohne Claude wieder eingelesen werden kann
-  try{pdf.setProperties({title:list.length===1?list[0].title:`Rezeptkarten (${list.length})`,subject:'NomNomZilla-Rezeptkarte',creator:'NomNomZilla',keywords:window.NNZCard.pack(list)})}catch(e){}
+  try{pdf.setProperties({title:list.length===1?list[0].title:`Rezeptkarten (${list.length})`,subject:'NomNomZilla-Rezeptkarte',creator:'NomNomZilla',keywords:window.NNZCard.pack(list.map((r,i)=>useOrig(r)?{...r,origPage:i+1}:r))})}catch(e){}
   for(let i=0;i<list.length;i++){
     if(i)pdf.addPage();
     const cv=await canvasFor(list[i]);const ratio=cv.height/cv.width;
@@ -487,9 +495,10 @@ const byId=id=>recipes.find(r=>r.id===id);
 let pvRO;
 function since(ms){if(!ms)return'noch nie';const d=Math.floor((Date.now()-ms)/864e5);return d<1?'heute':d===1?'gestern':`vor ${d} Tagen`}
 function openDetail(id){
-  const r0=byId(id);if(!r0)return;if(st.pid!==id){st.pid=id;st.por=0}st.open=id;const r=view(r0);
+  const r0=byId(id);if(!r0)return;if(st.pid!==id){st.pid=id;st.por=0;st.typed=false}st.open=id;const r=view(r0);
   const b=window.NNZScale.base(r0.servings),cur=st.por||b||1,mine=rt(r0)[me]||{},others=Object.entries(rt(r0)).filter(([n,x])=>n!==me&&(x?.stars||x?.fav));
-  $('#detail').innerHTML=`<div class="detail"><div class="pv" id="pv">${cardHTML(r)}</div><div class="side">
+  const orig=!!r0.original?.f,showO=orig&&!st.typed&&!st.por;
+  $('#detail').innerHTML=`<div class="detail"><div class="pv" id="pv">${showO?origHTML(r0):cardHTML(r)}${orig?`<button class="b o s pv-sw" type="button" data-a="origsw">${showO?'Abgetippte Karte zeigen':'Originalkarte zeigen'}</button>`:''}</div><div class="side">
    <h2 id="dTitle">${esc(r.title)}</h2>${r.subtitle?`<p style="margin:0">${esc(r.subtitle)}</p>`:''}
    ${/^https?:\/\//i.test(r0.sourceUrl||'')?`<p class="note" style="margin:4px 0 0">Quelle: <a href="${esc(r0.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(new URL(r0.sourceUrl).hostname.replace(/^www\./,''))}</a></p>`:''}
    <dl><dt>Kategorie</dt><dd>${esc(r.category||'–')}</dd>${spec(r)?`<dt>Special</dt><dd>✦ ${esc(spec(r))}-Special</dd>`:''}${r.doughMinutes?`<dt>Teigzeit</dt><dd>${esc(dur(r.doughMinutes))}</dd>`:''}${hyd(r)?`<dt>Hydration</dt><dd>${esc(hyd(r))} %</dd>`:''}<dt>Küche</dt><dd>${esc(r.cuisine||'–')}</dd><dt>Ernährung</dt><dd>${esc(r.diet||'–')}</dd><dt>Hauptzutat</dt><dd>${esc(r.mainIngredient||'–')}</dd><dt>Schwierigkeit</dt><dd>${esc(r.difficulty||'–')}</dd><dt>Saison</dt><dd>${esc(r.season?.length?r.season.join(', '):'ganzjährig')}</dd><dt>Stichworte</dt><dd>${esc((r.tags||[]).join(', ')||'–')}</dd><dt>Zuletzt gekocht</dt><dd>${esc(since(r.cookedAt))}${r.cookCount?` · ${esc(r.cookCount)}×`:''}</dd></dl>
@@ -522,6 +531,7 @@ $('#detail').addEventListener('click',async e=>{
     else{const F=[.5,1,1.5,2,3,4,5,6];const i=F.indexOf(cur);st.por=F[Math.max(0,Math.min(F.length-1,(i<0?1:i)+(a==='pp'?1:-1)))]}
     if(st.por===(b||1))st.por=0;
     openDetail(r0.id);return}
+  if(a==='origsw'){st.typed=!st.typed;openDetail(r0.id);return}
   if(a==='me'){askMe();return}
   if(a==='shop'){window.NNZPlan?.addRecipe(r);return}
   if(a==='plan'){window.NNZPlan?.planRecipe(r0,st.por||null);return}
@@ -531,8 +541,10 @@ $('#detail').addEventListener('click',async e=>{
   if(a==='fav'){await rate(r0,{fav:!rt(r0)[me]?.fav});return}
   if(a==='star'){const n=+ab.dataset.n;await rate(r0,{stars:rt(r0)[me]?.stars===n?0:n});return}
   if(a==='cookmode'){window.NNZCook?.open(r,{onCooked:canWrite?async x=>{await markCooked(x);if(st.open===x.id)openDetail(x.id)}:null});return}
-  if(a==='pdf')exportPdf([r],slug(r.title)+'.pdf');
-  if(a==='png')exportPng(r);
+  // Exportiert wird, was gerade zu sehen ist: Originalkarte oder abgetippte Karte
+  const rx=st.typed||st.por?{...r,_typed:true}:r;
+  if(a==='pdf')exportPdf([rx],slug(r.title)+'.pdf');
+  if(a==='png')exportPng(rx);
   if(a==='html')exportHtml(r);
   if(a==='edit'){openEditor(r0)}
   if(a==='dup'){const {id,...c}=r0;openEditor({...c,title:r0.title+' (Variante)',cookedAt:null,cookCount:0,ratings:{},photos:[],notes:[]},true)}
@@ -808,9 +820,21 @@ async function askPages(pages,log){
     await flush();
   }else{
     if(!canImg)throw{code:'no_images'};
-    for(const pg of pages.slice(0,30)){log(`Claude liest Seite ${pg.n} als Bild …`);const img=await pageImage(pg.p);found.push(...await askRecipes(pg.text,[img]))}
+    for(const pg of pages.slice(0,30)){log(`Claude liest Seite ${pg.n} als Bild …`);const img=await pageImage(pg.p);const got=await askRecipes(pg.text,[img]);
+      // Bei einem Rezept pro Seite mit Bildern (Handschrift) die Originalseite behalten
+      if(got.length===1&&pg.img){const o=await saveOriginal(pg.p);if(o)got[0].original=o}
+      found.push(...got)}
   }
   return found;
+}
+/* Originalseite als Bild sichern (handgeschriebene Karten): gestochen scharf, in der Fotoablage des Servers */
+async function saveOriginal(page){
+  try{const v=page.getViewport({scale:1});const vp=page.getViewport({scale:Math.min(3,2246/v.height)});
+    const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    await within(page.render({canvasContext:ctx,viewport:vp}).promise,30000,'timeout');
+    const res=await fetch('api/photos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:c.toDataURL('image/jpeg',.85)})});
+    if(!res.ok)return null;const {f}=await res.json();return{f,w:c.width,h:c.height}}catch(e){return null}
 }
 /* Enthält die Seite Bilder? (eingescannte oder handschriftliche Rezepte) */
 async function hasImages(page,lib){const O=lib.OPS,ops=new Set([O.paintImageXObject,O.paintInlineImageXObject,O.paintImageXObjectRepeat,O.paintJpegXObject].filter(x=>x!=null));return(await page.getOperatorList()).fnArray.some(f=>ops.has(f))}
@@ -826,7 +850,16 @@ async function readPdf(file,log){
   // 1. Eigener Export: Rezeptdaten stecken in den Metadaten
   const md=await within(doc.getMetadata(),20000,'timeout').catch(()=>null);
   const emb=window.NNZCard.unpack(md?.info?.Keywords);
-  if(emb?.length){log(`${file.name}: ${emb.length} Rezept${emb.length>1?'e':''} aus einem NomNomZilla-Export`);return emb.map(normRecipe)}
+  if(emb?.length){
+    log(`${file.name}: ${emb.length} Rezept${emb.length>1?'e':''} aus einem NomNomZilla-Export`);
+    const out=emb.map(normRecipe),own=/NomNomZilla/.test(md?.info?.Creator||'');
+    // Originalseite mitnehmen: bei eigenen Exporten nur, wo sie markiert ist; sonst (z. B. Mayas Karten mit
+    // eingebettetem Text) jede Seite mit Bildern, wenn es genau eine Seite pro Rezept gibt
+    for(let i=0;i<out.length;i++){
+      const pg=own?+emb[i].origPage||0:(emb.length===doc.numPages?i+1:0);if(!pg||pg>doc.numPages)continue;
+      const p=await within(doc.getPage(pg),20000,'timeout');if(!own&&!await within(hasImages(p,lib),20000,'timeout').catch(()=>false))continue;
+      log(`${file.name}: Originalseite ${pg} wird gesichert …`);const o=await saveOriginal(p);if(o)out[i].original=o}
+    return out}
   // 2. Kartenlayout Seite für Seite lesen
   const n=Math.min(doc.numPages,200);const found=[],rest=[];
   for(let i=1;i<=n;i++){
@@ -869,8 +902,12 @@ async function repair(old,r){
   for(const k of ['diet','mainIngredient','category','cookware'])if(!old[k]&&r[k])ch[k]=r[k];
   await db.doc('recipes/'+old.id).update({...ch,updatedAt:Date.now(),updatedBy:uid});
 }
+// Schon importiertes Rezept ohne Originalseite: Original nachtragen statt überspringen
+const origMatch=r=>r.original?recipes.find(x=>norm(x.title)===norm(r.title)&&!x.original?.f):null;
+async function addOriginal(old,r){await db.doc('recipes/'+old.id).update({original:r.original})}
 async function finish(list,src){
   const note=$('#impNote'),ul=$('#impLog');
+  if(list.length===1&&origMatch(list[0])){const old=origMatch(list[0]);try{await addOriginal(old,list[0]);close('#ovImp');ul.innerHTML='';note.textContent='';toast(`„${old.title}“: Originalkarte ergänzt.`);openDetail(old.id)}catch(e){note.textContent='Ergänzen fehlgeschlagen.'}return}
   if(list.length===1&&src==='PDF'&&emptyMatch(list[0])){const old=emptyMatch(list[0]);try{await repair(old,list[0]);close('#ovImp');ul.innerHTML='';note.textContent='';toast(`„${old.title}“: Zutaten ergänzt.`);openDetail(old.id)}catch(e){note.textContent='Ergänzen fehlgeschlagen.'}return}
   if(list.length===1){close('#ovImp');ul.innerHTML='';note.textContent='';openEditor(list[0],true);toast(recipes.some(x=>norm(x.title)===norm(list[0].title))?'Ein Rezept mit diesem Titel gibt es schon. Bitte prüfen.':'Bitte kurz prüfen und speichern.');return}
   // Gleicher Titel schon im Buch (oder doppelt in der Auswahl): überspringen statt doppelt anlegen
@@ -879,6 +916,7 @@ async function finish(list,src){
     const li=document.createElement('li');
     const em=src==='PDF'&&emptyMatch(r);
     if(em&&!fixed.has(em.id)){fixed.add(em.id);try{await repair(em,r);rep++;li.textContent=`✓ ${r.title}: Zutaten ergänzt`}catch(e){li.textContent=`✗ ${r.title}: nicht ergänzt`}ul.append(li);continue}
+    const om=origMatch(r);if(om&&!fixed.has(om.id)){fixed.add(om.id);try{await addOriginal(om,r);rep++;li.textContent=`✓ ${r.title}: Originalkarte ergänzt`}catch(e){li.textContent=`✗ ${r.title}: nicht ergänzt`}ul.append(li);continue}
     if(seen.has(norm(r.title))){skip++;li.textContent=`– ${r.title}: gibt es schon, übersprungen`;ul.append(li);continue}
     seen.add(norm(r.title));
     try{const ref=await db.collection('recipes').add({...r,createdBy:uid,updatedBy:uid,updatedAt:Date.now(),cookCount:0,source:src});ok++;
@@ -886,7 +924,7 @@ async function finish(list,src){
     catch(e){li.textContent=`✗ ${r.title}: ${e?.code==='quota_exceeded'?'Rezeptbuch voll':'nicht gespeichert'}`}
     ul.append(li);
   }
-  note.textContent=`${ok} von ${list.length} Rezepten importiert${rep?`, bei ${rep} Zutaten ergänzt`:''}${skip?`, ${skip} schon vorhanden`:''}.`;toast(rep?`${ok} Rezepte importiert, ${rep} ergänzt.`:`${ok} Rezepte importiert.`);
+  note.textContent=`${ok} von ${list.length} Rezepten importiert${rep?`, ${rep} ergänzt`:''}${skip?`, ${skip} schon vorhanden`:''}.`;toast(rep?`${ok} Rezepte importiert, ${rep} ergänzt.`:`${ok} Rezepte importiert.`);
 }
 /* ---------- Import per Link: schema.org-Rezeptdaten der Seite, ohne Claude ---------- */
 function fromLink(o){

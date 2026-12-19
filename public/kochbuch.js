@@ -97,7 +97,7 @@
       tocs.forEach((p, i) => { const n = document.createElement('div'); n.className = 'kb-pg'; n.textContent = 2 + i; p.append(n); });
       const total = start - 1 + ordered.length;
       const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
-      try { pdf.setProperties({ title: o.title, subject: 'NomNomZilla-Kochbuch', creator: 'NomNomZilla', keywords: g.NNZCard.pack(ordered) }); } catch (e) {}
+      try { pdf.setProperties({ title: o.title, subject: 'NomNomZilla-Kochbuch', creator: 'NomNomZilla', keywords: g.NNZCard.pack(ordered.map((r, i) => r.original ? { ...r, origPage: start + i } : r)) }); } catch (e) {}
       const shot = async el => { const cv = await g.html2canvas(el, { scale: 2, backgroundColor: '#FFFDF8', scrollX: 0, scrollY: 0, logging: false, width: W, height: H, windowWidth: W }); return cv; };
       const put = (cv, first) => { if (!first) pdf.addPage(); const ratio = cv.height / cv.width; let w = 210, h = 210 * ratio, x = 0; if (h > 297) { h = 297; w = 297 / ratio; x = (210 - w) / 2; } pdf.addImage(cv.toDataURL('image/jpeg', .9), 'JPEG', x, 0, w, h, undefined, 'FAST'); };
       // Deckblatt
