@@ -272,8 +272,9 @@ async function askClaude({ prompt, images }) {
   const r = await fetch(API_BASE + '/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01' },
+    signal: AbortSignal.timeout(170000),
     body: JSON.stringify({ model: MODEL, max_tokens: 16000, system: 'Du bist ein präziser Rezept-Parser. Antworte ausschließlich mit gültigem JSON, ohne Erklärungen und ohne Markdown-Codeblock.', messages: [{ role: 'user', content }] })
-  });
+  }).catch(e => { throw Object.assign(e, { status: 504, code: e?.name === 'TimeoutError' ? 'timeout' : 'api_error' }); });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const code = r.status === 429 ? 'rate_limited' : r.status === 401 ? 'bad_api_key' : 'api_error';
