@@ -768,7 +768,7 @@ $('#wiz').addEventListener('click',async e=>{
 $('#wiz').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='wHave'){wz.have=e.target.value;wz.step=4;wizRender()}});
 
 /* ---------- Import mit Claude (Text & PDF) ---------- */
-const PROMPT_HEAD=`Erkenne alle Rezepte im folgenden Material und antworte nur mit JSON der Form {"recipes":[...]} (leeres Array, wenn kein Rezept enthalten ist). Auch handgeschriebene Rezepte lesen: Bei vorgedruckten Karten (z. B. „Rezeptkarte · Maya Spezial“, Felder wie „Mein Rezept heißt“, „Wie viel? / Was?“, „So geht's“) steht das eigentliche Rezept in der Handschrift; die vorgedruckten Überschriften und leeren Zeilen sind kein Inhalt. Handschrift behutsam korrigieren (Rechtschreibung), aber nichts erfinden. Steht im Kopf „Maya Spezial“/„Maya-Special“ bzw. „Maria …“, setze "special" auf "Maya" bzw. "Maria". Deutsch, metrische Einheiten beibehalten, nichts erfinden, was nicht dasteht (Felder dann leer lassen; subtitle, Merkmale und Stichworte darfst du sinnvoll ergänzen). Jedes Rezept:
+const PROMPT_HEAD=`Erkenne alle Rezepte im folgenden Material und antworte nur mit JSON der Form {"recipes":[...]} (leeres Array, wenn kein Rezept enthalten ist). Auch handgeschriebene Rezepte lesen: Bei vorgedruckten Karten (z. B. „Rezeptkarte · Maya Spezial“, Felder wie „Mein Rezept heißt“, „Wie viel? / Was?“, „So geht's“) steht das eigentliche Rezept in der Handschrift; die vorgedruckten Überschriften und leeren Zeilen sind kein Inhalt. Handschrift behutsam korrigieren (Rechtschreibung), aber nichts erfinden. Steht im Kopf „Maya Spezial“, „Maya-Special“, „Mayas Küche“ bzw. dasselbe mit Maria (z. B. „Marias Küche“), setze "special" auf "Maya" bzw. "Maria". Deutsch, metrische Einheiten beibehalten, nichts erfinden, was nicht dasteht (Felder dann leer lassen; subtitle, Merkmale und Stichworte darfst du sinnvoll ergänzen). Jedes Rezept:
 {"title":string,"subtitle":string (ein appetitlicher Satz),"special":"Maya", "Maria" oder "","category":eins von ${JSON.stringify(CATS)},"cuisine":string,"diet":eins von ${JSON.stringify(DIETS)},"mainIngredient":string,"minutes":number (Arbeits- und Garzeit ohne lange Teigruhe),"doughMinutes":number oder null (nur bei Hefeteig mit langer Geh-/Reifezeit wie Pizza oder Brot: diese Teigzeit in Minuten, z. B. 24 Stunden = 1440; nicht in minutes einrechnen),"hydration":number oder null (nur bei Pizza- und Brotteig: Wasser geteilt durch Mehl in Prozent, z. B. 650 g Wasser auf 1000 g Mehl = 65; Vorteig mitrechnen),"difficulty":eins von ${JSON.stringify(DIFFS)},"season":Array aus ${JSON.stringify(SEASONS)} (leer wenn ganzjährig),"servings":string wie "ca. 4 Portionen","cookware":string wie "1 großer Topf","tags":Array kurzer Stichworte,"ingredients":[{"a":Menge mit Einheit oder "nach Bedarf","n":Zutat}],"steps":[{"t":Kurztitel 2-3 Wörter,"x":Beschreibung, Zeitangaben mit **fett**}],"tip":string oder "","color":eins von ${JSON.stringify(Object.keys(COLORS))} (bei einer farbigen Kopfzeile die nächstliegende: lachs=#F2A68F, kuerbis=#F5B567, salbei=#B9CDAA, butter=#F3DB8C, himmel=#AFCBE0, beere=#E3A6B8; sonst passend zum Gericht),"icon":eins von ${JSON.stringify(Object.keys(ICONS))}}
 `;
 const S=(v,n=300)=>String(v??'').slice(0,n);
@@ -874,7 +874,7 @@ async function readPdf(file,log){
   const which=rest.length===n?'':` (Seite ${rest.map(x=>x.n).join(', ')})`;
   if(sample){
     // Kopfzeile „Maya Spezial“ / „Maria-Special“: auch dann übernehmen, wenn Claude es nicht setzt
-    const sp=(rest.map(x=>x.text).join(' ').replace(/[\s·]+/g,'').match(/(MAYA|MARIA)S?-?SPE[CZ]IAL/i)?.[1]||'').toLowerCase();
+    const sp=(rest.map(x=>x.text).join(' ').replace(/[\s·]+/g,'').match(/(MAYA|MARIA)S?-?(SPE[CZ]IAL|KÜCHE|REZEPTE?)/i)?.[1]||'').toLowerCase();
     const more=(await askPages(rest.slice(0,30),log)).map(r=>r.special||!sp?r:{...r,special:sp==='maya'?'Maya':'Maria'});
     return found.concat(more)}
   const noText=rest.every(x=>x.text.replace(/\s/g,'').length<20);
@@ -902,12 +902,14 @@ async function repair(old,r){
   for(const k of ['diet','mainIngredient','category','cookware'])if(!old[k]&&r[k])ch[k]=r[k];
   await db.doc('recipes/'+old.id).update({...ch,updatedAt:Date.now(),updatedBy:uid});
 }
-// Schon importiertes Rezept ohne Originalseite: Original nachtragen statt überspringen
-const origMatch=r=>r.original?recipes.find(x=>norm(x.title)===norm(r.title)&&!x.original?.f):null;
-async function addOriginal(old,r){await db.doc('recipes/'+old.id).update({original:r.original})}
+// Schon importiertes Rezept ohne Originalseite oder ohne Special: nachtragen statt überspringen
+const upgradeOf=(x,r)=>({...(r.original&&!x.original?.f?{original:r.original}:{}),...(spec(r)&&!spec(x)?{special:spec(r)}:{})});
+const origMatch=r=>recipes.find(x=>norm(x.title)===norm(r.title)&&Object.keys(upgradeOf(x,r)).length)||null;
+const upTxt=(x,r)=>Object.keys(upgradeOf(x,r)).map(k=>k==='original'?'Originalkarte':spec(r)+'-Special').join(' und ');
+async function addOriginal(old,r){await db.doc('recipes/'+old.id).update(upgradeOf(old,r))}
 async function finish(list,src){
   const note=$('#impNote'),ul=$('#impLog');
-  if(list.length===1&&origMatch(list[0])){const old=origMatch(list[0]);try{await addOriginal(old,list[0]);close('#ovImp');ul.innerHTML='';note.textContent='';toast(`„${old.title}“: Originalkarte ergänzt.`);openDetail(old.id)}catch(e){note.textContent='Ergänzen fehlgeschlagen.'}return}
+  if(list.length===1&&origMatch(list[0])){const old=origMatch(list[0]);const t=upTxt(old,list[0]);try{await addOriginal(old,list[0]);close('#ovImp');ul.innerHTML='';note.textContent='';toast(`„${old.title}“: ${t} ergänzt.`);openDetail(old.id)}catch(e){note.textContent='Ergänzen fehlgeschlagen.'}return}
   if(list.length===1&&src==='PDF'&&emptyMatch(list[0])){const old=emptyMatch(list[0]);try{await repair(old,list[0]);close('#ovImp');ul.innerHTML='';note.textContent='';toast(`„${old.title}“: Zutaten ergänzt.`);openDetail(old.id)}catch(e){note.textContent='Ergänzen fehlgeschlagen.'}return}
   if(list.length===1){close('#ovImp');ul.innerHTML='';note.textContent='';openEditor(list[0],true);toast(recipes.some(x=>norm(x.title)===norm(list[0].title))?'Ein Rezept mit diesem Titel gibt es schon. Bitte prüfen.':'Bitte kurz prüfen und speichern.');return}
   // Gleicher Titel schon im Buch (oder doppelt in der Auswahl): überspringen statt doppelt anlegen
@@ -916,7 +918,7 @@ async function finish(list,src){
     const li=document.createElement('li');
     const em=src==='PDF'&&emptyMatch(r);
     if(em&&!fixed.has(em.id)){fixed.add(em.id);try{await repair(em,r);rep++;li.textContent=`✓ ${r.title}: Zutaten ergänzt`}catch(e){li.textContent=`✗ ${r.title}: nicht ergänzt`}ul.append(li);continue}
-    const om=origMatch(r);if(om&&!fixed.has(om.id)){fixed.add(om.id);try{await addOriginal(om,r);rep++;li.textContent=`✓ ${r.title}: Originalkarte ergänzt`}catch(e){li.textContent=`✗ ${r.title}: nicht ergänzt`}ul.append(li);continue}
+    const om=origMatch(r);if(om&&!fixed.has(om.id)){fixed.add(om.id);const t=upTxt(om,r);try{await addOriginal(om,r);rep++;li.textContent=`✓ ${r.title}: ${t} ergänzt`}catch(e){li.textContent=`✗ ${r.title}: nicht ergänzt`}ul.append(li);continue}
     if(seen.has(norm(r.title))){skip++;li.textContent=`– ${r.title}: gibt es schon, übersprungen`;ul.append(li);continue}
     seen.add(norm(r.title));
     try{const ref=await db.collection('recipes').add({...r,createdBy:uid,updatedBy:uid,updatedAt:Date.now(),cookCount:0,source:src});ok++;
