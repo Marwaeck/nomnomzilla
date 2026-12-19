@@ -6,7 +6,7 @@
 (function (g) {
   'use strict';
   const TAG = 'nnz1:';
-  const FIELDS = ['title', 'subtitle', 'category', 'special', 'cuisine', 'diet', 'mainIngredient', 'minutes', 'doughMinutes', 'hydration', 'difficulty', 'season', 'servings', 'cookware', 'tags', 'ingredients', 'steps', 'tip', 'color', 'icon', 'ratings'];
+  const FIELDS = ['title', 'subtitle', 'category', 'special', 'cuisine', 'diet', 'mainIngredient', 'minutes', 'doughMinutes', 'hydration', 'difficulty', 'season', 'servings', 'cookware', 'tags', 'ingredients', 'steps', 'tip', 'color', 'icon', 'ratings', 'origPage'];
 
   // ---------- Metadaten ----------
   const b64enc = s => { const b = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(t); };

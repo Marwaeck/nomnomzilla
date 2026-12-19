@@ -134,9 +134,11 @@ function persistTrash() {
 }
 // Fotos eines Rezepts erst löschen, wenn es endgültig weg ist (Papierkorb abgelaufen,
 // endgültig gelöscht oder TRASH_DAYS=0). Solange es im Papierkorb liegt, bleiben sie.
+// Fotos und die Originalseite (z. B. Mayas Handschrift) löschen, wenn kein anderes Rezept sie noch nutzt
+const filesOf = r => [...(Array.isArray(r?.photos) ? r.photos : []), ...(r?.original?.f ? [r.original] : [])];
 function dropPhotos(r) {
-  for (const p of Array.isArray(r?.photos) ? r.photos : []) {
-    if (!PHOTO_RE.test(p?.f || '') || [...recipes.values()].some(x => Array.isArray(x.photos) && x.photos.some(y => y?.f === p.f))) continue;
+  for (const p of filesOf(r)) {
+    if (!PHOTO_RE.test(p?.f || '') || [...recipes.values()].some(x => filesOf(x).some(y => y?.f === p.f))) continue;
     try { fs.unlinkSync(path.join(PHOTO_DIR, p.f)); } catch {}
   }
 }
@@ -220,7 +222,7 @@ function restoreBackup(b, { ids, all, by }) {
 // anderes gespeichert, antwortet der Server mit 409 und dem aktuellen Stand.
 // Sterne, Herzen, „gekocht“, eigene Fotos und Notizen zählen nicht als Bearbeitung, damit sie keine
 // Warnung auslösen, und bleiben beim Speichern aus dem Editor erhalten.
-const META_KEYS = ['ratings', 'cookedAt', 'cookCount', 'photos', 'notes'];
+const META_KEYS = ['ratings', 'cookedAt', 'cookCount', 'photos', 'notes', 'original'];
 const onlyMeta = o => Object.keys(o).every(k => META_KEYS.includes(k));
 
 load();
