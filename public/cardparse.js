@@ -147,7 +147,7 @@
     }).filter(Boolean).slice(1);
     // „Maya-Special“ / „Maria-Special“ auf der Karte zurück ins Feld special
     let special = '';
-    const si = parts.findIndex(p => /^(MAYA|MARIA)-?SPECIAL$/.test(squash(p)));
+    const si = parts.findIndex(p => /^(MAYA|MARIA)S?-?SPE[CZ]IAL$/.test(squash(p)));
     if (si >= 0) { special = squash(parts[si]).startsWith('MAYA') ? 'Maya' : 'Maria'; parts.splice(si, 1); }
     let category = '';
     if (parts.length) {

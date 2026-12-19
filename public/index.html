@@ -756,8 +756,8 @@ $('#wiz').addEventListener('click',async e=>{
 $('#wiz').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='wHave'){wz.have=e.target.value;wz.step=4;wizRender()}});
 
 /* ---------- Import mit Claude (Text & PDF) ---------- */
-const PROMPT_HEAD=`Erkenne alle Rezepte im folgenden Material und antworte nur mit JSON der Form {"recipes":[...]} (leeres Array, wenn kein Rezept enthalten ist). Deutsch, metrische Einheiten beibehalten, nichts erfinden, was nicht dasteht (Felder dann leer lassen; subtitle, Merkmale und Stichworte darfst du sinnvoll ergänzen). Jedes Rezept:
-{"title":string,"subtitle":string (ein appetitlicher Satz),"category":eins von ${JSON.stringify(CATS)},"cuisine":string,"diet":eins von ${JSON.stringify(DIETS)},"mainIngredient":string,"minutes":number (Arbeits- und Garzeit ohne lange Teigruhe),"doughMinutes":number oder null (nur bei Hefeteig mit langer Geh-/Reifezeit wie Pizza oder Brot: diese Teigzeit in Minuten, z. B. 24 Stunden = 1440; nicht in minutes einrechnen),"hydration":number oder null (nur bei Pizza- und Brotteig: Wasser geteilt durch Mehl in Prozent, z. B. 650 g Wasser auf 1000 g Mehl = 65; Vorteig mitrechnen),"difficulty":eins von ${JSON.stringify(DIFFS)},"season":Array aus ${JSON.stringify(SEASONS)} (leer wenn ganzjährig),"servings":string wie "ca. 4 Portionen","cookware":string wie "1 großer Topf","tags":Array kurzer Stichworte,"ingredients":[{"a":Menge mit Einheit oder "nach Bedarf","n":Zutat}],"steps":[{"t":Kurztitel 2-3 Wörter,"x":Beschreibung, Zeitangaben mit **fett**}],"tip":string oder "","color":eins von ${JSON.stringify(Object.keys(COLORS))} (bei einer farbigen Kopfzeile die nächstliegende: lachs=#F2A68F, kuerbis=#F5B567, salbei=#B9CDAA, butter=#F3DB8C, himmel=#AFCBE0, beere=#E3A6B8; sonst passend zum Gericht),"icon":eins von ${JSON.stringify(Object.keys(ICONS))}}
+const PROMPT_HEAD=`Erkenne alle Rezepte im folgenden Material und antworte nur mit JSON der Form {"recipes":[...]} (leeres Array, wenn kein Rezept enthalten ist). Auch handgeschriebene Rezepte lesen: Bei vorgedruckten Karten (z. B. „Rezeptkarte · Maya Spezial“, Felder wie „Mein Rezept heißt“, „Wie viel? / Was?“, „So geht's“) steht das eigentliche Rezept in der Handschrift; die vorgedruckten Überschriften und leeren Zeilen sind kein Inhalt. Handschrift behutsam korrigieren (Rechtschreibung), aber nichts erfinden. Steht im Kopf „Maya Spezial“/„Maya-Special“ bzw. „Maria …“, setze "special" auf "Maya" bzw. "Maria". Deutsch, metrische Einheiten beibehalten, nichts erfinden, was nicht dasteht (Felder dann leer lassen; subtitle, Merkmale und Stichworte darfst du sinnvoll ergänzen). Jedes Rezept:
+{"title":string,"subtitle":string (ein appetitlicher Satz),"special":"Maya", "Maria" oder "","category":eins von ${JSON.stringify(CATS)},"cuisine":string,"diet":eins von ${JSON.stringify(DIETS)},"mainIngredient":string,"minutes":number (Arbeits- und Garzeit ohne lange Teigruhe),"doughMinutes":number oder null (nur bei Hefeteig mit langer Geh-/Reifezeit wie Pizza oder Brot: diese Teigzeit in Minuten, z. B. 24 Stunden = 1440; nicht in minutes einrechnen),"hydration":number oder null (nur bei Pizza- und Brotteig: Wasser geteilt durch Mehl in Prozent, z. B. 650 g Wasser auf 1000 g Mehl = 65; Vorteig mitrechnen),"difficulty":eins von ${JSON.stringify(DIFFS)},"season":Array aus ${JSON.stringify(SEASONS)} (leer wenn ganzjährig),"servings":string wie "ca. 4 Portionen","cookware":string wie "1 großer Topf","tags":Array kurzer Stichworte,"ingredients":[{"a":Menge mit Einheit oder "nach Bedarf","n":Zutat}],"steps":[{"t":Kurztitel 2-3 Wörter,"x":Beschreibung, Zeitangaben mit **fett**}],"tip":string oder "","color":eins von ${JSON.stringify(Object.keys(COLORS))} (bei einer farbigen Kopfzeile die nächstliegende: lachs=#F2A68F, kuerbis=#F5B567, salbei=#B9CDAA, butter=#F3DB8C, himmel=#AFCBE0, beere=#E3A6B8; sonst passend zum Gericht),"icon":eins von ${JSON.stringify(Object.keys(ICONS))}}
 `;
 const S=(v,n=300)=>String(v??'').slice(0,n);
 function normRecipe(o){return{title:S(o.title,120)||'Ohne Titel',subtitle:S(o.subtitle),category:S(o.category,40),...(spec(o)?{special:spec(o)}:{}),cuisine:S(o.cuisine,40),diet:DIETS.includes(o.diet)?o.diet:'',mainIngredient:S(o.mainIngredient,40),minutes:+o.minutes>0?Math.round(+o.minutes):null,doughMinutes:+o.doughMinutes>0?Math.round(+o.doughMinutes):null,hydration:+o.hydration>0&&+o.hydration<=150?Math.round(+o.hydration):null,difficulty:DIFFS.includes(o.difficulty)?o.difficulty:'',season:Array.isArray(o.season)?o.season.filter(s=>SEASONS.includes(s)):[],servings:S(o.servings,60),cookware:S(o.cookware,60),tags:Array.isArray(o.tags)?o.tags.map(t=>S(t,30)).filter(Boolean).slice(0,6):[],
@@ -797,7 +797,8 @@ async function pageImage(page){
 /* Seiten ohne eigenes Kartenlayout an Claude geben (nur mit API-Schlüssel) */
 async function askPages(pages,log){
   const found=[];const lim=await sample.limits().catch(()=>null);const canImg=!!lim?.images;
-  const textual=pages.filter(x=>x.text.replace(/\s/g,'').length>=120);
+  // Seiten mit Bildern (Handschrift, Fotos) immer als Bild senden: der Text allein ist dort nur das leere Formular
+  const textual=pages.filter(x=>!x.img&&x.text.replace(/\s/g,'').length>=120);
   if(textual.length===pages.length){
     // Textseiten bündeln (max. ~14.000 Zeichen pro Anfrage)
     let chunk='',from=pages[0].n,to=from;const flush=async()=>{if(!chunk)return;log(`Claude liest Seite ${from}${to>from?'–'+to:''} …`);found.push(...await askRecipes(chunk));chunk=''};
@@ -809,6 +810,8 @@ async function askPages(pages,log){
   }
   return found;
 }
+/* Enthält die Seite Bilder? (eingescannte oder handschriftliche Rezepte) */
+async function hasImages(page,lib){const O=lib.OPS,ops=new Set([O.paintImageXObject,O.paintInlineImageXObject,O.paintImageXObjectRepeat,O.paintJpegXObject].filter(x=>x!=null));return(await page.getOperatorList()).fnArray.some(f=>ops.has(f))}
 /* Farbe der Kopfzeile aus der gerenderten Seite ablesen */
 async function headColor(page){
   try{const vp=page.getViewport({scale:.25});const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
@@ -828,13 +831,17 @@ async function readPdf(file,log){
     log(`${file.name}: Seite ${i} von ${n} …`);const p=await within(doc.getPage(i),20000,'timeout');const pi=await within(window.NNZCard.pageItems(p),30000,'timeout');
     const r=window.NNZCard.parseCard(pi,{cats:CATS,diets:DIETS,diffs:DIFFS,tags:[...new Set(recipes.flatMap(x=>x.tags||[]))]});
     if(r){const g=window.NNZCard.guess(r);for(const k in g)if(r[k]&&k!=='minutes')delete g[k];found.push(normRecipe({...r,...g,color:await within(headColor(p),20000,'timeout').catch(()=>null)||'lachs'}));continue}
-    rest.push({p,n:i,text:pi.items.length?(await p.getTextContent()).items.map(it=>it.str+(it.hasEOL?'\n':'')).join('').trim():''});
+    rest.push({p,n:i,img:await within(hasImages(p,lib),20000,'timeout').catch(()=>false),text:pi.items.length?(await p.getTextContent()).items.map(it=>it.str+(it.hasEOL?'\n':'')).join('').trim():''});
   }
   if(found.length)log(`${file.name}: ${found.length} Rezeptkarte${found.length>1?'n':''} erkannt`);
   if(!rest.length)return found;
   // 3. Rest: mit Claude, falls scharfgeschaltet
   const which=rest.length===n?'':` (Seite ${rest.map(x=>x.n).join(', ')})`;
-  if(sample){const more=await askPages(rest.slice(0,30),log);return found.concat(more)}
+  if(sample){
+    // Kopfzeile „Maya Spezial“ / „Maria-Special“: auch dann übernehmen, wenn Claude es nicht setzt
+    const sp=(rest.map(x=>x.text).join(' ').replace(/[\s·]+/g,'').match(/(MAYA|MARIA)S?-?SPE[CZ]IAL/i)?.[1]||'').toLowerCase();
+    const more=(await askPages(rest.slice(0,30),log)).map(r=>r.special||!sp?r:{...r,special:sp==='maya'?'Maya':'Maria'});
+    return found.concat(more)}
   const noText=rest.every(x=>x.text.replace(/\s/g,'').length<20);
   log(noText?`${file.name}${which}: enthält nur ein Bild ohne Text${/jsPDF/.test(md?.info?.Producer||'')?' (älterer NomNomZilla-Export)':''}. Das geht nur mit dem Claude-Import (API-Schlüssel).`
     :`${file.name}${which}: kein NomNomZilla-Kartenlayout erkannt. Fremde Rezepte gehen nur mit dem Claude-Import (API-Schlüssel).`);
