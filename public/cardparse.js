@@ -120,7 +120,7 @@
 
   // ---------- Kartenlayout lesen ----------
   const UPPER = t => /\p{Lu}/u.test(t) && !/\p{Ll}/u.test(t);
-  const CAT_ALIAS = { SUPPEN: 'Suppe', EINTOPF: 'Suppe', KUCHEN: 'Gebäck', TORTE: 'Gebäck', TORTEN: 'Gebäck', BROT: 'Gebäck', BACKEN: 'Gebäck', PIZZEN: 'Pizza', PINSA: 'Pizza', FLEISCH: 'Hauptgericht', FISCH: 'Hauptgericht', NUDELN: 'Pasta', SALATE: 'Salat', DESSERTS: 'Dessert', NACHTISCH: 'Dessert', GETRÄNKE: 'Getränk', DRINKS: 'Getränk', BEILAGEN: 'Beilage', SNACKS: 'Snack', VORSPEISEN: 'Vorspeise' };
+  const CAT_ALIAS = { SUPPEN: 'Suppe', EINTOPF: 'Suppe', KUCHEN: 'Gebäck', TORTE: 'Gebäck', TORTEN: 'Gebäck', BROT: 'Gebäck', BACKEN: 'Gebäck', PIZZEN: 'Pizza', PINSA: 'Pizza', FLEISCH: 'Hauptgericht', FISCH: 'Hauptgericht', NUDELN: 'Pasta', SALATE: 'Salat', DESSERTS: 'Dessert', NACHTISCH: 'Dessert', DOLCI: 'Dessert', DOLCE: 'Dessert', NASCHEN: 'Snack', GETRÄNKE: 'Getränk', DRINKS: 'Getränk', BEILAGEN: 'Beilage', SNACKS: 'Snack', VORSPEISEN: 'Vorspeise' };
   // Minuten aus „1 Std. 10 Min.“, „30 Minuten“, „10–15 Min.“ (untere Grenze), „bis 22 Std.“
   function toMinutes(v) {
     v = String(v || '').replace(/(\d)\s*[–-]\s*\d+/g, '$1');
@@ -145,9 +145,9 @@
       const txt = spaced ? tok.join('') : tok.join(' ');
       return known.find(k => squash(k) === squash(txt)) || titleCase(txt);
     }).filter(Boolean).slice(1);
-    // „Maya-Special“ / „Maria-Special“ auf der Karte zurück ins Feld special
+    // „Maya-Special“, „Maya Spezial“, „Marias Küche“ … auf der Karte zurück ins Feld special
     let special = '';
-    const si = parts.findIndex(p => /^(MAYA|MARIA)S?-?SPE[CZ]IAL$/.test(squash(p)));
+    const si = parts.findIndex(p => /^(MAYA|MARIA)S?(-?SPE[CZ]IAL|-?KÜCHE|-?REZEPTE?)?$/.test(squash(p)));
     if (si >= 0) { special = squash(parts[si]).startsWith('MAYA') ? 'Maya' : 'Maria'; parts.splice(si, 1); }
     let category = '';
     if (parts.length) {
@@ -492,6 +492,6 @@
     return bd < 60 ** 2 ? best : null;
   }
 
-  const api = { pack, unpack, pageItems, parseCard, guess, nearestColor };
+  const api = { pack, unpack, pageItems, parseCard, parseLabel, guess, nearestColor };
   if (typeof module === 'object' && module.exports) module.exports = api; else g.NNZCard = api;
 })(typeof window !== 'undefined' ? window : globalThis);
